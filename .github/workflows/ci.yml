@@ -1,0 +1,45 @@
+# CI: runs on every push and pull request.
+#
+#   1. Type-checks the app and the tests, checks the translations, runs the unit tests.
+#   2. Builds the production bundle.
+#   3. Builds the Docker image (not pushed), so a broken Dockerfile fails here, on the pull
+#      request, instead of in release.yml after the merge.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: check · test · build · image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Node 24 is pinned in four places that must agree: .nvmrc (read here), package.json
+      # `engines`, the Dockerfile, and release.yml through the Dockerfile.
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Translations
+        run: npm run check:i18n
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npx ng build --configuration production
+
+      - name: Build the Docker image (no push)
+        run: docker build -t marocsphere-admin-dash:ci .

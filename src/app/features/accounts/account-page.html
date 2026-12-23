@@ -1,0 +1,324 @@
+@if (!known()) {
+  <app-not-found-page />
+} @else if (creating() || profile()) {
+  <a [routerLink]="['/accounts', kind()]" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <app-icon name="arrowLeft" [size]="16" /> {{ 'KIND.' + kind() | translate }}
+  </a>
+
+  @if (creating()) {
+    <h1 class="page-title mt-2">{{ 'ACCOUNTS.NEW_' + kind().toUpperCase() | translate }}</h1>
+  } @else if (profile(); as p) {
+    <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 class="page-title flex flex-wrap items-center gap-2">
+          {{ name() || ('COMMON.CLOSED_ACCOUNT' | translate) }}
+          <app-badge [tone]="statusClasses(p.account.status)">{{ 'ACCOUNT_STATUS.' + p.account.status | translate }}</app-badge>
+        </h1>
+        <p class="mt-1 text-sm text-muted-foreground">
+          {{ p.account.email }} · {{ 'ACCOUNT.SINCE' | translate: { date: (p.createdAt | day) } }} ·
+          {{ p.account.lastLoginAt ? ('ACCOUNT.LAST_LOGIN' | translate: { at: (p.account.lastLoginAt | when) }) : ('ACCOUNT.NEVER_SIGNED_IN' | translate) }}
+        </p>
+      </div>
+      @if (!closed()) {
+        <div class="flex flex-wrap gap-2">
+          @if (kind() !== 'dmcs' && access.can('ACCOUNTS_SUSPEND')) {
+            @if (p.account.status === 'SUSPENDED') {
+              <button type="button" class="btn-secondary" [disabled]="busy()" (click)="reactivate()">{{ 'ACCOUNT.REACTIVATE' | translate }}</button>
+            } @else {
+              <button type="button" class="btn-secondary" (click)="dialog.set('suspend')">{{ 'ACCOUNT.SUSPEND' | translate }}</button>
+            }
+          }
+          @if (access.can('ACCOUNTS_CLOSE')) {
+            <button type="button" class="btn-danger" (click)="dialog.set('close')">{{ 'ACCOUNT.CLOSE' | translate }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (p.account.status === 'SUSPENDED') {
+      <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        {{ 'ACCOUNT.SUSPENDED_ON' | translate: { at: (p.account.suspendedAt | when) } }}
+        @if (p.account.suspendedReason) { — {{ p.account.suspendedReason }} }
+      </p>
+    }
+    @if (closed()) {
+      <p class="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">{{ 'ACCOUNT.CLOSED_TEXT' | translate }}</p>
+    }
+
+    <!-- Where to look next -->
+    <div class="mt-4 flex flex-wrap gap-2 text-sm">
+      @switch (kind()) {
+        @case ('clients') {
+          @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
+          @if (access.can('ORDERS_VIEW')) { <a class="chip" routerLink="/orders" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_ORDERS' | translate }}</a> }
+          @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS_WRITTEN' | translate }}</a> }
+        }
+        @case ('artisans') {
+          @if (access.can('ORDERS_VIEW')) { <a class="chip" routerLink="/orders" [queryParams]="{ artisanId: p.id }">{{ 'ACCOUNT.SEE_ORDERS' | translate }}</a> }
+          @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ providerType: 'ARTISAN', providerId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
+          @if (access.can('EARNINGS_VIEW')) { <a class="chip" routerLink="/earnings" [queryParams]="{ beneficiaryType: 'ARTISAN', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_EARNINGS' | translate }}</a> }
+          @if (access.can('PAYOUTS_VIEW')) { <a class="chip" routerLink="/payouts" [queryParams]="{ beneficiaryType: 'ARTISAN', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_PAYOUTS' | translate }}</a> }
+          @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ targetType: 'ARTISAN', targetId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS' | translate }}</a> }
+        }
+        @case ('guides') {
+          @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ providerType: 'GUIDE', providerId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
+          @if (access.can('EARNINGS_VIEW')) { <a class="chip" routerLink="/earnings" [queryParams]="{ beneficiaryType: 'GUIDE', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_EARNINGS' | translate }}</a> }
+          @if (access.can('PAYOUTS_VIEW')) { <a class="chip" routerLink="/payouts" [queryParams]="{ beneficiaryType: 'GUIDE', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_PAYOUTS' | translate }}</a> }
+          @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ targetType: 'GUIDE', targetId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS' | translate }}</a> }
+        }
+      }
+    </div>
+
+    @if (kind() === 'artisans' || kind() === 'guides') {
+      <p class="mt-3 text-sm text-muted-foreground">
+        {{ 'ACCOUNT.RATING' | translate: { average: (kind() === 'artisans' ? asArtisan().ratingAverage : asGuide().ratingAverage), count: (kind() === 'artisans' ? asArtisan().ratingCount : asGuide().ratingCount) } }}
+        @if (kind() === 'guides') {
+          · <app-badge [tone]="certClasses(asGuide().certificationStatus)">{{ 'CERTIFICATION.' + asGuide().certificationStatus | translate }}</app-badge>
+          · {{ (asGuide().listed ? 'ACCOUNT.LISTED' : 'ACCOUNT.NOT_LISTED') | translate }}
+        }
+      </p>
+    }
+  }
+
+  <form class="mt-6 space-y-6" (ngSubmit)="save()">
+    <fieldset class="space-y-6" [disabled]="readOnly() && !creating()">
+      <!-- Identity -->
+      <section class="card space-y-4">
+        <h2 class="section-title">{{ 'ACCOUNT.IDENTITY' | translate }}</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          @if (creating()) {
+            <div>
+              <label class="label" for="email">{{ 'ACCOUNT.EMAIL' | translate }}</label>
+              <input id="email" name="email" type="email" class="input" maxlength="254" autocomplete="off" required [(ngModel)]="draft.account.email" />
+              @if (err('account.email')) { <p class="field-error">{{ err('account.email') }}</p> }
+            </div>
+            @if (kind() !== 'dmcs') {
+              <div>
+                <label class="label" for="password">{{ 'ACCOUNT.FIRST_PASSWORD' | translate }}</label>
+                <input id="password" name="password" type="password" class="input" minlength="8" maxlength="72" autocomplete="new-password" required [(ngModel)]="draft.account.password" />
+                <p class="hint">{{ 'ACCOUNT.FIRST_PASSWORD_HINT' | translate }}</p>
+                @if (err('account.password')) { <p class="field-error">{{ err('account.password') }}</p> }
+              </div>
+            } @else {
+              <p class="hint self-end">{{ 'ACCOUNT.DMC_NO_LOGIN' | translate }}</p>
+            }
+          }
+          <div>
+            <label class="label" for="first">{{ 'ACCOUNT.FIRST_NAME' | translate }}</label>
+            <input id="first" name="first" class="input" maxlength="80" required [(ngModel)]="draft.account.firstName" />
+            @if (err('account.firstName')) { <p class="field-error">{{ err('account.firstName') }}</p> }
+          </div>
+          <div>
+            <label class="label" for="last">{{ 'ACCOUNT.LAST_NAME' | translate }}</label>
+            <input id="last" name="last" class="input" maxlength="80" required [(ngModel)]="draft.account.lastName" />
+            @if (err('account.lastName')) { <p class="field-error">{{ err('account.lastName') }}</p> }
+          </div>
+          <div>
+            <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
+            <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="draft.account.phone" />
+            @if (err('account.phone')) { <p class="field-error">{{ err('account.phone') }}</p> }
+          </div>
+          <div>
+            <label class="label" for="nat">{{ 'ACCOUNT.NATIONALITY' | translate }}</label>
+            <input id="nat" name="nat" class="input uppercase" maxlength="2" placeholder="MA" [(ngModel)]="draft.account.nationality" />
+            <p class="hint">{{ 'ACCOUNT.NATIONALITY_HINT' | translate }}</p>
+            @if (err('account.nationality')) { <p class="field-error">{{ err('account.nationality') }}</p> }
+          </div>
+          <div>
+            <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
+            <select id="lang" name="lang" class="input" [(ngModel)]="draft.account.preferredLanguage">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+              <option value="es">Español</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      @switch (kind()) {
+        @case ('clients') {
+          @if (!creating() && profile()) {
+            <section class="card">
+              <h2 class="section-title">{{ 'ACCOUNT.ADDRESSES' | translate }}</h2>
+              @if (!asClient().addresses.length) {
+                <p class="mt-2 text-sm text-muted-foreground">{{ 'ACCOUNT.NO_ADDRESSES' | translate }}</p>
+              } @else {
+                <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                  @for (a of asClient().addresses; track $index) {
+                    <li class="rounded-lg border border-border p-3 text-sm">
+                      <p class="font-semibold">{{ a.fullName }} @if (a.isDefault) { <span class="chip ms-1">{{ 'ACCOUNT.DEFAULT' | translate }}</span> }</p>
+                      <p>{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}</p>
+                      <p>{{ a.postalCode }} {{ a.city }}, {{ a.countryCode }}</p>
+                      <p class="text-muted-foreground">{{ a.phone }}</p>
+                    </li>
+                  }
+                </ul>
+              }
+              <p class="hint mt-3">{{ 'ACCOUNT.ADDRESSES_HINT' | translate }}</p>
+            </section>
+          }
+        }
+        @case ('artisans') {
+          <section class="card space-y-4">
+            <h2 class="section-title">{{ 'ACCOUNT.ARTISAN_PROFILE' | translate }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="label" for="craft">{{ 'ACCOUNT.CRAFT' | translate }}</label>
+                <input id="craft" name="craft" class="input" maxlength="80" required [(ngModel)]="draft.artisan.craftCategory" />
+                @if (err('profile.craftCategory')) { <p class="field-error">{{ err('profile.craftCategory') }}</p> }
+              </div>
+              <div>
+                <label class="label" for="acity">{{ 'ACCOUNT.CITY' | translate }}</label>
+                <input id="acity" name="acity" class="input" maxlength="80" [(ngModel)]="draft.artisan.city" />
+              </div>
+              <div>
+                <label class="label" for="coop">{{ 'ACCOUNT.COOPERATIVE' | translate }}</label>
+                <select id="coop" name="coop" class="input" [(ngModel)]="draft.artisan.cooperative">
+                  <option value="">{{ 'ACCOUNT.INDEPENDENT' | translate }}</option>
+                  @for (c of cooperatives(); track c.id) {
+                    <option [value]="c.id">{{ c.name }}{{ c.city ? ' (' + c.city + ')' : '' }}</option>
+                  }
+                  @if (draft.artisan.cooperative && draft.artisan.cooperative !== 'NEW' && !hasCooperative(draft.artisan.cooperative)) {
+                    <option [value]="draft.artisan.cooperative">{{ asArtisan().cooperative?.name }}</option>
+                  }
+                  <option value="NEW">{{ 'ACCOUNT.NEW_COOPERATIVE' | translate }}</option>
+                </select>
+                @if (err('profile.cooperativeId')) { <p class="field-error">{{ err('profile.cooperativeId') }}</p> }
+              </div>
+              @if (draft.artisan.cooperative === 'NEW') {
+                <div>
+                  <label class="label" for="coopname">{{ 'ACCOUNT.COOPERATIVE_NAME' | translate }}</label>
+                  <input id="coopname" name="coopname" class="input" maxlength="120" required [(ngModel)]="draft.artisan.cooperativeName" />
+                  @if (err('profile.cooperativeName')) { <p class="field-error">{{ err('profile.cooperativeName') }}</p> }
+                </div>
+              }
+              <div class="sm:col-span-2">
+                <label class="label" for="abio">{{ 'ACCOUNT.BIO' | translate }}</label>
+                <textarea id="abio" name="abio" class="input min-h-24" maxlength="2000" [(ngModel)]="draft.artisan.bio"></textarea>
+              </div>
+              <label class="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" name="export" [(ngModel)]="draft.artisan.exportEligible" />
+                {{ 'ACCOUNT.EXPORT_ELIGIBLE' | translate }}
+              </label>
+              <label class="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" name="haspickup" [(ngModel)]="draft.artisan.hasPickup" />
+                {{ 'ACCOUNT.HAS_PICKUP' | translate }}
+              </label>
+            </div>
+            @if (draft.artisan.hasPickup) {
+              <app-address-fields [value]="draft.artisan.pickupAddress" (valueChange)="setPickup($event)" prefix="profile.pickupAddress." [errors]="errors()" />
+            }
+          </section>
+        }
+        @case ('guides') {
+          <section class="card space-y-4">
+            <h2 class="section-title">{{ 'ACCOUNT.GUIDE_PROFILE' | translate }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="label" for="gcity">{{ 'ACCOUNT.CITY' | translate }}</label>
+                <input id="gcity" name="gcity" class="input" maxlength="80" [(ngModel)]="draft.guide.city" />
+              </div>
+              <div>
+                <label class="label" for="licence">{{ 'ACCOUNT.LICENCE' | translate }}</label>
+                <input id="licence" name="licence" class="input" maxlength="60" [(ngModel)]="draft.guide.licenseNumber" />
+                @if (err('profile.licenseNumber')) { <p class="field-error">{{ err('profile.licenseNumber') }}</p> }
+              </div>
+              <div>
+                <label class="label" for="langs">{{ 'ACCOUNT.LANGUAGES' | translate }}</label>
+                <input id="langs" name="langs" class="input" placeholder="fr, en, ar" [(ngModel)]="draft.guide.languages" />
+                <p class="hint">{{ 'ACCOUNT.LANGUAGES_HINT' | translate }}</p>
+                @if (err('profile.languages')) { <p class="field-error">{{ err('profile.languages') }}</p> }
+              </div>
+              <div>
+                <label class="label" for="specs">{{ 'ACCOUNT.SPECIALTIES' | translate }}</label>
+                <input id="specs" name="specs" class="input" [(ngModel)]="draft.guide.specialties" />
+                <p class="hint">{{ 'ACCOUNT.COMMA_HINT' | translate }}</p>
+              </div>
+              <div>
+                <label class="label" for="years">{{ 'ACCOUNT.YEARS' | translate }}</label>
+                <input id="years" name="years" type="number" min="0" max="80" class="input" [(ngModel)]="draft.guide.yearsOfExperience" />
+              </div>
+              <label class="flex items-center gap-2 self-end text-sm">
+                <input type="checkbox" name="available" [(ngModel)]="draft.guide.available" />
+                {{ 'ACCOUNT.AVAILABLE' | translate }}
+              </label>
+              <div class="sm:col-span-2">
+                <label class="label" for="gbio">{{ 'ACCOUNT.BIO' | translate }}</label>
+                <textarea id="gbio" name="gbio" class="input min-h-24" maxlength="2000" [(ngModel)]="draft.guide.bio"></textarea>
+              </div>
+            </div>
+          </section>
+          <section class="card space-y-4">
+            <h2 class="section-title">{{ 'ACCOUNT.CERTIFICATION' | translate }}</h2>
+            <p class="text-sm text-muted-foreground">{{ (canCertify() ? 'ACCOUNT.CERTIFICATION_HINT' : 'ACCOUNT.CERTIFICATION_LOCKED') | translate }}</p>
+            <fieldset class="grid gap-4 sm:grid-cols-2" [disabled]="!canCertify()">
+              <div>
+                <label class="label" for="cert">{{ 'ACCOUNT.CERTIFICATION_STATUS' | translate }}</label>
+                <select id="cert" name="cert" class="input" [(ngModel)]="draft.guide.certificationStatus">
+                  @for (c of certifications; track c) { <option [value]="c">{{ 'CERTIFICATION.' + c | translate }}</option> }
+                </select>
+              </div>
+              <div>
+                <label class="label" for="score">{{ 'ACCOUNT.CERTIFICATION_SCORE' | translate }}</label>
+                <input id="score" name="score" type="number" min="0" max="5" step="0.1" class="input" [(ngModel)]="draft.guide.certificationScore" />
+                @if (err('certificationScore')) { <p class="field-error">{{ err('certificationScore') }}</p> }
+              </div>
+            </fieldset>
+          </section>
+        }
+        @case ('dmcs') {
+          <section class="card space-y-4">
+            <h2 class="section-title">{{ 'ACCOUNT.DMC_PROFILE' | translate }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="label" for="company">{{ 'ACCOUNT.COMPANY' | translate }}</label>
+                <input id="company" name="company" class="input" maxlength="120" required [(ngModel)]="draft.dmc.companyName" />
+                @if (err('profile.companyName')) { <p class="field-error">{{ err('profile.companyName') }}</p> }
+              </div>
+              <div>
+                <label class="label" for="coverage">{{ 'ACCOUNT.COVERAGE' | translate }}</label>
+                <input id="coverage" name="coverage" class="input" maxlength="120" [(ngModel)]="draft.dmc.coverageArea" />
+              </div>
+            </div>
+          </section>
+        }
+      }
+
+      @if (kind() === 'artisans' || kind() === 'guides') {
+        <section class="card space-y-2">
+          <label class="label" for="dmc">{{ 'ACCOUNT.DMC' | translate }}</label>
+          <select id="dmc" name="dmc" class="input max-w-md" [(ngModel)]="draft.dmcId">
+            <option value="">{{ 'ACCOUNT.NO_DMC' | translate }}</option>
+            @for (d of dmcs(); track d.id) { <option [value]="d.id">{{ d.companyName }}</option> }
+          </select>
+          <p class="hint">{{ 'ACCOUNT.DMC_HINT' | translate }}</p>
+          @if (err('dmcId')) { <p class="field-error">{{ err('dmcId') }}</p> }
+        </section>
+      }
+    </fieldset>
+
+    @if (creating() || !readOnly()) {
+      <div class="flex justify-end gap-2">
+        <a class="btn-ghost" [routerLink]="['/accounts', kind()]">{{ 'COMMON.CANCEL' | translate }}</a>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ (saving() ? 'COMMON.SAVING' : creating() ? 'ACCOUNT.CREATE' : 'COMMON.SAVE') | translate }}</button>
+      </div>
+    }
+  </form>
+
+  @switch (dialog()) {
+    @case ('suspend') {
+      <app-reason-dialog title="ACCOUNT.SUSPEND_TITLE" text="ACCOUNT.SUSPEND_TEXT" action="ACCOUNT.SUSPEND" [askReason]="true" [busy]="busy()" (confirm)="suspend($event)" (cancel)="dialog.set(null)" />
+    }
+    @case ('close') {
+      <app-reason-dialog title="ACCOUNT.CLOSE_TITLE" text="ACCOUNT.CLOSE_TEXT" action="ACCOUNT.CLOSE" [danger]="true" [busy]="busy()" (confirm)="close()" (cancel)="dialog.set(null)" />
+    }
+  }
+} @else if (missing()) {
+  <app-state kind="empty" message="ACCOUNT.NOT_FOUND" />
+} @else if (res.error()) {
+  <app-state kind="error" (retry)="res.reload()" />
+} @else {
+  <app-state kind="loading" />
+}

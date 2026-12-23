@@ -1,0 +1,21 @@
+# What the image build does not need. `node_modules` matters most: a Windows install holds
+# native binaries for the wrong platform, and `npm ci` in the image must install its own.
+# `deploy/` stays: the image copies deploy/nginx.conf.
+node_modules
+**/node_modules
+dist
+out-tsc
+.angular
+coverage
+*.tsbuildinfo
+
+.git
+.github
+.vscode
+.idea
+*.log
+.env
+.env.*
+
+deploy/*.yml
+*.md

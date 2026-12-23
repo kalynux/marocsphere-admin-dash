@@ -1,0 +1,136 @@
+// Checks the translations: the two languages have the same keys and the same {{params}}, every
+// key the code names exists, and every key is used. Run in CI: `node scripts/check-i18n.mjs` (exit 1 on a problem).
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const LANGS = ['fr', 'en'];
+const I18N = join(ROOT, 'public/assets/i18n');
+const SRC = join(ROOT, 'src/app');
+
+/**
+ * Keys built at run time (`'ORDER_STATUS.' + o.status`): the code cannot be read for them, so
+ * each family lists its values here, from the API's enums.
+ */
+const family = (prefix, values, suffixes = ['']) => values.flatMap((v) => suffixes.map((s) => `${prefix}${v}${s}`));
+const BOOKING_STATUSES = ['PENDING_PAYMENT', 'AWAITING_CONFIRMATION', 'CONFIRMED', 'COMPLETED', 'NO_SHOW', 'REJECTED', 'EXPIRED', 'CANCELLED'];
+const ORDER_STATUSES = ['AWAITING_PAYMENT', 'TO_SHIP', 'SHIPPED', 'DELIVERED', 'DELIVERY_FAILED', 'RETURNED', 'CANCELLED'];
+const SHIPMENT_STATUSES = ['LABEL_CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'EXCEPTION', 'RETURNED'];
+const PRODUCT_CATEGORIES = ['TEXTILES', 'HOME_DECOR', 'JEWELRY', 'POTTERY_CERAMICS', 'LEATHERWORK', 'METALWORK', 'WOODWORK', 'BEAUTY_WELLNESS', 'FOOD_SPICES', 'MUSICAL_INSTRUMENTS', 'CARPETS_RUGS', 'BASKETRY', 'OTHER'];
+const EXPERIENCE_CATEGORIES = ['CULTURAL', 'ADVENTURE', 'CULINARY', 'NATURE', 'WELLNESS', 'HISTORICAL', 'OTHER'];
+const ROLES = ['CLIENT', 'ARTISAN', 'GUIDE', 'DMC', 'SUPPORT', 'ADMIN', 'ADMIN_DATA', 'SUPER_ADMIN', 'DEVELOPER'];
+const KINDS = ['clients', 'artisans', 'guides', 'dmcs'];
+const LANDMARK_CATEGORIES = ['MOSQUE', 'MADRASA', 'PALACE', 'KASBAH', 'MEDINA', 'SOUK', 'SQUARE', 'GARDEN', 'MUSEUM', 'MONUMENT', 'FORTIFICATION', 'ARCHAEOLOGICAL_SITE', 'RELIGIOUS_SITE', 'NATURAL_SITE', 'BEACH', 'OTHER'];
+const PERMISSIONS = [
+  'ACCOUNTS_VIEW', 'ACCOUNTS_EDIT', 'ACCOUNTS_SUSPEND', 'ACCOUNTS_CLOSE', 'GUIDES_CERTIFY',
+  'SUPPORT_STAFF_VIEW', 'SUPPORT_STAFF_EDIT', 'SUPPORT_STAFF_SUSPEND', 'SUPPORT_STAFF_CLOSE',
+  'DATA_STAFF_VIEW', 'DATA_STAFF_EDIT', 'DATA_STAFF_SUSPEND', 'DATA_STAFF_CLOSE',
+  'ADMIN_STAFF_VIEW', 'ADMIN_STAFF_EDIT', 'ADMIN_STAFF_SUSPEND', 'ADMIN_STAFF_CLOSE',
+  'SUPER_ADMIN_STAFF_VIEW', 'SUPER_ADMIN_STAFF_CREATE', 'SUPER_ADMIN_STAFF_MANAGE', 'DEVELOPER_STAFF_VIEW',
+  'PERMISSIONS_VIEW', 'PERMISSIONS_MANAGE', 'AUDIT_VIEW',
+  'BOOKINGS_VIEW', 'BOOKINGS_CANCEL', 'BOOKINGS_REFUND', 'REVIEWS_VIEW', 'REVIEWS_MODERATE',
+  'ORDERS_VIEW', 'ORDERS_CANCEL', 'ORDERS_REFUND', 'SHIPMENTS_MANAGE', 'PLATFORM_REVIEWS_MODERATE',
+  'PAYMENTS_VIEW', 'EARNINGS_VIEW', 'PAYOUTS_VIEW', 'PAYOUTS_MANAGE',
+  'LANDMARKS_VIEW', 'LANDMARKS_EDIT', 'LANDMARKS_IMPORT', 'COOPERATIVES_VIEW', 'COOPERATIVES_EDIT',
+  'STATS_VIEW', 'PRICING_VIEW',
+];
+// The pricing lists' own values (api-doc/pricing): shown translated, sent back as they are.
+const PRICE_CATEGORIES = ['Restauration', 'Hebergement', 'Transport', 'Tourisme & Loisirs', 'Shopping'];
+const PRICE_ITEMS = [
+  'Meal, Inexpensive Restaurant', 'Meal for 2, Mid-range Restaurant, Three-course', 'Hotel (3 stars)', 'Hotel (5 stars)',
+  'Taxi Start', 'Taxi 1km', 'Entrance Fee', 'Local Crafts',
+];
+const DYNAMIC = [
+  ...family('KIND.', KINDS),
+  ...family('ACCOUNTS.NEW_', KINDS.map((k) => k.toUpperCase())),
+  ...family('ACCOUNTS.COL_', KINDS.map((k) => k.toUpperCase())),
+  ...family('ACCOUNT_STATUS.', ['ENABLED', 'SUSPENDED', 'CLOSED']),
+  ...family('CERTIFICATION.', ['PENDING', 'CERTIFIED', 'REJECTED']),
+  ...family('ROLES.', ROLES),
+  ...family('ROLE_HINT.', ['SUPPORT', 'ADMIN_DATA', 'ADMIN', 'SUPER_ADMIN']),
+  ...family('BY_ROLE.', [...ROLES, 'SYSTEM']),
+  ...family('STATS.', ['ARTISANS_LISTED', 'GUIDES_CERTIFIED', 'GUIDES_LISTED', 'PRODUCTS_PUBLISHED', 'EXPERIENCES_PUBLISHED', 'LANDMARKS', 'COOPERATIVES']),
+  ...family('BREAKDOWN.', ['GUIDE_LANGUAGES', 'CLIENT_NATIONALITIES', 'ARTISAN_CRAFTS', 'PRODUCT_CATEGORIES', 'EXPERIENCE_CATEGORIES']),
+  ...family('BOOKING_STATUS.', BOOKING_STATUSES),
+  ...family('ORDER_STATUS.', ORDER_STATUSES),
+  ...family('SHIPMENT_STATUS.', SHIPMENT_STATUSES),
+  ...family('PRODUCT_CATEGORY.', PRODUCT_CATEGORIES),
+  ...family('EXPERIENCE_CATEGORY.', EXPERIENCE_CATEGORIES),
+  ...family('INBOX.VIEW_', ['QUEUE', 'MINE', 'CLOSED']),
+  ...family('INBOX.EMPTY_', ['QUEUE', 'MINE', 'CLOSED']),
+  ...family('BOOKINGS.FILTER_', ['ARTISAN', 'GUIDE', 'PROVIDER']),
+  ...family('OFFERING.', ['WORKSHOP', 'EXPERIENCE', 'GUIDE']),
+  ...family('UNIT.', ['PERSON', 'HOUR']),
+  ...family('PAYMENT_STATUS.', ['REQUIRES_PAYMENT', 'AUTHORIZED', 'CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED', 'FAILED']),
+  ...family('ORDER_PAYMENT.', ['PENDING', 'PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'FAILED', 'CANCELLED']),
+  ...family('PURPOSE.', ['BOOKING', 'ORDER']),
+  ...family('CAPTURE.', ['MANUAL', 'AUTOMATIC']),
+  ...family('EARNING_STATUS.', ['HELD', 'RELEASED', 'PAID', 'REVERSED']),
+  ...family('SOURCE.', ['BOOKING', 'ORDER', 'ADJUSTMENT']),
+  ...family('PAYOUT_STATUS.', ['PENDING', 'PAID', 'FAILED']),
+  ...family('SKIP_REASON.', ['PAYOUT_ACCOUNT_MISSING', 'PAYOUT_NOTHING_DUE']),
+  ...family('REVIEW_STATUS.', ['PENDING', 'APPROVED', 'REJECTED']),
+  ...family('LANDMARK_CATEGORY.', LANDMARK_CATEGORIES),
+  ...family('PERMISSION_GROUP.', ['ACCOUNTS', 'STAFF', 'GOVERNANCE', 'OPERATIONS', 'CONTENT', 'ANALYTICS']),
+  ...family('PERMISSION.', PERMISSIONS),
+  ...family('PRICE_CATEGORY.', PRICE_CATEGORIES),
+  ...family('PRICE_ITEM.', PRICE_ITEMS),
+  ...family('PRICE_TIER.', ['Standard', 'Luxury']),
+];
+
+function flatten(obj, prefix = '', out = new Map()) {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') flatten(v, key, out);
+    else out.set(key, String(v));
+  }
+  return out;
+}
+
+function files(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) files(path, out);
+    else if (/\.(html|ts)$/.test(name) && !name.endsWith('.spec.ts')) out.push(path);
+  }
+  return out;
+}
+
+const params = (text) => [...new Set([...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]))].sort().join(',');
+
+const problems = [];
+const tables = Object.fromEntries(LANGS.map((l) => [l, flatten(JSON.parse(readFileSync(join(I18N, `${l}.json`), 'utf8')))]));
+const reference = tables.fr;
+
+for (const lang of LANGS.slice(1)) {
+  for (const key of reference.keys()) if (!tables[lang].has(key)) problems.push(`${lang}: missing ${key}`);
+  for (const key of tables[lang].keys()) if (!reference.has(key)) problems.push(`fr: missing ${key} (in ${lang})`);
+  for (const [key, text] of tables[lang]) {
+    if (reference.has(key) && params(text) !== params(reference.get(key))) {
+      problems.push(`${lang}: ${key} has {{${params(text)}}}, fr has {{${params(reference.get(key))}}}`);
+    }
+  }
+}
+
+// A quoted string made of upper-case words joined by dots is a translation key.
+const KEY = /['"`]([A-Z][A-Z0-9_]*(?:\.[A-Z0-9_]+)+)['"`]/g;
+const used = new Map();
+for (const file of files(SRC)) {
+  for (const m of readFileSync(file, 'utf8').matchAll(KEY)) {
+    // `'CART.STATUS_' + status`: the start of a family listed in DYNAMIC.
+    if (!m[1].endsWith('_') && !used.has(m[1])) used.set(m[1], file.slice(SRC.length + 1));
+  }
+}
+for (const key of DYNAMIC) if (!used.has(key)) used.set(key, '(built at run time)');
+for (const [key, where] of used) {
+  if (!reference.has(key)) problems.push(`fr: missing ${key}, used in ${where}`);
+}
+// A key nothing names is dead text that still has to be translated three times.
+for (const key of reference.keys()) if (!used.has(key)) problems.push(`fr: ${key} is not used by the code`);
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  console.error(`\n${problems.length} translation problem(s).`);
+  process.exit(1);
+}
+console.log(`Translations OK: ${reference.size} keys in ${LANGS.join(', ')}, ${used.size} used by the code.`);

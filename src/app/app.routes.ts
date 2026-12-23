@@ -1,0 +1,80 @@
+import { Routes } from '@angular/router';
+import { guestGuard, permissionGuard, staffGuard, supportGuard } from '@core/auth/guards';
+import { TEAM_VIEW } from '@core/auth/nav';
+
+export const routes: Routes = [
+  { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage) },
+  {
+    path: '',
+    canActivate: [staffGuard],
+    loadComponent: () => import('./features/layout/shell').then((m) => m.Shell),
+    children: [
+      { path: '', loadComponent: () => import('./features/overview/overview-page').then((m) => m.OverviewPage) },
+      { path: 'inbox', canActivate: [supportGuard], loadComponent: () => import('./features/inbox/inbox-page').then((m) => m.InboxPage) },
+
+      { path: 'accounts', pathMatch: 'full', redirectTo: 'accounts/clients' },
+      {
+        path: 'accounts/:kind',
+        canActivate: [permissionGuard('ACCOUNTS_VIEW')],
+        loadComponent: () => import('./features/accounts/accounts-page').then((m) => m.AccountsPage),
+      },
+      {
+        path: 'accounts/:kind/new',
+        canActivate: [permissionGuard('ACCOUNTS_EDIT')],
+        loadComponent: () => import('./features/accounts/account-page').then((m) => m.AccountPage),
+      },
+      {
+        path: 'accounts/:kind/:id',
+        canActivate: [permissionGuard('ACCOUNTS_VIEW')],
+        loadComponent: () => import('./features/accounts/account-page').then((m) => m.AccountPage),
+      },
+
+      { path: 'team', canActivate: [permissionGuard(...TEAM_VIEW)], loadComponent: () => import('./features/team/team-page').then((m) => m.TeamPage) },
+      {
+        path: 'team/new',
+        canActivate: [permissionGuard('SUPPORT_STAFF_EDIT', 'DATA_STAFF_EDIT', 'ADMIN_STAFF_EDIT', 'SUPER_ADMIN_STAFF_CREATE')],
+        loadComponent: () => import('./features/team/member-new-page').then((m) => m.MemberNewPage),
+      },
+      { path: 'team/:id', canActivate: [permissionGuard(...TEAM_VIEW)], loadComponent: () => import('./features/team/member-page').then((m) => m.MemberPage) },
+      {
+        path: 'team/:id/permissions',
+        canActivate: [permissionGuard('PERMISSIONS_VIEW')],
+        loadComponent: () => import('./features/team/permissions-page').then((m) => m.PermissionsPage),
+      },
+
+      { path: 'bookings', canActivate: [permissionGuard('BOOKINGS_VIEW')], loadComponent: () => import('./features/bookings/bookings-page').then((m) => m.BookingsPage) },
+      { path: 'bookings/:id', canActivate: [permissionGuard('BOOKINGS_VIEW')], loadComponent: () => import('./features/bookings/booking-page').then((m) => m.BookingPage) },
+      { path: 'orders', canActivate: [permissionGuard('ORDERS_VIEW')], loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
+      { path: 'orders/:id', canActivate: [permissionGuard('ORDERS_VIEW')], loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage) },
+      { path: 'shipments', canActivate: [permissionGuard('ORDERS_VIEW')], loadComponent: () => import('./features/shipments/shipments-page').then((m) => m.ShipmentsPage) },
+      { path: 'shipments/:id', canActivate: [permissionGuard('ORDERS_VIEW')], loadComponent: () => import('./features/shipments/shipment-page').then((m) => m.ShipmentPage) },
+
+      { path: 'payments', canActivate: [permissionGuard('PAYMENTS_VIEW')], loadComponent: () => import('./features/payments/payments-page').then((m) => m.PaymentsPage) },
+      { path: 'payments/:id', canActivate: [permissionGuard('PAYMENTS_VIEW')], loadComponent: () => import('./features/payments/payment-page').then((m) => m.PaymentPage) },
+      { path: 'earnings', canActivate: [permissionGuard('EARNINGS_VIEW')], loadComponent: () => import('./features/earnings/earnings-page').then((m) => m.EarningsPage) },
+      { path: 'payouts', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payouts-page').then((m) => m.PayoutsPage) },
+      { path: 'payouts/:id', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payout-page').then((m) => m.PayoutPage) },
+
+      { path: 'reviews', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage) },
+      {
+        path: 'platform-reviews',
+        canActivate: [permissionGuard('PLATFORM_REVIEWS_MODERATE')],
+        loadComponent: () => import('./features/reviews/platform-reviews-page').then((m) => m.PlatformReviewsPage),
+      },
+
+      { path: 'landmarks', canActivate: [permissionGuard('LANDMARKS_VIEW')], loadComponent: () => import('./features/landmarks/landmarks-page').then((m) => m.LandmarksPage) },
+      { path: 'landmarks/new', canActivate: [permissionGuard('LANDMARKS_EDIT')], loadComponent: () => import('./features/landmarks/landmark-page').then((m) => m.LandmarkPage) },
+      { path: 'landmarks/:id', canActivate: [permissionGuard('LANDMARKS_VIEW')], loadComponent: () => import('./features/landmarks/landmark-page').then((m) => m.LandmarkPage) },
+      {
+        path: 'cooperatives',
+        canActivate: [permissionGuard('COOPERATIVES_VIEW')],
+        loadComponent: () => import('./features/cooperatives/cooperatives-page').then((m) => m.CooperativesPage),
+      },
+
+      { path: 'pricing', canActivate: [permissionGuard('PRICING_VIEW')], loadComponent: () => import('./features/pricing/pricing-page').then((m) => m.PricingPage) },
+      { path: 'audit', canActivate: [permissionGuard('AUDIT_VIEW')], loadComponent: () => import('./features/audit/audit-page').then((m) => m.AuditPage) },
+      { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage) },
+      { path: '**', loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage) },
+    ],
+  },
+];

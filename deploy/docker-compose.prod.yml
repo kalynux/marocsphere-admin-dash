@@ -1,0 +1,67 @@
+# The staff space in production: static files served by nginx, routed by the Traefik that
+# Dokploy runs.
+#
+# Pasted into a Dokploy Compose service (source type Raw), like marocsphere-api and
+# marocsphere-landing. The values it interpolates go in that service's Environment tab: see
+# deploy/README.md.
+#
+# NOTHING IS BUILT HERE: image:, never build:. release.yml builds on GitHub's runners.
+# ⚠ In the Dokploy UI, deploy this WITHOUT --build.
+
+name: marocsphere-admin-dash
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+networks:
+  # Created by Dokploy and shared by every routed container on the host. Traefik's docker
+  # provider watches this network only: a container outside it is invisible to Traefik.
+  dokploy-network:
+    external: true
+    name: dokploy-network
+
+services:
+  admin-dash:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER}/marocsphere-admin-dash:${ADMIN_DASH_TAG:-production}
+    # `production` MOVES on every release. Without `always`, compose reuses the copy it already
+    # has and the deploy "succeeds" while serving the previous build. To roll back or hold
+    # still, pin `ADMIN_DASH_TAG=sha-xxxxxxx`.
+    pull_policy: always
+
+    # nginx serving static files needs a few MB. Both ceilings: mem_limit for plain compose,
+    # deploy.resources for Swarm.
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 64M
+    mem_limit: 64m
+
+    networks: [dokploy-network]
+    logging: *logging
+    restart: unless-stopped
+    # The image's own HEALTHCHECK (/healthz, answered by nginx) drives restarts.
+
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+
+      # ─── 1. The app, over HTTPS ──────────────────────────────────────────
+      traefik.http.routers.ms-admin.rule: Host(`${ADMIN_HOST:-admin.marocsphere.com}`)
+      traefik.http.routers.ms-admin.entrypoints: websecure
+      traefik.http.routers.ms-admin.tls.certresolver: letsencrypt
+      traefik.http.routers.ms-admin.service: ms-admin
+      traefik.http.services.ms-admin.loadbalancer.server.port: "80"
+
+      # ─── 2. Plain HTTP → HTTPS ───────────────────────────────────────────
+      # There may be no global redirect on the host: without this, an http:// link from an
+      # email or a typed address is Traefik's 404.
+      traefik.http.routers.ms-admin-http.rule: Host(`${ADMIN_HOST:-admin.marocsphere.com}`)
+      traefik.http.routers.ms-admin-http.entrypoints: web
+      traefik.http.routers.ms-admin-http.middlewares: ms-admin-https
+      traefik.http.routers.ms-admin-http.service: ms-admin
+      traefik.http.middlewares.ms-admin-https.redirectscheme.scheme: https
+      traefik.http.middlewares.ms-admin-https.redirectscheme.permanent: "true"

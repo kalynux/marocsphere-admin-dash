@@ -1,0 +1,25 @@
+import { visibleNav } from './nav';
+
+const paths = (held: string[], role: Parameters<typeof visibleNav>[1]) =>
+  visibleNav(new Set(held), role).flatMap((s) => s.items.map((i) => i.path));
+
+describe('visibleNav', () => {
+  it('shows the overview to everyone', () => {
+    expect(paths([], 'ADMIN_DATA')).toEqual(['/']);
+  });
+
+  it('shows the inbox to SUPPORT only, whatever they hold', () => {
+    expect(paths([], 'SUPPORT')).toContain('/inbox');
+    expect(paths(['ACCOUNTS_VIEW', 'BOOKINGS_VIEW'], 'SUPER_ADMIN')).not.toContain('/inbox');
+  });
+
+  it('follows the permissions', () => {
+    const p = paths(['ACCOUNTS_VIEW', 'SUPPORT_STAFF_VIEW', 'ORDERS_VIEW'], 'SUPPORT');
+    expect(p).toEqual(['/', '/inbox', '/accounts', '/team', '/orders', '/shipments']);
+  });
+
+  it('drops sections left empty', () => {
+    const sections = visibleNav(new Set(['PRICING_VIEW']), 'ADMIN_DATA');
+    expect(sections.map((s) => s.label)).toEqual([null, 'NAV.SECTION_INSIGHTS']);
+  });
+});

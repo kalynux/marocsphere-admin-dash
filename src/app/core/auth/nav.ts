@@ -1,0 +1,92 @@
+import { StaffRole } from '../models/account';
+
+/** The permissions that let someone see the team page: any `*_STAFF_VIEW`. */
+export const TEAM_VIEW = [
+  'SUPPORT_STAFF_VIEW',
+  'DATA_STAFF_VIEW',
+  'ADMIN_STAFF_VIEW',
+  'SUPER_ADMIN_STAFF_VIEW',
+  'DEVELOPER_STAFF_VIEW',
+] as const;
+
+export interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+  /** Shown when one of them is held; none means everyone. */
+  any?: readonly string[];
+  /** Shown to this role only (the support inbox, outside the matrix). */
+  role?: StaffRole;
+  exact?: boolean;
+}
+
+export interface NavSection {
+  label: string | null;
+  items: NavItem[];
+}
+
+/** The menu, by section. What a member sees is {@link visibleNav}. */
+export const NAV: NavSection[] = [
+  {
+    label: null,
+    items: [
+      { path: '/', label: 'NAV.OVERVIEW', icon: 'home', exact: true },
+      { path: '/inbox', label: 'NAV.INBOX', icon: 'inbox', role: 'SUPPORT' },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_PEOPLE',
+    items: [
+      { path: '/accounts', label: 'NAV.ACCOUNTS', icon: 'users', any: ['ACCOUNTS_VIEW'] },
+      { path: '/team', label: 'NAV.TEAM', icon: 'shield', any: TEAM_VIEW },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_OPERATIONS',
+    items: [
+      { path: '/bookings', label: 'NAV.BOOKINGS', icon: 'calendar', any: ['BOOKINGS_VIEW'] },
+      { path: '/orders', label: 'NAV.ORDERS', icon: 'box', any: ['ORDERS_VIEW'] },
+      { path: '/shipments', label: 'NAV.SHIPMENTS', icon: 'truck', any: ['ORDERS_VIEW'] },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_MONEY',
+    items: [
+      { path: '/payments', label: 'NAV.PAYMENTS', icon: 'card', any: ['PAYMENTS_VIEW'] },
+      { path: '/earnings', label: 'NAV.EARNINGS', icon: 'wallet', any: ['EARNINGS_VIEW'] },
+      { path: '/payouts', label: 'NAV.PAYOUTS', icon: 'send', any: ['PAYOUTS_VIEW'] },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_MODERATION',
+    items: [
+      { path: '/reviews', label: 'NAV.REVIEWS', icon: 'star', any: ['REVIEWS_VIEW'] },
+      { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'flag', any: ['PLATFORM_REVIEWS_MODERATE'] },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_CONTENT',
+    items: [
+      { path: '/landmarks', label: 'NAV.LANDMARKS', icon: 'landmark', any: ['LANDMARKS_VIEW'] },
+      { path: '/cooperatives', label: 'NAV.COOPERATIVES', icon: 'building', any: ['COOPERATIVES_VIEW'] },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_INSIGHTS',
+    items: [
+      { path: '/pricing', label: 'NAV.PRICING', icon: 'chart', any: ['PRICING_VIEW'] },
+      { path: '/audit', label: 'NAV.AUDIT', icon: 'list', any: ['AUDIT_VIEW'] },
+    ],
+  },
+];
+
+/** The sections and items this member may open; empty sections are left out. */
+export function visibleNav(held: ReadonlySet<string>, role: StaffRole | null): NavSection[] {
+  return NAV.map((section) => ({
+    label: section.label,
+    items: section.items.filter((item) => {
+      if (item.role) return item.role === role;
+      return !item.any || item.any.some((p) => held.has(p));
+    }),
+  })).filter((section) => section.items.length > 0);
+}

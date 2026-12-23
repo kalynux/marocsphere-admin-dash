@@ -1,0 +1,23 @@
+# Dependencies and build output
+/node_modules
+/dist
+/out-tsc
+/.angular
+/.seo-build
+/coverage
+*.tsbuildinfo
+
+# Environment files: this app has none. Its settings are src/environments/*.ts, which ship to
+# every browser and so hold no secret. A .env here would be a mistake; keep it out of git.
+.env
+.env.*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+sh.exe.stackdump
