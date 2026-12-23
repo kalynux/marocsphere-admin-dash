@@ -1,8 +1,8 @@
 import {
   formatDate,
+  formatDateTime,
   formatDuration,
   formatMad,
-  formatTime,
   fromCentimes,
   fullName,
   localeOf,
@@ -65,8 +65,8 @@ describe('formatMad', () => {
 
 describe('dates and times', () => {
   it('shows a time in the zone given', () => {
-    expect(formatTime('2027-01-10T09:30:00Z', 'fr-FR', 'UTC')).toBe('09:30');
-    expect(formatTime('2027-01-10T09:30:00Z', 'fr-FR', 'Asia/Tokyo')).toBe('18:30');
+    expect(formatDateTime('2027-01-10T09:30:00Z', 'fr-FR', 'UTC')).toContain('09:30');
+    expect(formatDateTime('2027-01-10T09:30:00Z', 'fr-FR', 'Asia/Tokyo')).toContain('18:30');
   });
 
   it('keeps a plain date on its day whatever the zone', () => {
@@ -75,7 +75,7 @@ describe('dates and times', () => {
   });
 
   it('returns nothing for a missing or broken value', () => {
-    expect(formatTime(null)).toBe('');
+    expect(formatDateTime(null)).toBe('');
     expect(formatDate('not a date')).toBe('');
   });
 });

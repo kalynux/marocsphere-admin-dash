@@ -42,9 +42,3 @@ export function fieldErrors(e: unknown): Record<string, string> {
   const error = ApiError.from(e);
   return error.code === 'VALIDATION_ERROR' ? error.fields : {};
 }
-
-/** The permission a `403` names (`details.permission`), or `''`. */
-export function missingPermission(e: unknown): string {
-  const p = ApiError.from(e).details?.['permission'];
-  return typeof p === 'string' ? p : '';
-}

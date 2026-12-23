@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema-jsonc.json",
+  // Stylesheets are wired by angular.json and `styleUrl`, which knip does not follow: only
+  // TypeScript is checked.
+  "project": ["src/**/*.ts"],
+  // An export used in its own file (a type in a signature, a list a type is built from) is fine.
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    // Imported from src/styles.css.
+    "@fontsource/.+",
+    // The editors' formatter (.prettierrc): no script calls it.
+    "prettier"
+  ]
+}

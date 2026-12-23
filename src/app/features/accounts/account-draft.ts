@@ -1,6 +1,7 @@
-import { Address } from '@core/models/account';
+import { AccountFields, Address, NewAccountFields } from '@core/models/account';
+import { emptyAddress } from '@shared/ui/address-fields';
 import { numberOrNull, splitList, textOrNull } from '@shared/utils/format';
-import { AccountKind, AnyProfile, ArtisanProfile, Certification, DmcProfile, GuideProfile } from '@core/models/admin';
+import { AccountKind, AnyProfile, ArtisanProfile, ArtisanProfileRequest, Certification, DmcProfile, GuideProfile, GuideProfileRequest } from '@core/models/admin';
 
 /** The account form's state: plain fields bound with ngModel, turned into a request by {@link accountBody}. */
 export interface AccountDraft {
@@ -37,10 +38,6 @@ export interface AccountDraft {
   };
   dmc: { companyName: string; coverageArea: string };
   dmcId: string;
-}
-
-export function emptyAddress(): Address {
-  return { fullName: '', phone: '', line1: '', line2: '', city: '', postalCode: '', countryCode: 'MA' };
 }
 
 export function draftOf(kind: AccountKind, p: AnyProfile | null): AccountDraft {
@@ -90,17 +87,19 @@ export function draftOf(kind: AccountKind, p: AnyProfile | null): AccountDraft {
  * account (a DMC has no password: it cannot sign in).
  */
 export function accountBody(kind: AccountKind, d: AccountDraft, creating: boolean): Record<string, unknown> {
-  const identity: Record<string, unknown> = {
+  const fields: AccountFields = {
     firstName: d.account.firstName.trim(),
     lastName: d.account.lastName.trim(),
     phone: textOrNull(d.account.phone),
     nationality: textOrNull(d.account.nationality.toUpperCase()),
     preferredLanguage: textOrNull(d.account.preferredLanguage),
   };
-  if (creating) {
-    identity['email'] = d.account.email.trim();
-    if (kind !== 'dmcs') identity['password'] = d.account.password;
-  }
+  const email = d.account.email.trim();
+  const identity: AccountFields | NewAccountFields = !creating
+    ? fields
+    : kind === 'dmcs'
+      ? { ...fields, email }
+      : { ...fields, email, password: d.account.password };
   switch (kind) {
     case 'clients':
       return { account: identity };
@@ -117,7 +116,7 @@ export function accountBody(kind: AccountKind, d: AccountDraft, creating: boolea
           cooperativeName: isNew ? textOrNull(a.cooperativeName) : null,
           exportEligible: a.exportEligible,
           pickupAddress: a.hasPickup ? a.pickupAddress : null,
-        },
+        } satisfies ArtisanProfileRequest,
         dmcId: d.dmcId || null,
       };
     }
@@ -133,7 +132,7 @@ export function accountBody(kind: AccountKind, d: AccountDraft, creating: boolea
           yearsOfExperience: numberOrNull(g.yearsOfExperience),
           licenseNumber: textOrNull(g.licenseNumber),
           available: g.available,
-        },
+        } satisfies GuideProfileRequest,
         certificationStatus: g.certificationStatus,
         certificationScore: numberOrNull(g.certificationScore),
         dmcId: d.dmcId || null,

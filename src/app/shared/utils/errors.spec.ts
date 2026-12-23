@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { errorKey, fieldErrors, missingPermission } from './errors';
+import { errorKey, fieldErrors } from './errors';
 
 function apiError(status: number, code: string, details?: Record<string, unknown>) {
   return new HttpErrorResponse({
@@ -21,14 +21,9 @@ describe('errorKey', () => {
   });
 });
 
-describe('fieldErrors and missingPermission', () => {
+describe('fieldErrors', () => {
   it('reads field messages of a validation error only', () => {
     expect(fieldErrors(apiError(400, 'VALIDATION_ERROR', { fields: { 'account.email': 'bad' } }))).toEqual({ 'account.email': 'bad' });
     expect(fieldErrors(apiError(409, 'CONFLICT', { fields: { x: 'y' } }))).toEqual({});
-  });
-
-  it('reads the permission a 403 names', () => {
-    expect(missingPermission(apiError(403, 'AUTH_FORBIDDEN', { permission: 'ACCOUNTS_CLOSE' }))).toBe('ACCOUNTS_CLOSE');
-    expect(missingPermission(apiError(403, 'AUTH_FORBIDDEN'))).toBe('');
   });
 });

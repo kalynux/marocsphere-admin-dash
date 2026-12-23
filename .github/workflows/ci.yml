@@ -35,6 +35,9 @@ jobs:
       - name: Translations
         run: npm run check:i18n
 
+      - name: Dead code (unused files, exports, dependencies)
+        run: npm run knip
+
       - name: Unit tests
         run: npm test
 

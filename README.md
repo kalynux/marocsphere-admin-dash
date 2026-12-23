@@ -30,6 +30,7 @@ npm start            # http://localhost:4400
 ```sh
 npm run typecheck
 npm run check:i18n
+npm run knip
 npm test
 npx ng build
 ```

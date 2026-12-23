@@ -22,6 +22,7 @@ npm test                     # unit tests (Vitest)
 npm run typecheck
 npm run check:i18n           # fr and en agree, every key the code names exists,
                              # and no key is left unused
+npm run knip                 # no unused file, export or dependency (knip.jsonc)
 npx ng build                 # production build (environment.prod.ts) in dist/admin-dash/browser
 ```
 
@@ -59,9 +60,9 @@ src/app/
 ## Rules
 
 - **Permissions decide, the API enforces.** Hide a link or a button the member cannot use
-  (`access.can('…')`), but never treat that as security: every endpoint checks again. A `403`
-  names the missing permission in `details.permission` (`missingPermission()`), and the
-  interceptor reloads the permissions, since a SUPER_ADMIN may have changed them.
+  (`access.can('…')`), but never treat that as security: every endpoint checks again. On a `403`
+  the interceptor reloads the permissions, since a SUPER_ADMIN may have changed them, and the
+  button goes away.
 - **Staff act downward only** and never on themselves (`staff-rules.ts`, the API's D-64).
   The matrix PUT sends `{grants, revocations}`; both empty resets to the level's defaults.
 - **Money is integer centimes of MAD.** Show it with the `mad` pipe; read an amount field with
