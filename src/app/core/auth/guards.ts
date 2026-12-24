@@ -4,6 +4,9 @@ import { environment } from '@env/environment';
 import { Access } from './access';
 import { Session, isStaff } from './session';
 
+// Every inject() comes before the first await: after it, the injection context is gone and
+// Angular throws NG0203 (a blank page for every signed-in member, found on the deploy rehearsal).
+
 /** Where someone who is not staff works instead (D-36). */
 export function elsewhere(role: string): string {
   if (role === 'ARTISAN' || role === 'GUIDE') return environment.partnerDashUrl;
@@ -16,13 +19,15 @@ export function elsewhere(role: string): string {
  */
 export const staffGuard: CanActivateFn = async (_route, state) => {
   const router = inject(Router);
-  const user = await inject(Session).ready();
+  const session = inject(Session);
+  const access = inject(Access);
+  const user = await session.ready();
   if (!user) return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
   if (!isStaff(user.role)) {
     window.location.assign(elsewhere(user.role));
     return false;
   }
-  await inject(Access).ready();
+  await access.ready();
   return true;
 };
 
@@ -30,19 +35,22 @@ export const staffGuard: CanActivateFn = async (_route, state) => {
 export function permissionGuard(...permissions: string[]): CanActivateFn {
   return async () => {
     const access = inject(Access);
+    const router = inject(Router);
     await access.ready();
-    return access.canAny(...permissions) || inject(Router).parseUrl('/');
+    return access.canAny(...permissions) || router.parseUrl('/');
   };
 }
 
 /** The support inbox: the SUPPORT role's own work, outside the matrix (D-65). */
-export const supportGuard: CanActivateFn = () => inject(Session).role() === 'SUPPORT' || inject(Router).parseUrl('/');
+export const supportGuard: CanActivateFn = () =>
+  inject(Session).role() === 'SUPPORT' || inject(Router).parseUrl('/');
 
 /** The login: someone already signed in goes on. */
 export const guestGuard: CanActivateFn = async () => {
+  const router = inject(Router);
   const user = await inject(Session).ready();
   if (!user) return true;
-  if (isStaff(user.role)) return inject(Router).parseUrl('/');
+  if (isStaff(user.role)) return router.parseUrl('/');
   window.location.assign(elsewhere(user.role));
   return false;
 };
