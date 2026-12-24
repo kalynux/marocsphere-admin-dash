@@ -21,8 +21,8 @@ The image is built by `.github/workflows/release.yml` and pushed to GHCR. The se
 
    No secret is needed: the app holds none. The API URL, the site URL and the partner space URL are in
    `src/environments/environment.prod.ts`, so changing them takes a new image.
-3. Make sure the host can pull from GHCR (Dokploy → Registry, a token with `read:packages`),
-   as for marocsphere-api.
+3. Nothing to set up for GHCR: the repository and its image are public, so the host pulls
+   without a login (checked 2026-12-24).
 4. Deploy **without** `--build`.
 
 ## DNS

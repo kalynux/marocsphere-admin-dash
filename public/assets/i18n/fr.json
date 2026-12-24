@@ -910,6 +910,9 @@
     "SUSPEND_TEXT": "Le membre est déconnecté et ne peut plus se connecter tant que son compte est suspendu.",
     "TITLE": "Équipe"
   },
+  "TEST_SITE": {
+    "BANNER": "Site de test : les paiements et les livraisons sont simulés. Rien n’est débité, expédié ni versé."
+  },
   "UNIT": {
     "HOUR": "heure",
     "PERSON": "personne"

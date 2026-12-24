@@ -910,6 +910,9 @@
     "SUSPEND_TEXT": "The member is signed out and cannot sign in while their account is suspended.",
     "TITLE": "Team"
   },
+  "TEST_SITE": {
+    "BANNER": "Test site: payments and deliveries are simulated. Nothing is charged, shipped or paid out."
+  },
   "UNIT": {
     "HOUR": "hour",
     "PERSON": "person"

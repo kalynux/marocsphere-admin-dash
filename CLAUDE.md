@@ -89,6 +89,9 @@ src/app/
   fonts are npm `@fontsource` packages imported in `styles.css`.
 - **Tailwind 4**: a class used in `@apply` must be declared with `@utility`, not in
   `@layer components`.
+- **The "test site" banner** (`shared/ui/test-site-banner.ts`) shows while the API simulates
+  payments or shipping (`GET /api/public/platform`, the API's D-73): a preview and a laptop, never
+  production. Never switch it with a build flag: the API decides, so it goes by itself at the launch.
 
 ## Deploy
 
