@@ -59,7 +59,7 @@ import { PostState } from './post-state';
           <table class="table @max-3xl:table-stack">
             <thead>
               <tr>
-                <th>{{ 'POSTS.COL_POST' | translate }}</th>
+                <th class="w-1/2">{{ 'POSTS.COL_POST' | translate }}</th>
                 <th>{{ 'POSTS.COL_AUTHOR' | translate }}</th>
                 <th>{{ 'POSTS.COL_GROUP' | translate }}</th>
                 <th class="text-end">{{ 'POSTS.COL_LIKES' | translate }}</th>
@@ -69,7 +69,7 @@ import { PostState } from './post-state';
             <tbody>
               @for (p of list.items(); track p.id) {
                 <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/posts', p.id]">
-                  <td class="cell-title w-1/2">
+                  <td class="cell-title">
                     <div class="flex items-center gap-3">
                       @if (p.images[0]; as photo) {
                         <app-photo class="h-14 w-14 shrink-0 rounded-lg" [url]="photo.url" [photo]="photo.sizes" sizes="56px" />
