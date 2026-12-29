@@ -9,6 +9,7 @@ import { Pager } from '@shared/ui/pager';
 import { MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 import { paymentStatusClasses } from '@shared/utils/status-styles';
@@ -16,7 +17,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
 /** Card payments of bookings and checkouts, newest first. */
 @Component({
   selector: 'app-payments-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, MadPipe, WhenPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, MadPipe, WhenPipe, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'PAYMENTS.TITLE' | translate }}</h1>
@@ -41,8 +42,8 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" message="PAYMENTS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-3xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'PAYMENTS.COL_PAYMENT' | translate }}</th>
@@ -54,16 +55,16 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (p of list.items(); track p.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/payments', p.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/payments', p.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/payments', p.id]" class="font-mono text-xs font-semibold hover:text-primary">{{ p.providerIntentId || p.id }}</a>
                     <p class="text-xs text-muted-foreground">{{ p.createdAt | when }} · {{ p.provider }}</p>
                     @if (p.capturedAt) { <p class="text-xs text-muted-foreground">{{ 'PAYMENTS.CAPTURED_ON' | translate: { at: (p.capturedAt | when) } }}</p> }
                   </td>
-                  <td class="text-sm">{{ 'PURPOSE.' + p.purpose | translate }}</td>
-                  <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ p.amount | mad }}</td>
-                  <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ p.amountRefunded ? (p.amountRefunded | mad) : '–' }}</td>
-                  <td><app-badge [tone]="statusClasses(p.status)">{{ 'PAYMENT_STATUS.' + p.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'PAYMENTS.COL_FOR' | translate" class="text-sm">{{ 'PURPOSE.' + p.purpose | translate }}</td>
+                  <td [attr.data-label]="'PAYMENTS.COL_AMOUNT' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ p.amount | mad }}</td>
+                  <td [attr.data-label]="'PAYMENT.REFUNDED' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ p.amountRefunded ? (p.amountRefunded | mad) : '–' }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(p.status)">{{ 'PAYMENT_STATUS.' + p.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>

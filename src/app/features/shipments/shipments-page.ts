@@ -9,6 +9,7 @@ import { Pager } from '@shared/ui/pager';
 import { WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 import { shipmentStatusClasses } from '@shared/utils/status-styles';
@@ -16,7 +17,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
 /** Every parcel, newest first, by tracking status or number. */
 @Component({
   selector: 'app-shipments-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, WhenPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, WhenPipe, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'SHIPMENTS.TITLE' | translate }}</h1>
@@ -39,8 +40,8 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" message="SHIPMENTS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'SHIPMENTS.TRACKING' | translate }}</th>
@@ -52,15 +53,15 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (s of list.items(); track s.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/shipments', s.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/shipments', s.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/shipments', s.id]" class="font-mono font-semibold hover:text-primary">{{ s.trackingNumber }}</a>
                     <p class="text-xs text-muted-foreground">{{ s.carrier }} · {{ s.service }}</p>
                   </td>
-                  <td class="text-sm">{{ s.orderReference }}</td>
-                  <td class="text-sm">{{ s.from?.city }} → {{ s.to?.city }}{{ s.international ? ' (' + s.to?.countryCode + ')' : '' }}</td>
-                  <td class="whitespace-nowrap text-sm">{{ (s.events.at(-1)?.at ?? s.createdAt) | when }}</td>
-                  <td><app-badge [tone]="statusClasses(s.status)">{{ 'SHIPMENT_STATUS.' + s.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'SHIPMENTS.COL_ORDER' | translate" class="text-sm">{{ s.orderReference }}</td>
+                  <td [attr.data-label]="'SHIPMENTS.COL_ROUTE' | translate" class="text-sm">{{ s.from?.city }} → {{ s.to?.city }}{{ s.international ? ' (' + s.to?.countryCode + ')' : '' }}</td>
+                  <td [attr.data-label]="'SHIPMENTS.COL_LAST' | translate" class="whitespace-nowrap text-sm">{{ (s.events.at(-1)?.at ?? s.createdAt) | when }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(s.status)">{{ 'SHIPMENT_STATUS.' + s.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>

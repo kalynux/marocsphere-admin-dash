@@ -11,6 +11,7 @@ import { LabelPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { PagedList } from '@shared/utils/paged-list';
@@ -23,7 +24,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
  */
 @Component({
   selector: 'app-payouts-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, LabelPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, LabelPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -71,8 +72,8 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" message="PAYOUTS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'PAYOUTS.COL_REFERENCE' | translate }}</th>
@@ -83,14 +84,14 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (p of list.items(); track p.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/payouts', p.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/payouts', p.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/payouts', p.id]" class="font-mono font-semibold hover:text-primary">{{ p.reference }}</a>
                     <p class="text-xs text-muted-foreground">{{ p.createdAt | when }}</p>
                   </td>
-                  <td class="text-sm">{{ p.beneficiaryName || ('COMMON.CLOSED_ACCOUNT' | translate) }}<p class="text-xs text-muted-foreground">{{ 'ROLES.' + p.beneficiaryType | translate }}</p></td>
-                  <td class="whitespace-nowrap text-end text-sm font-semibold tabular-nums">{{ p.amount | mad }}</td>
-                  <td><app-badge [tone]="statusClasses(p.status)">{{ 'PAYOUT_STATUS.' + p.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'EARNINGS.COL_WHO' | translate" class="text-sm">{{ p.beneficiaryName || ('COMMON.CLOSED_ACCOUNT' | translate) }}<p class="text-xs text-muted-foreground">{{ 'ROLES.' + p.beneficiaryType | translate }}</p></td>
+                  <td [attr.data-label]="'PAYMENTS.COL_AMOUNT' | translate" class="whitespace-nowrap text-end text-sm font-semibold tabular-nums">{{ p.amount | mad }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(p.status)">{{ 'PAYOUT_STATUS.' + p.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>

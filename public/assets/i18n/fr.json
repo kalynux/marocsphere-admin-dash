@@ -598,7 +598,7 @@
     "IMPORT": "Importer un CSV",
     "IMPORTING": "Import…",
     "IMPORT_DONE": "{{rows}} lignes : {{created}} créés, {{updated}} mis à jour, {{unchanged}} inchangés.",
-    "IMPORT_FAILED": "{{count}} lignes sont fausses : rien n'a été importé.",
+    "IMPORT_FAILED": "Rien n’a été importé. Lignes à corriger : {{count}}.",
     "LINE": "Ligne {{line}}",
     "NEW": "Nouveau site",
     "SEARCH": "Nom ou description",

@@ -10,6 +10,7 @@ import { Pager } from '@shared/ui/pager';
 import { MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { fullName } from '@shared/utils/format';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
@@ -18,7 +19,7 @@ import { orderStatusClasses } from '@shared/utils/status-styles';
 /** Every product order, newest first: one per artisan in a checkout. */
 @Component({
   selector: 'app-orders-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Icon, Pager, MadPipe, WhenPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Icon, Pager, MadPipe, WhenPipe, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'ORDERS.TITLE' | translate }}</h1>
@@ -50,8 +51,8 @@ import { orderStatusClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" message="ORDERS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'ORDERS.COL_REFERENCE' | translate }}</th>
@@ -63,18 +64,18 @@ import { orderStatusClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (o of list.items(); track o.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/orders', o.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/orders', o.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/orders', o.id]" class="font-semibold hover:text-primary">{{ o.reference }}</a>
                     <p class="text-xs text-muted-foreground">{{ o.createdAt | when }} · {{ 'ORDERS.ITEM_COUNT' | translate: { count: o.items.length } }}</p>
                   </td>
-                  <td class="text-sm">{{ fullName(o.client?.firstName, o.client?.lastName) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
-                  <td class="text-sm">
+                  <td [attr.data-label]="'ORDERS.COL_CLIENT' | translate" class="text-sm">{{ fullName(o.client?.firstName, o.client?.lastName) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
+                  <td [attr.data-label]="'ORDERS.COL_ARTISAN' | translate" class="text-sm">
                     {{ fullName(o.artisan.firstName, o.artisan.lastName) || ('COMMON.CLOSED_ACCOUNT' | translate) }}
                     @if (o.artisan.cooperativeName) { <p class="text-xs text-muted-foreground">{{ o.artisan.cooperativeName }}</p> }
                   </td>
-                  <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ o.total | mad }}</td>
-                  <td><app-badge [tone]="statusClasses(o.status)">{{ 'ORDER_STATUS.' + o.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'ORDERS.COL_TOTAL' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ o.total | mad }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(o.status)">{{ 'ORDER_STATUS.' + o.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>

@@ -11,6 +11,7 @@ import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
 import { MadPipe, SayPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { PagedList } from '@shared/utils/paged-list';
@@ -23,7 +24,7 @@ const MAX_FILE = 10 * 1024 * 1024;
 /** Heritage sites shown on the map and used by itineraries; created one by one or from a CSV file. */
 @Component({
   selector: 'app-landmarks-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, MadPipe, SayPipe, StateView],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, MadPipe, SayPipe, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -103,8 +104,8 @@ const MAX_FILE = 10 * 1024 * 1024;
       } @else if (!list.items().length) {
         <app-state kind="empty" message="LANDMARKS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'LANDMARK.NAME' | translate }}</th>
@@ -115,14 +116,14 @@ const MAX_FILE = 10 * 1024 * 1024;
             </thead>
             <tbody>
               @for (l of list.items(); track l.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/landmarks', l.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/landmarks', l.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/landmarks', l.id]" class="font-semibold hover:text-primary">{{ l.name }}</a>
                     @if (l.unesco) { <span class="chip ms-2">UNESCO</span> }
                   </td>
-                  <td class="text-sm">{{ 'LANDMARK_CATEGORY.' + l.category | translate }}</td>
-                  <td class="text-sm">{{ l.zone }}</td>
-                  <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK.FREE' | translate) }}</td>
+                  <td [attr.data-label]="'LANDMARK.CATEGORY' | translate" class="text-sm">{{ 'LANDMARK_CATEGORY.' + l.category | translate }}</td>
+                  <td [attr.data-label]="'LANDMARK.ZONE' | translate" class="text-sm">{{ l.zone }}</td>
+                  <td [attr.data-label]="'LANDMARK.FEE' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ l.entryFee ? (l.entryFee | mad) : ('LANDMARK.FREE' | translate) }}</td>
                 </tr>
               }
             </tbody>

@@ -101,6 +101,53 @@ body {
 @utility chip-active {
   @apply border-primary bg-primary text-primary-foreground hover:bg-primary;
 }
+/* A list: a card that holds a table, and what the table's width is compared with. */
+@utility table-card {
+  @apply card @container overflow-x-auto p-0;
+}
+/*
+ * A table too narrow for its columns shows each row as an item: the `cell-title` and the
+ * `cell-status` on the first line, then every other cell after the heading in its `data-label`.
+ * Always behind the width it needs: `@max-3xl:table-stack`, inside a `table-card` or a `@container`.
+ */
+@utility table-stack {
+  &,
+  & tbody {
+    @apply block;
+  }
+  & thead {
+    @apply sr-only;
+  }
+  & tbody tr {
+    @apply grid grid-cols-[minmax(0,1fr)_fit-content(55%)] gap-x-3 border-b border-border py-3 last:border-b-0;
+  }
+  .table-card & tbody tr {
+    @apply px-4;
+  }
+  & td {
+    @apply col-span-2 flow-root border-0 px-0 py-1 text-end whitespace-normal;
+  }
+  & td::before {
+    @apply float-start pe-3 text-muted-foreground;
+    content: attr(data-label);
+    content: attr(data-label) / '';
+  }
+  & .cell-title {
+    @apply col-span-1 col-start-1 row-start-1 text-start font-medium wrap-anywhere;
+  }
+  & .cell-status {
+    @apply col-span-1 col-start-2 row-start-1;
+  }
+  & .cell-wide {
+    @apply text-start;
+  }
+  & td:empty {
+    @apply p-0;
+  }
+  & td:empty::before {
+    content: none;
+  }
+}
 
 @layer components {
   .table {

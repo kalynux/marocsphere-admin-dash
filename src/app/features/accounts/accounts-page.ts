@@ -11,6 +11,7 @@ import { Pager } from '@shared/ui/pager';
 import { DayPipe, LabelPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { fullName } from '@shared/utils/format';
 import { currentLang } from '@shared/utils/lang';
 import { countryName } from '@shared/utils/names';
@@ -21,7 +22,7 @@ import { NotFoundPage } from '../not-found/not-found-page';
 /** Marketplace accounts of one kind, by status and searched by name or email. */
 @Component({
   selector: 'app-accounts-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, DayPipe, LabelPipe, WhenPipe, StateView, StatusBadge, NotFoundPage],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, DayPipe, LabelPipe, WhenPipe, StateView, StatusBadge, NotFoundPage, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!known()) {
@@ -63,8 +64,8 @@ import { NotFoundPage } from '../not-found/not-found-page';
         } @else if (!list.items().length) {
           <app-state kind="empty" message="ACCOUNTS.EMPTY" />
         } @else {
-          <div class="card overflow-x-auto p-0">
-            <table class="table">
+          <div class="table-card">
+            <table class="table @max-3xl:table-stack">
               <thead>
                 <tr>
                   <th>{{ 'ACCOUNTS.COL_NAME' | translate }}</th>
@@ -76,14 +77,14 @@ import { NotFoundPage } from '../not-found/not-found-page';
               </thead>
               <tbody>
                 @for (p of list.items(); track p.id) {
-                  <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/accounts', kind(), p.id]">
-                    <td>
+                  <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/accounts', kind(), p.id]">
+                    <td class="cell-title">
                       <a [routerLink]="['/accounts', kind(), p.id]" class="font-semibold hover:text-primary">{{ name(p) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</a>
                       <p class="text-xs text-muted-foreground">{{ p.account.email }}</p>
                     </td>
-                    <td>
+                    <td [attr.data-label]="'ACCOUNTS.COL_' + kind().toUpperCase() | translate">
                       @switch (kind()) {
-                        @case ('clients') { {{ country(p.account.nationality) }} }
+                        @case ('clients') { {{ country(p.account.nationality) || '–' }} }
                         @case ('artisans') {
                           {{ asArtisan(p).craftCategory | label: 'CRAFT.' }}
                           <p class="text-xs text-muted-foreground">{{ asArtisan(p).city }}{{ asArtisan(p).cooperative ? ' · ' + asArtisan(p).cooperative!.name : '' }}</p>
@@ -95,9 +96,9 @@ import { NotFoundPage } from '../not-found/not-found-page';
                         @case ('dmcs') { {{ asDmc(p).companyName }} }
                       }
                     </td>
-                    <td class="whitespace-nowrap text-sm">{{ p.account.lastLoginAt ? (p.account.lastLoginAt | when) : '–' }}</td>
-                    <td class="whitespace-nowrap text-sm">{{ p.createdAt | day }}</td>
-                    <td><app-badge [tone]="statusClasses(p.account.status)">{{ 'ACCOUNT_STATUS.' + p.account.status | translate }}</app-badge></td>
+                    <td [attr.data-label]="'ACCOUNTS.COL_LAST_LOGIN' | translate" class="whitespace-nowrap text-sm">{{ p.account.lastLoginAt ? (p.account.lastLoginAt | when) : '–' }}</td>
+                    <td [attr.data-label]="'ACCOUNTS.COL_SINCE' | translate" class="whitespace-nowrap text-sm">{{ p.createdAt | day }}</td>
+                    <td class="cell-status"><app-badge [tone]="statusClasses(p.account.status)">{{ 'ACCOUNT_STATUS.' + p.account.status | translate }}</app-badge></td>
                   </tr>
                 }
               </tbody>

@@ -56,11 +56,13 @@ src/app/
 │                   not-found
 ├── testing/        `open(Page, …)`: a page opened by the router, the test playing the API
 └── shared/
-    ├── ui/         toasts, pipes (mad, num, when, day, duration, label, wait), icons (inline SVG),
+    ├── ui/         toasts, pipes (mad, num, when, day, duration, label, wait, say, reason), icons
+    │               (inline SVG), table roles (a stacked list stays a table for a screen reader),
     │               status badge, pager, states, reason dialog, history, filter chip, photo, copy
     │               button, chat view, charts (bar list, line chart: inline SVG, each with a table
     │               view)
-    └── utils/      format (money, dates in Africa/Casablanca), errors, paged list, query
+    └── utils/      format (money, dates in Africa/Casablanca), errors, field messages and system
+                    reasons (the API's sentences → our keys), paged list, query
                     (filters in the URL), period, status styles, names (Intl), chat thread, link
                     token (what a mail's link carries after its `#`), cooldown
 ```
@@ -83,6 +85,16 @@ src/app/
 - **Filters live in the URL** (`setQuery`, read back as component inputs), so a filtered list
   can be shared and survives a reload.
 - **Errors**: read `ApiError.from(err).code` and map it to a translation key (`errorKey`).
+- **The API's English sentences are never shown as they are when we know them**: a field's message
+  goes through `fieldErrors` and the `say` pipe (`field-message.ts`), what is missing to publish
+  through `publish-problems.ts`, a line of an imported file through `import-message.ts`, a reason
+  the API wrote itself through the `reason` pipe (`system-reason.ts`). One we do not know is shown
+  as it is: add it there, copied from the API's code, with its line in the spec.
+- **Lists** work at 360 px: a `table-card` holds the table, which becomes a list of items
+  (`@max-2xl:table-stack`, or the width its columns need) when it is too narrow. The name is the
+  `cell-title`, the status the `cell-status`, every other cell repeats its heading in
+  `[attr.data-label]`, and the page imports `TableRoles`. A new list gets its line in
+  `features/lists.spec.ts`.
 - **Unexpected errors** go to the team by themselves (`core/errors`): never `catch` one to hide it.
   Nothing is sent from `localhost`.
 - **The page's policy** (`Content-Security-Policy`, `deploy/nginx.conf`) lists every address the

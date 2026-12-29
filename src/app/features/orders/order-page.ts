@@ -13,6 +13,7 @@ import { DayPipe, MadPipe, ReasonPipe, SayPipe, WhenPipe } from '@shared/ui/pipe
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { addressLines, fromCentimes, fullName, toCentimes } from '@shared/utils/format';
@@ -26,7 +27,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
  */
 @Component({
   selector: 'app-order-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, ReasonPipe, SayPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, ReasonPipe, SayPipe, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/orders" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'ORDERS.TITLE' | translate }}</a>
@@ -50,18 +51,20 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
 
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
-          <section class="card overflow-x-auto">
+          <section class="card @container overflow-x-auto">
             <h2 class="section-title">{{ 'ORDER.ITEMS' | translate }}</h2>
-            <table class="table mt-2 text-sm">
+            <table class="table mt-2 text-sm @max-lg:table-stack">
               <tbody>
                 @for (i of o.items; track i.productId) {
                   <tr>
-                    <td class="flex items-center gap-3">
-                      @if (i.imageUrl) { <img [src]="i.imageUrl" alt="" class="h-10 w-10 rounded object-cover" loading="lazy" /> }
-                      @if (access.can('CATALOG_VIEW')) { <a class="hover:text-primary" [routerLink]="['/products', i.productId]">{{ i.name }}</a> } @else { {{ i.name }} }
+                    <td class="cell-title">
+                      <div class="flex items-center gap-3">
+                        @if (i.imageUrl) { <img [src]="i.imageUrl" alt="" class="h-10 w-10 shrink-0 rounded object-cover" loading="lazy" /> }
+                        @if (access.can('CATALOG_VIEW')) { <a class="hover:text-primary" [routerLink]="['/products', i.productId]">{{ i.name }}</a> } @else { {{ i.name }} }
+                      </div>
                     </td>
-                    <td class="whitespace-nowrap text-end tabular-nums">{{ i.quantity }} × {{ i.unitPrice | mad }}</td>
-                    <td class="whitespace-nowrap text-end font-semibold tabular-nums">{{ i.lineTotal | mad }}</td>
+                    <td class="cell-wide whitespace-nowrap text-end tabular-nums">{{ i.quantity }} × {{ i.unitPrice | mad }}</td>
+                    <td class="cell-status whitespace-nowrap text-end font-semibold tabular-nums">{{ i.lineTotal | mad }}</td>
                   </tr>
                 }
               </tbody>

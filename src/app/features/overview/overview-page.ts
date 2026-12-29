@@ -14,6 +14,7 @@ import { BarList, BarRow } from '@shared/ui/charts/bar-list';
 import { Icon } from '@shared/ui/icon';
 import { WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { errorKey } from '@shared/utils/errors';
 import { currentLang } from '@shared/utils/lang';
 import { countryName, languageName } from '@shared/utils/names';
@@ -26,7 +27,7 @@ import { MoneyStatsView } from './money-stats';
  */
 @Component({
   selector: 'app-overview-page',
-  imports: [RouterLink, TranslatePipe, BarList, Icon, MoneyStatsView, WhenPipe, StateView],
+  imports: [RouterLink, TranslatePipe, BarList, Icon, MoneyStatsView, WhenPipe, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'OVERVIEW.HELLO' | translate: { name: session.user()?.firstName ?? '' } }}</h1>
@@ -69,9 +70,9 @@ import { MoneyStatsView } from './money-stats';
 
       @if (s(); as s) {
         <section class="mt-8 grid gap-6 xl:grid-cols-2">
-          <div class="card overflow-x-auto">
+          <div class="card @container overflow-x-auto">
             <h2 class="text-sm font-semibold">{{ 'OVERVIEW.ACCOUNTS' | translate }}</h2>
-            <table class="table mt-2 text-sm">
+            <table class="table mt-2 text-sm @max-[26rem]:table-stack @min-[26rem]:[&_:is(th,td)]:px-2">
               <thead>
                 <tr>
                   <th>{{ 'OVERVIEW.COL_ROLE' | translate }}</th>
@@ -84,11 +85,11 @@ import { MoneyStatsView } from './money-stats';
               <tbody>
                 @for (r of s.accounts; track r.role) {
                   <tr>
-                    <td>{{ 'ROLES.' + r.role | translate }}</td>
-                    <td class="text-end font-semibold tabular-nums">{{ r.total }}</td>
-                    <td class="text-end tabular-nums">{{ r.enabled }}</td>
-                    <td class="text-end tabular-nums">{{ r.suspended }}</td>
-                    <td class="text-end tabular-nums">{{ r.newLast30Days }}</td>
+                    <td class="cell-title">{{ 'ROLES.' + r.role | translate }}</td>
+                    <td [attr.data-label]="'OVERVIEW.COL_TOTAL' | translate" class="text-end font-semibold tabular-nums">{{ r.total }}</td>
+                    <td [attr.data-label]="'OVERVIEW.COL_ENABLED' | translate" class="text-end tabular-nums">{{ r.enabled }}</td>
+                    <td [attr.data-label]="'OVERVIEW.COL_SUSPENDED' | translate" class="text-end tabular-nums">{{ r.suspended }}</td>
+                    <td [attr.data-label]="'OVERVIEW.COL_NEW' | translate" class="text-end tabular-nums">{{ r.newLast30Days }}</td>
                   </tr>
                 }
               </tbody>

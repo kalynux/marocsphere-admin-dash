@@ -10,6 +10,7 @@ import { Pager } from '@shared/ui/pager';
 import { Photo } from '@shared/ui/photo';
 import { DayPipe, MadPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { fullName } from '@shared/utils/format';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
@@ -18,7 +19,7 @@ import { ListingState } from './listing-state';
 /** Every product of the artisans, or every experience of the guides (`kind`, from the route), drafts included. */
 @Component({
   selector: 'app-listings-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, DayPipe, FilterChip, Icon, ListingState, MadPipe, Pager, Photo, StateView],
+  imports: [FormsModule, RouterLink, TranslatePipe, DayPipe, FilterChip, Icon, ListingState, MadPipe, Pager, Photo, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ (products() ? 'LISTINGS.PRODUCTS' : 'LISTINGS.EXPERIENCES') | translate }}</h1>
@@ -58,8 +59,8 @@ import { ListingState } from './listing-state';
       } @else if (!list.items().length) {
         <app-state kind="empty" [message]="filtered() ? 'LISTINGS.NO_MATCH' : products() ? 'LISTINGS.NO_PRODUCTS' : 'LISTINGS.NO_EXPERIENCES'" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ (products() ? 'LISTINGS.COL_PRODUCT' : 'LISTINGS.COL_EXPERIENCE') | translate }}</th>
@@ -70,8 +71,8 @@ import { ListingState } from './listing-state';
             </thead>
             <tbody>
               @for (l of list.items(); track l.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/' + kind(), l.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/' + kind(), l.id]">
+                  <td class="cell-title">
                     <div class="flex items-center gap-3">
                       <app-photo class="h-14 w-14 shrink-0 rounded-lg" [url]="l.coverUrl" [photo]="l.coverSizes" sizes="56px" />
                       <div>
@@ -80,11 +81,11 @@ import { ListingState } from './listing-state';
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="(products() ? 'ROLES.ARTISAN' : 'ROLES.GUIDE') | translate">
                     {{ ownerName(l) || ('COMMON.CLOSED_ACCOUNT' | translate) }}
                     @if (ownerOf(l)?.city; as city) { <p class="text-xs text-muted-foreground">{{ city }}</p> }
                   </td>
-                  <td class="whitespace-nowrap text-end tabular-nums">
+                  <td [attr.data-label]="'LISTINGS.COL_PRICE' | translate" class="whitespace-nowrap text-end tabular-nums">
                     @if (isProduct(l)) {
                       @if (l.sale?.enabled) { <p>{{ l.sale?.price | mad }}</p> }
                       @if (l.workshop?.enabled) { <p>{{ 'LISTINGS.PER_PERSON' | translate: { price: (l.workshop?.pricePerPerson | mad) } }}</p> }
@@ -92,7 +93,7 @@ import { ListingState } from './listing-state';
                       {{ 'LISTINGS.PER_PERSON' | translate: { price: (l.pricePerPerson | mad) } }}
                     }
                   </td>
-                  <td><app-listing-state [item]="l" /></td>
+                  <td [attr.data-label]="'LISTINGS.COL_STATE' | translate"><app-listing-state [item]="l" /></td>
                 </tr>
               }
             </tbody>

@@ -8,6 +8,7 @@ import { FilterChip } from '@shared/ui/filter-chip';
 import { Pager } from '@shared/ui/pager';
 import { LabelPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { fullName } from '@shared/utils/format';
 import { currentLang } from '@shared/utils/lang';
 import { PagedList } from '@shared/utils/paged-list';
@@ -27,7 +28,7 @@ export function actionName(method: string, route: string): string {
  */
 @Component({
   selector: 'app-audit-page',
-  imports: [FormsModule, TranslatePipe, FilterChip, LabelPipe, Pager, WhenPipe, StateView],
+  imports: [FormsModule, TranslatePipe, FilterChip, LabelPipe, Pager, WhenPipe, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'AUDIT.TITLE' | translate }}</h1>
@@ -58,8 +59,8 @@ export function actionName(method: string, route: string): string {
       } @else if (!list.items().length) {
         <app-state kind="empty" message="AUDIT.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-3xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'AUDIT.COL_WHEN' | translate }}</th>
@@ -72,8 +73,8 @@ export function actionName(method: string, route: string): string {
             <tbody>
               @for (e of list.items(); track e.id) {
                 <tr class="align-top">
-                  <td class="whitespace-nowrap text-sm">{{ e.at | when }}</td>
-                  <td class="text-sm">
+                  <td [attr.data-label]="'AUDIT.COL_WHEN' | translate" class="whitespace-nowrap text-sm">{{ e.at | when }}</td>
+                  <td [attr.data-label]="'AUDIT.COL_WHO' | translate" class="text-sm">
                     @if (e.actor; as a) {
                       <button type="button" class="text-start font-semibold hover:text-primary" (click)="set({ actorUserId: a.id })">{{ name(e) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</button>
                       <p class="text-xs text-muted-foreground">{{ 'ROLES.' + a.role | translate }}</p>
@@ -81,7 +82,7 @@ export function actionName(method: string, route: string): string {
                       <span class="text-muted-foreground">{{ 'COMMON.CLOSED_ACCOUNT' | translate }}</span>
                     }
                   </td>
-                  <td class="text-sm">
+                  <td class="cell-title text-sm">
                     @if (sentences()[e.id]; as sentence) { {{ sentence }} }
                     @else { <span class="font-mono text-xs"><span class="font-semibold">{{ e.method }}</span> {{ e.route }}</span> }
                     @if (e.permissions.length) {
@@ -90,18 +91,18 @@ export function actionName(method: string, route: string): string {
                       </p>
                     }
                   </td>
-                  <td class="text-sm">
+                  <td [attr.data-label]="'AUDIT.COL_TARGET' | translate" class="text-sm">
                     @if (e.targetId) {
                       <button type="button" class="font-mono text-xs hover:text-primary" (click)="byTarget(e.targetId)">{{ e.targetId }}</button>
                     }
                   </td>
-                  <td class="text-end">
+                  <td class="cell-status text-end">
                     <button type="button" class="btn-ghost text-xs" [attr.aria-expanded]="open() === e.id" (click)="open.set(open() === e.id ? null : e.id)">{{ 'AUDIT.DETAILS' | translate }}</button>
                   </td>
                 </tr>
                 @if (open() === e.id) {
                   <tr>
-                    <td colspan="5"><pre class="overflow-x-auto rounded bg-muted p-3 text-xs">{{ json(e) }}</pre></td>
+                    <td class="cell-wide" colspan="5"><pre class="overflow-x-auto rounded bg-muted p-3 text-xs">{{ json(e) }}</pre></td>
                   </tr>
                 }
               }

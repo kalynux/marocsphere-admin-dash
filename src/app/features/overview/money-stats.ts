@@ -10,6 +10,7 @@ import { BarList, BarRow } from '@shared/ui/charts/bar-list';
 import { LineChart, LinePoint } from '@shared/ui/charts/line-chart';
 import { DayPipe, MadPipe, NumPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { errorKey } from '@shared/utils/errors';
 import { formatMad, localeOf } from '@shared/utils/format';
 import { currentLang } from '@shared/utils/lang';
@@ -28,7 +29,7 @@ type Figure = (typeof FIGURES)[number];
  */
 @Component({
   selector: 'app-money-stats',
-  imports: [FormsModule, RouterLink, TranslatePipe, BarList, LineChart, DayPipe, MadPipe, NumPipe, StateView],
+  imports: [FormsModule, RouterLink, TranslatePipe, BarList, LineChart, DayPipe, MadPipe, NumPipe, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -84,8 +85,8 @@ type Figure = (typeof FIGURES)[number];
             </button>
           </div>
           @if (asTable()) {
-            <div class="mt-2 overflow-x-auto">
-              <table class="table text-sm">
+            <div class="@container mt-2 overflow-x-auto">
+              <table class="table text-sm @max-3xl:table-stack">
                 <thead>
                   <tr>
                     <th>{{ 'MONEY.MONTH' | translate }}</th>
@@ -95,9 +96,9 @@ type Figure = (typeof FIGURES)[number];
                 <tbody>
                   @for (row of m.months; track row.month) {
                     <tr>
-                      <td class="whitespace-nowrap">{{ month(row.month) }}</td>
+                      <td class="cell-title whitespace-nowrap">{{ month(row.month) }}</td>
                       @for (f of figures; track f) {
-                        <td class="whitespace-nowrap text-end tabular-nums" [class.text-red-700]="row.figures[f] < 0">{{ row.figures[f] | mad }}</td>
+                        <td [attr.data-label]="'MONEY.' + f | translate" class="whitespace-nowrap text-end tabular-nums" [class.text-red-700]="row.figures[f] < 0">{{ row.figures[f] | mad }}</td>
                       }
                     </tr>
                   }
@@ -122,8 +123,8 @@ type Figure = (typeof FIGURES)[number];
             <div class="card min-w-0">
               <h3 class="text-sm font-semibold">{{ list.title | translate }}</h3>
               @if (list.rows.length) {
-                <div class="mt-2 overflow-x-auto">
-                  <table class="table text-sm">
+                <div class="@container mt-2 overflow-x-auto">
+                  <table class="table text-sm @max-[26rem]:table-stack @min-[26rem]:[&_:is(th,td)]:px-2">
                     <thead>
                       <tr>
                         <th>{{ 'MONEY.COL_NAME' | translate }}</th>
@@ -135,13 +136,13 @@ type Figure = (typeof FIGURES)[number];
                     <tbody>
                       @for (s of list.rows; track s.id) {
                         <tr>
-                          <td>
+                          <td class="cell-title">
                             @if (s.name && canOpen) { <a class="font-medium hover:text-primary" [routerLink]="['/accounts', list.kind, s.id]">{{ s.name }}</a> }
                             @else { {{ s.name ?? ('COMMON.CLOSED_ACCOUNT' | translate) }} }
                           </td>
-                          <td class="text-end tabular-nums">{{ s.count | num }}</td>
-                          <td class="whitespace-nowrap text-end tabular-nums">{{ s.sales | mad }}</td>
-                          <td class="whitespace-nowrap text-end tabular-nums">{{ s.commission | mad }}</td>
+                          <td [attr.data-label]="'MONEY.COL_COUNT' | translate" class="text-end tabular-nums">{{ s.count | num }}</td>
+                          <td [attr.data-label]="'MONEY.COL_SALES' | translate" class="whitespace-nowrap text-end tabular-nums">{{ s.sales | mad }}</td>
+                          <td [attr.data-label]="'MONEY.commission' | translate" class="whitespace-nowrap text-end tabular-nums">{{ s.commission | mad }}</td>
                         </tr>
                       }
                     </tbody>

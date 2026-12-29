@@ -13,6 +13,7 @@ import { DayPipe, MadPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { PagedList } from '@shared/utils/paged-list';
@@ -26,7 +27,7 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
  */
 @Component({
   selector: 'app-earnings-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, DayPipe, MadPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, DayPipe, MadPipe, ReasonDialog, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'EARNINGS.TITLE' | translate }}</h1>
@@ -47,8 +48,8 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
           <app-state kind="empty" message="EARNINGS.NOTHING_DUE" />
         } @else {
           <p class="mb-3 text-sm text-muted-foreground">{{ 'EARNINGS.DUE_TOTAL' | translate: { total: (dueTotal() | mad), count: dues().length } }}</p>
-          <div class="card overflow-x-auto p-0">
-            <table class="table">
+          <div class="table-card">
+            <table class="table @max-2xl:table-stack">
               <thead>
                 <tr>
                   <th>{{ 'EARNINGS.COL_WHO' | translate }}</th>
@@ -61,13 +62,13 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
               <tbody>
                 @for (d of dues(); track d.beneficiaryId) {
                   <tr>
-                    <td>
+                    <td class="cell-title">
                       <a class="font-semibold hover:text-primary" [routerLink]="['/accounts', d.beneficiaryType === 'GUIDE' ? 'guides' : 'artisans', d.beneficiaryId]">{{ d.beneficiaryName || ('COMMON.CLOSED_ACCOUNT' | translate) }}</a>
                       <p class="text-xs text-muted-foreground">{{ 'ROLES.' + d.beneficiaryType | translate }}</p>
                     </td>
-                    <td class="text-end tabular-nums">{{ d.earnings }}</td>
-                    <td class="whitespace-nowrap text-end font-semibold tabular-nums" [class.text-red-700]="d.amount < 0">{{ d.amount | mad }}</td>
-                    <td class="text-sm">{{ (d.hasAccount ? 'EARNINGS.HAS_ACCOUNT' : 'EARNINGS.NO_ACCOUNT') | translate }}</td>
+                    <td [attr.data-label]="'EARNINGS.COL_LINES' | translate" class="text-end tabular-nums">{{ d.earnings }}</td>
+                    <td [attr.data-label]="'EARNINGS.COL_DUE' | translate" class="whitespace-nowrap text-end font-semibold tabular-nums" [class.text-red-700]="d.amount < 0">{{ d.amount | mad }}</td>
+                    <td [attr.data-label]="'EARNINGS.COL_ACCOUNT' | translate" class="text-sm">{{ (d.hasAccount ? 'EARNINGS.HAS_ACCOUNT' : 'EARNINGS.NO_ACCOUNT') | translate }}</td>
                     <td class="text-end">
                       @if (access.can('PAYOUTS_MANAGE') && d.amount > 0 && d.hasAccount) {
                         <button type="button" class="btn-secondary" [disabled]="paying() === d.beneficiaryId" (click)="asking.set(d)">{{ 'EARNINGS.PAY' | translate }}</button>
@@ -113,8 +114,8 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
         } @else if (!ledger.items().length) {
           <app-state kind="empty" message="EARNINGS.EMPTY" />
         } @else {
-          <div class="card overflow-x-auto p-0">
-            <table class="table">
+          <div class="table-card">
+            <table class="table @max-3xl:table-stack">
               <thead>
                 <tr>
                   <th>{{ 'EARNINGS.COL_SOURCE' | translate }}</th>
@@ -128,17 +129,17 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
               <tbody>
                 @for (e of ledger.items(); track e.id) {
                   <tr>
-                    <td class="text-sm">
+                    <td class="cell-title text-sm">
                       @if (e.reservationId) { <a class="font-semibold hover:text-primary" [routerLink]="['/bookings', e.reservationId]">{{ e.reference || ('SOURCE.' + e.sourceType | translate) }}</a> }
                       @else if (e.orderId) { <a class="font-semibold hover:text-primary" [routerLink]="['/orders', e.orderId]">{{ e.reference || ('SOURCE.' + e.sourceType | translate) }}</a> }
                       @else { <span class="font-semibold">{{ e.reference || ('SOURCE.' + e.sourceType | translate) }}</span> }
                       <p class="text-xs text-muted-foreground">{{ 'SOURCE.' + e.sourceType | translate }} · {{ 'ROLES.' + e.beneficiaryType | translate }} · {{ e.createdAt | day }}</p>
                     </td>
-                    <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ e.gross | mad }}</td>
-                    <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ e.commission | mad }} <span class="text-xs text-muted-foreground">({{ e.commissionPercent }} %)</span></td>
-                    <td class="whitespace-nowrap text-end text-sm font-semibold tabular-nums" [class.text-red-700]="e.net < 0">{{ e.net | mad }}</td>
-                    <td class="whitespace-nowrap text-sm">{{ e.status === 'HELD' ? (e.holdUntil | day) : e.releasedAt ? (e.releasedAt | day) : '–' }}</td>
-                    <td>
+                    <td [attr.data-label]="'EARNINGS.COL_GROSS' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ e.gross | mad }}</td>
+                    <td [attr.data-label]="'EARNINGS.COL_COMMISSION' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ e.commission | mad }} <span class="text-xs text-muted-foreground">({{ e.commissionPercent }} %)</span></td>
+                    <td [attr.data-label]="'EARNINGS.COL_NET' | translate" class="whitespace-nowrap text-end text-sm font-semibold tabular-nums" [class.text-red-700]="e.net < 0">{{ e.net | mad }}</td>
+                    <td [attr.data-label]="'EARNINGS.COL_RELEASE' | translate" class="whitespace-nowrap text-sm">{{ e.status === 'HELD' ? (e.holdUntil | day) : e.releasedAt ? (e.releasedAt | day) : '–' }}</td>
+                    <td class="cell-status">
                       <app-badge [tone]="statusClasses(e.status)">{{ 'EARNING_STATUS.' + e.status | translate }}</app-badge>
                       @if (e.payoutId && access.can('PAYOUTS_VIEW')) { <a class="ms-2 text-xs text-primary hover:underline" [routerLink]="['/payouts', e.payoutId]">{{ 'EARNINGS.PAYOUT' | translate }}</a> }
                     </td>

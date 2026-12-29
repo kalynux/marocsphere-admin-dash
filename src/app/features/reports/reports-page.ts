@@ -9,6 +9,7 @@ import { Pager } from '@shared/ui/pager';
 import { WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 import { reportActionClasses } from '@shared/utils/status-styles';
@@ -16,7 +17,7 @@ import { reportActionClasses } from '@shared/utils/status-styles';
 /** The items people reported, one case per item: the open ones, longest wait first, or the decided ones. */
 @Component({
   selector: 'app-reports-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, StateView, StatusBadge, WhenPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, StateView, StatusBadge, WhenPipe, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'REPORTS.TITLE' | translate }}</h1>
@@ -42,8 +43,8 @@ import { reportActionClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" [message]="filtered() ? 'LISTINGS.NO_MATCH' : open() === 'false' ? 'REPORTS.NONE_DECIDED' : 'REPORTS.NONE_OPEN'" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'REPORTS.COL_ITEM' | translate }}</th>
@@ -54,22 +55,22 @@ import { reportActionClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (c of list.items(); track c.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/reports', c.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/reports', c.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/reports', c.id]" class="font-semibold hover:text-primary">{{ c.title || ('REPORT_ITEM.' + c.itemType | translate) }}</a>
                     <p class="text-xs text-muted-foreground">
                       @if (c.title) { {{ 'REPORT_ITEM.' + c.itemType | translate }} · }
                       {{ 'REPORTS.COUNT' | translate: { count: c.reportCount } }}
                     </p>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'REPORTS.COL_OWNER' | translate">
                     {{ c.owner.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}
                     @if (c.owner.role) { <p class="text-xs text-muted-foreground">{{ 'ROLES.' + c.owner.role | translate }}</p> }
                   </td>
-                  <td>
+                  <td [attr.data-label]="'REPORTS.COL_REASONS' | translate">
                     <ul>@for (r of c.reasons; track r) { <li>{{ 'REPORT_REASON.' + r | translate }}</li> }</ul>
                   </td>
-                  <td>
+                  <td [attr.data-label]="(open() === 'false' ? 'REPORTS.COL_DECISION' : 'REPORTS.COL_SINCE') | translate">
                     @if (c.decision; as d) {
                       <app-badge [tone]="actionClasses(d.action)">{{ 'REPORT_ACTION.' + d.action | translate }}</app-badge>
                       <p class="mt-1 text-xs text-muted-foreground">{{ d.at | when }}</p>

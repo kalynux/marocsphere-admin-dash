@@ -11,6 +11,7 @@ import { Pager } from '@shared/ui/pager';
 import { DayPipe, SayPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
@@ -26,7 +27,7 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
  */
 @Component({
   selector: 'app-cooperatives-page',
-  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, StateView, SayPipe],
+  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, StateView, SayPipe, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -50,8 +51,8 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
       } @else if (!list.items().length) {
         <app-state kind="empty" message="COOPERATIVES.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'COOPERATIVES.COL_NAME' | translate }}</th>
@@ -64,10 +65,10 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
             <tbody>
               @for (c of list.items(); track c.id) {
                 <tr>
-                  <td class="font-semibold">{{ c.name }}</td>
-                  <td class="text-sm">{{ c.city || '–' }}</td>
-                  <td class="text-end tabular-nums">{{ c.artisanCount }}</td>
-                  <td class="text-sm">{{ c.createdAt | day }} · {{ (c.createdByUserId ? 'COOPERATIVES.BY_ARTISAN' : 'COOPERATIVES.BY_STAFF') | translate }}</td>
+                  <td class="cell-title font-semibold">{{ c.name }}</td>
+                  <td [attr.data-label]="'ACCOUNT.CITY' | translate" class="text-sm">{{ c.city || '–' }}</td>
+                  <td [attr.data-label]="'COOPERATIVES.COL_ARTISANS' | translate" class="text-end tabular-nums">{{ c.artisanCount }}</td>
+                  <td [attr.data-label]="'COOPERATIVES.COL_CREATED' | translate" class="text-sm">{{ c.createdAt | day }} · {{ (c.createdByUserId ? 'COOPERATIVES.BY_ARTISAN' : 'COOPERATIVES.BY_STAFF') | translate }}</td>
                   @if (canEdit) {
                     <td class="whitespace-nowrap text-end">
                       <button type="button" class="btn-ghost" (click)="open({ kind: 'edit', coop: c })" [attr.aria-label]="'COOPERATIVES.EDIT' | translate" [title]="'COOPERATIVES.EDIT' | translate"><app-icon name="pencil" [size]="18" /></button>

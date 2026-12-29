@@ -12,6 +12,7 @@ import { Pager } from '@shared/ui/pager';
 import { WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { fullName } from '@shared/utils/format';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
@@ -20,7 +21,7 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
 /** The staff the member may see, by role and status. */
 @Component({
   selector: 'app-team-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, WhenPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, WhenPipe, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -56,8 +57,8 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
       } @else if (!list.items().length) {
         <app-state kind="empty" message="TEAM.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-2xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'ACCOUNTS.COL_NAME' | translate }}</th>
@@ -68,17 +69,17 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
             </thead>
             <tbody>
               @for (m of list.items(); track m.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/team', m.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/team', m.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/team', m.id]" class="font-semibold hover:text-primary">{{ name(m) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</a>
                     <p class="text-xs text-muted-foreground">{{ m.account.email }}</p>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'TEAM.COL_ROLE' | translate">
                     {{ 'ROLES.' + m.role | translate }}
                     <p class="text-xs text-muted-foreground">{{ m.level === null ? ('TEAM.READ_ONLY' | translate) : ('TEAM.LEVEL' | translate: { level: m.level }) }}</p>
                   </td>
-                  <td class="whitespace-nowrap text-sm">{{ m.account.lastLoginAt ? (m.account.lastLoginAt | when) : '–' }}</td>
-                  <td><app-badge [tone]="statusClasses(m.account.status)">{{ 'ACCOUNT_STATUS.' + m.account.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'ACCOUNTS.COL_LAST_LOGIN' | translate" class="whitespace-nowrap text-sm">{{ m.account.lastLoginAt ? (m.account.lastLoginAt | when) : '–' }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(m.account.status)">{{ 'ACCOUNT_STATUS.' + m.account.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>

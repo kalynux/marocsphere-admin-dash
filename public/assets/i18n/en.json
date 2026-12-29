@@ -598,7 +598,7 @@
     "IMPORT": "Import a CSV",
     "IMPORTING": "Importing…",
     "IMPORT_DONE": "{{rows}} rows: {{created}} created, {{updated}} updated, {{unchanged}} unchanged.",
-    "IMPORT_FAILED": "{{count}} rows are wrong: nothing was imported.",
+    "IMPORT_FAILED": "Nothing was imported. Lines to correct: {{count}}.",
     "LINE": "Line {{line}}",
     "NEW": "New landmark",
     "SEARCH": "Name or description",

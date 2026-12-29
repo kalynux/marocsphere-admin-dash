@@ -8,6 +8,7 @@ import { PERMISSION_GROUPS, PermissionMatrix } from '@core/models/admin';
 import { StaffService } from '@core/services/staff.service';
 import { Icon } from '@shared/ui/icon';
 import { StateView } from '@shared/ui/state';
+import { TableRoles } from '@shared/ui/table-roles';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { fullName } from '@shared/utils/format';
@@ -21,7 +22,7 @@ import { matrixChanges, switchable } from './matrix';
  */
 @Component({
   selector: 'app-permissions-page',
-  imports: [RouterLink, TranslatePipe, Icon, StateView],
+  imports: [RouterLink, TranslatePipe, Icon, StateView, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a [routerLink]="['/team', id()]" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ name() || ('TEAM.TITLE' | translate) }}</a>
@@ -44,9 +45,9 @@ import { matrixChanges, switchable } from './matrix';
 
       <div class="mt-6 space-y-6">
         @for (g of groups(); track g.group) {
-          <section class="card overflow-x-auto p-0">
-            <h2 class="section-title px-5 pt-4">{{ 'PERMISSION_GROUP.' + g.group | translate }}</h2>
-            <table class="table mt-2">
+          <section class="table-card">
+            <h2 class="section-title px-4 pt-4">{{ 'PERMISSION_GROUP.' + g.group | translate }}</h2>
+            <table class="table mt-2 @max-2xl:table-stack">
               <thead>
                 <tr>
                   <th class="w-12">{{ 'MATRIX.HELD' | translate }}</th>
@@ -58,7 +59,7 @@ import { matrixChanges, switchable } from './matrix';
               <tbody>
                 @for (r of g.rows; track r.code) {
                   <tr>
-                    <td>
+                    <td class="cell-status">
                       <input
                         type="checkbox"
                         class="h-4 w-4"
@@ -68,12 +69,12 @@ import { matrixChanges, switchable } from './matrix';
                         (change)="toggle(r.code)"
                       />
                     </td>
-                    <td>
+                    <td class="cell-title">
                       <label [for]="'p-' + r.code" class="font-medium">{{ 'PERMISSION.' + r.code | translate }}</label>
                       <p class="font-mono text-xs text-muted-foreground">{{ r.code }}{{ r.write ? '' : ' · ' + ('MATRIX.READ' | translate) }}</p>
                     </td>
-                    <td class="text-sm">{{ (r.byDefault ? 'COMMON.YES' : 'COMMON.NO') | translate }}</td>
-                    <td class="text-sm">
+                    <td [attr.data-label]="'MATRIX.DEFAULT' | translate" class="text-sm">{{ (r.byDefault ? 'COMMON.YES' : 'COMMON.NO') | translate }}</td>
+                    <td [attr.data-label]="'MATRIX.CHANGE' | translate" class="text-sm">
                       @if (wanted().has(r.code) && !r.byDefault) { <span class="chip">{{ 'MATRIX.GRANTED' | translate }}</span> }
                       @if (!wanted().has(r.code) && r.byDefault) { <span class="chip">{{ 'MATRIX.REVOKED' | translate }}</span> }
                       @if (!r.grantable && !r.byDefault) {

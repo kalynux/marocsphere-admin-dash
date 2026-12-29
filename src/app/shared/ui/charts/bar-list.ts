@@ -43,7 +43,7 @@ export interface BarRow {
             <tr>
               <td>{{ r.label | translate }}</td>
               <td class="text-end tabular-nums">{{ r.value }}</td>
-              <td class="text-end tabular-nums">{{ share(r.value) }} %</td>
+              <td class="whitespace-nowrap text-end tabular-nums">{{ share(r.value) }} %</td>
             </tr>
           }
         </tbody>

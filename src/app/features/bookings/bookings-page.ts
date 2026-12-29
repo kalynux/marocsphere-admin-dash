@@ -10,6 +10,7 @@ import { Pager } from '@shared/ui/pager';
 import { MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
+import { TableRoles } from '@shared/ui/table-roles';
 import { PagedList } from '@shared/utils/paged-list';
 import { dayEnd, dayStart } from '@shared/utils/period';
 import { setQuery } from '@shared/utils/query';
@@ -20,7 +21,7 @@ const SORTS = ['newest', 'start_asc', 'start_desc'] as const;
 /** Every booking (workshops, experiences, private guides), filtered by status, type, session day or person. */
 @Component({
   selector: 'app-bookings-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Icon, Pager, MadPipe, WhenPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Icon, Pager, MadPipe, WhenPipe, StateView, StatusBadge, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'BOOKINGS.TITLE' | translate }}</h1>
@@ -66,8 +67,8 @@ const SORTS = ['newest', 'start_asc', 'start_desc'] as const;
       } @else if (!list.items().length) {
         <app-state kind="empty" message="BOOKINGS.EMPTY" />
       } @else {
-        <div class="card overflow-x-auto p-0">
-          <table class="table">
+        <div class="table-card">
+          <table class="table @max-3xl:table-stack">
             <thead>
               <tr>
                 <th>{{ 'BOOKINGS.COL_BOOKING' | translate }}</th>
@@ -80,16 +81,16 @@ const SORTS = ['newest', 'start_asc', 'start_desc'] as const;
             </thead>
             <tbody>
               @for (b of list.items(); track b.id) {
-                <tr class="cursor-pointer hover:bg-muted/50" [routerLink]="['/bookings', b.id]">
-                  <td>
+                <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/bookings', b.id]">
+                  <td class="cell-title">
                     <a [routerLink]="['/bookings', b.id]" class="font-semibold hover:text-primary">{{ b.reference }}</a>
                     <p class="text-xs text-muted-foreground">{{ 'OFFERING.' + b.offeringType | translate }} · {{ b.snapshot.title }}</p>
                   </td>
-                  <td class="text-sm">{{ b.client.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
-                  <td class="text-sm">{{ b.provider.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
-                  <td class="whitespace-nowrap text-sm">{{ b.startAt | when: b.timezone }}</td>
-                  <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ b.amount | mad }}</td>
-                  <td><app-badge [tone]="statusClasses(b.status)">{{ 'BOOKING_STATUS.' + b.status | translate }}</app-badge></td>
+                  <td [attr.data-label]="'BOOKINGS.COL_CLIENT' | translate" class="text-sm">{{ b.client.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
+                  <td [attr.data-label]="'BOOKINGS.COL_PROVIDER' | translate" class="text-sm">{{ b.provider.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}</td>
+                  <td [attr.data-label]="'BOOKINGS.COL_START' | translate" class="whitespace-nowrap text-sm">{{ b.startAt | when: b.timezone }}</td>
+                  <td [attr.data-label]="'BOOKINGS.COL_AMOUNT' | translate" class="whitespace-nowrap text-end text-sm tabular-nums">{{ b.amount | mad }}</td>
+                  <td class="cell-status"><app-badge [tone]="statusClasses(b.status)">{{ 'BOOKING_STATUS.' + b.status | translate }}</app-badge></td>
                 </tr>
               }
             </tbody>
