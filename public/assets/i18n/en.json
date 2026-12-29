@@ -804,11 +804,13 @@
   "PRICING": {
     "CATEGORY": "Category",
     "CITY": "City",
+    "EXAMPLES": "Test site: these figures are examples, not real predictions.",
     "FROM": "From",
     "GAPS": "{{count}} months without a prediction: left empty.",
     "ITEM": "Item",
     "MONTH": "Month",
     "NO_VALUES": "No prediction for this period.",
+    "OFF": "Price predictions are turned off.",
     "PRICE": "Predicted price",
     "REFERENCE": "National reference price (MAD)",
     "REFERENCE_HINT": "The model's starting point.",

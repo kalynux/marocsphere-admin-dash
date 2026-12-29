@@ -18,6 +18,11 @@ describe('visibleNav', () => {
     expect(p).toEqual(['/', '/inbox', '/accounts', '/team', '/orders', '/shipments']);
   });
 
+  it('hides what the owner turned off, whatever the permissions', () => {
+    const items = visibleNav(new Set(['PRICING_VIEW', 'AUDIT_VIEW']), 'ADMIN', new Set(['ASSISTANT', 'PRICE_PREDICTIONS'])).flatMap((s) => s.items);
+    expect(items.map((i) => i.path)).toEqual(['/', '/audit']);
+  });
+
   it('drops sections left empty', () => {
     const sections = visibleNav(new Set(['PRICING_VIEW']), 'ADMIN_DATA');
     expect(sections.map((s) => s.label)).toEqual([null, 'NAV.SECTION_INSIGHTS']);

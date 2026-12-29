@@ -1,4 +1,5 @@
 import { StaffRole } from '../models/account';
+import { Feature } from '../services/platform.service';
 
 /** The permissions that let someone see the team page: any `*_STAFF_VIEW`. */
 export const TEAM_VIEW = [
@@ -17,6 +18,8 @@ export interface NavItem {
   any?: readonly string[];
   /** Shown to this role only (the support inbox, outside the matrix). */
   role?: StaffRole;
+  /** Hidden while the owner has turned this off, whatever the member holds. */
+  feature?: Feature;
   exact?: boolean;
 }
 
@@ -74,17 +77,18 @@ export const NAV: NavSection[] = [
   {
     label: 'NAV.SECTION_INSIGHTS',
     items: [
-      { path: '/pricing', label: 'NAV.PRICING', icon: 'chart', any: ['PRICING_VIEW'] },
+      { path: '/pricing', label: 'NAV.PRICING', icon: 'chart', any: ['PRICING_VIEW'], feature: 'PRICE_PREDICTIONS' },
       { path: '/audit', label: 'NAV.AUDIT', icon: 'list', any: ['AUDIT_VIEW'] },
     ],
   },
 ];
 
 /** The sections and items this member may open; empty sections are left out. */
-export function visibleNav(held: ReadonlySet<string>, role: StaffRole | null): NavSection[] {
+export function visibleNav(held: ReadonlySet<string>, role: StaffRole | null, disabled: ReadonlySet<string> = new Set()): NavSection[] {
   return NAV.map((section) => ({
     label: section.label,
     items: section.items.filter((item) => {
+      if (item.feature && disabled.has(item.feature)) return false;
       if (item.role) return item.role === role;
       return !item.any || item.any.some((p) => held.has(p));
     }),

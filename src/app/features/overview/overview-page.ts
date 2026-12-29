@@ -9,6 +9,7 @@ import { Session } from '@core/auth/session';
 import { BOOKING_STATUSES, Bar } from '@core/models/admin';
 import { InboxService } from '@core/services/inbox.service';
 import { InsightsService } from '@core/services/insights.service';
+import { Platform } from '@core/services/platform.service';
 import { BarList, BarRow } from '@shared/ui/charts/bar-list';
 import { Icon } from '@shared/ui/icon';
 import { WhenPipe } from '@shared/ui/pipes';
@@ -126,6 +127,7 @@ export class OverviewPage {
   protected readonly session = inject(Session);
   protected readonly inbox = inject(InboxService);
   private readonly access = inject(Access);
+  private readonly platform = inject(Platform);
   private readonly insights = inject(InsightsService);
   private readonly lang = currentLang();
 
@@ -170,7 +172,7 @@ export class OverviewPage {
   });
 
   protected readonly shortcuts = computed(() =>
-    visibleNav(this.access.permissions(), this.session.role())
+    visibleNav(this.access.permissions(), this.session.role(), this.platform.disabled())
       .flatMap((s) => s.items)
       .filter((i) => i.path !== '/'),
   );

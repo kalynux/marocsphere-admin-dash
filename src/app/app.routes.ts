@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, permissionGuard, staffGuard, supportGuard } from '@core/auth/guards';
+import { featureGuard, guestGuard, permissionGuard, staffGuard, supportGuard } from '@core/auth/guards';
 import { TEAM_VIEW } from '@core/auth/nav';
 
 export const routes: Routes = [
@@ -75,7 +75,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cooperatives/cooperatives-page').then((m) => m.CooperativesPage),
       },
 
-      { path: 'pricing', canActivate: [permissionGuard('PRICING_VIEW')], loadComponent: () => import('./features/pricing/pricing-page').then((m) => m.PricingPage) },
+      { path: 'pricing', canActivate: [permissionGuard('PRICING_VIEW'), featureGuard('PRICE_PREDICTIONS')], loadComponent: () => import('./features/pricing/pricing-page').then((m) => m.PricingPage) },
       { path: 'audit', canActivate: [permissionGuard('AUDIT_VIEW')], loadComponent: () => import('./features/audit/audit-page').then((m) => m.AuditPage) },
       { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage) },
       { path: '**', loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage) },

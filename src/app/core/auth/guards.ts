@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { environment } from '@env/environment';
 import { Access } from './access';
+import { Feature, Platform } from '../services/platform.service';
 import { Session, isStaff } from './session';
 
 // Every inject() comes before the first await: after it, the injection context is gone and
@@ -38,6 +39,16 @@ export function permissionGuard(...permissions: string[]): CanActivateFn {
     const router = inject(Router);
     await access.ready();
     return access.canAny(...permissions) || router.parseUrl('/');
+  };
+}
+
+/** A page the owner may turn off; while it is off, back to the overview. */
+export function featureGuard(feature: Feature): CanActivateFn {
+  return async () => {
+    const platform = inject(Platform);
+    const router = inject(Router);
+    await platform.ready;
+    return !platform.disabled().has(feature) || router.parseUrl('/');
   };
 }
 

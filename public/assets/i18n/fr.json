@@ -804,11 +804,13 @@
   "PRICING": {
     "CATEGORY": "Catégorie",
     "CITY": "Ville",
+    "EXAMPLES": "Site de test : ces chiffres sont des exemples, pas de vraies prévisions.",
     "FROM": "De",
     "GAPS": "{{count}} mois sans prévision : laissés vides.",
     "ITEM": "Article",
     "MONTH": "Mois",
     "NO_VALUES": "Aucune prévision pour cette période.",
+    "OFF": "Les prévisions de prix sont désactivées.",
     "PRICE": "Prix prévu",
     "REFERENCE": "Prix de référence national (MAD)",
     "REFERENCE_HINT": "Le point de départ du modèle.",

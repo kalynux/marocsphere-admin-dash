@@ -6,6 +6,7 @@ import { visibleNav } from '@core/auth/nav';
 import { Session } from '@core/auth/session';
 import { LanguageService } from '@core/i18n/language.service';
 import { InboxService } from '@core/services/inbox.service';
+import { Platform } from '@core/services/platform.service';
 import { Icon } from '@shared/ui/icon';
 import { environment } from '@env/environment';
 
@@ -22,12 +23,13 @@ export class Shell implements OnDestroy {
   protected readonly session = inject(Session);
   protected readonly inbox = inject(InboxService);
   private readonly access = inject(Access);
+  private readonly platform = inject(Platform);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
 
   protected readonly menuOpen = signal(false);
-  protected readonly nav = computed(() => visibleNav(this.access.permissions(), this.session.role()));
+  protected readonly nav = computed(() => visibleNav(this.access.permissions(), this.session.role(), this.platform.disabled()));
   protected readonly roleLabel = computed(() => 'ROLES.' + (this.session.role() ?? 'ADMIN'));
   protected readonly languages = Object.entries(LANGUAGES);
   protected readonly lang = signal(this.translate.getCurrentLang() || 'fr');

@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { PriceEvolution } from '@core/models/admin';
+import { ApiError } from '@core/api/api-error';
 import { InsightsService } from '@core/services/insights.service';
+import { Platform } from '@core/services/platform.service';
 import { LineChart, LinePoint } from '@shared/ui/charts/line-chart';
 import { LabelPipe, MadPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
@@ -20,6 +22,10 @@ function month(offset: number): string {
   return d.toISOString().slice(0, 7);
 }
 
+function isOff(e: unknown): boolean {
+  return !!e && ApiError.from(e).code === 'PRICING_DISABLED';
+}
+
 /**
  * Predicted prices month by month for one item in one city (D-62: from an n8n workflow; a fake
  * in development). Missing months are gaps in the line, never zeros.
@@ -32,10 +38,16 @@ function month(offset: number): string {
     <h1 class="page-title">{{ 'PRICING.TITLE' | translate }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ 'PRICING.SUBTITLE' | translate }}</p>
 
-    @if (lists.isLoading()) {
+    @if (examples()) {
+      <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" role="note">{{ 'PRICING.EXAMPLES' | translate }}</p>
+    }
+
+    @if (off()) {
+      <div class="mt-6"><app-state kind="empty" message="PRICING.OFF" /></div>
+    } @else if (lists.isLoading()) {
       <app-state kind="loading" />
     } @else if (lists.error()) {
-      <div class="mt-6"><app-state kind="error" (retry)="lists.reload()" /></div>
+      <div class="mt-6"><app-state kind="error" [message]="listsError()" (retry)="lists.reload()" /></div>
     } @else {
       <form class="card mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" (ngSubmit)="show()">
         <div>
@@ -43,6 +55,7 @@ function month(offset: number): string {
           <select id="city" name="city" class="input" [(ngModel)]="form.city">
             @for (c of cities(); track c) { <option [value]="c">{{ c }}</option> }
           </select>
+          @if (errors()['city']) { <p class="field-error">{{ errors()['city'] }}</p> }
         </div>
         <div>
           <label class="label" for="category">{{ 'PRICING.CATEGORY' | translate }}</label>
@@ -76,6 +89,7 @@ function month(offset: number): string {
           <label class="label" for="ref">{{ 'PRICING.REFERENCE' | translate }}</label>
           <input id="ref" name="ref" class="input" inputmode="decimal" [(ngModel)]="form.reference" />
           <p class="hint">{{ 'PRICING.REFERENCE_HINT' | translate }}</p>
+          @if (errors()['referencePrice']) { <p class="field-error">{{ errors()['referencePrice'] }}</p> }
         </div>
         <div class="flex items-end">
           <button type="submit" class="btn-primary w-full" [disabled]="loading()">{{ (loading() ? 'COMMON.LOADING' : 'PRICING.SHOW') | translate }}</button>
@@ -119,6 +133,12 @@ export class PricingPage {
   protected readonly lists = rxResource({
     stream: () => forkJoin({ cities: this.insights.cities(), categories: this.insights.categories(), tiers: this.insights.tiers() }),
   });
+  protected readonly listsError = computed(() => (this.lists.error() ? errorKey(this.lists.error()) : ''));
+  /** The owner turned the predictions off after the menu was drawn: trying again changes nothing. */
+  protected readonly off = computed(() => isOff(this.lists.error()) || isOff(this.failure()));
+  private readonly platform = inject(Platform);
+  protected readonly examples = computed(() => this.platform.simulated().has('ASSISTANT'));
+  private readonly failure = signal<unknown>(null);
   protected readonly cities = computed(() => valueOf(this.lists)?.cities ?? []);
   protected readonly categories = computed(() => valueOf(this.lists)?.categories ?? []);
   protected readonly tiers = computed(() => valueOf(this.lists)?.tiers ?? []);
@@ -168,6 +188,7 @@ export class PricingPage {
     if (this.loading() || !f.city || !f.item) return;
     this.loading.set(true);
     this.error.set('');
+    this.failure.set(null);
     this.errors.set({});
     this.insights
       .evolution({ city: f.city, category: f.category, item: f.item, tier: f.tier, from: f.from, to: f.to, referencePrice: toCentimes(f.reference) ?? undefined })
@@ -178,6 +199,7 @@ export class PricingPage {
         },
         error: (e: unknown) => {
           this.loading.set(false);
+          this.failure.set(e);
           const fields = fieldErrors(e);
           if (Object.keys(fields).length) this.errors.set(fields);
           else this.error.set(errorKey(e));
