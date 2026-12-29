@@ -13,6 +13,7 @@ import {
   AnyProfile,
   ArtisanProfile,
   CERTIFICATIONS,
+  CRAFTS,
   ClientProfile,
   DmcProfile,
   GuideProfile,
@@ -87,6 +88,7 @@ export class AccountPage {
   protected readonly busy = signal(false);
   protected readonly dialog = signal<Dialog>(null);
   protected readonly certifications = CERTIFICATIONS;
+  protected readonly crafts = CRAFTS;
   protected readonly statusClasses = accountStatusClasses;
   protected readonly certClasses = certificationClasses;
 
@@ -135,6 +137,12 @@ export class AccountPage {
   protected save(): void {
     if (this.saving() || (this.readOnly() && !this.creating())) return;
     const kind = this.kind();
+    // Not one of the list: the API refuses the whole request without naming the field.
+    if (kind === 'artisans' && !(CRAFTS as readonly string[]).includes(this.draft.artisan.craftCategory)) {
+      this.errors.set({ 'profile.craftCategory': 'ACCOUNT.CRAFT_REQUIRED' });
+      this.toasts.error('ERRORS.VALIDATION');
+      return;
+    }
     const body = accountBody(kind, this.draft, this.creating());
     this.saving.set(true);
     this.errors.set({});

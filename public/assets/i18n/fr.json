@@ -22,6 +22,9 @@
     "COOPERATIVE_NAME": "Nom de la nouvelle coopérative",
     "COVERAGE": "Zone d'activité",
     "CRAFT": "Métier",
+    "CRAFT_CHOOSE": "Choisir un métier…",
+    "CRAFT_OTHER_HINT": "Avec « Autre métier », le travail se décrit dans la présentation.",
+    "CRAFT_REQUIRED": "Choisissez un métier dans la liste.",
     "CREATE": "Créer le compte",
     "CREATED": "Compte créé.",
     "DEFAULT": "Par défaut",
@@ -281,6 +284,22 @@
     "SEARCH": "Nom de la coopérative",
     "SUBTITLE": "Les artisans les créent en tapant un nom ; l'équipe les renomme, fusionne les doublons et supprime celles qui sont vides.",
     "TITLE": "Coopératives"
+  },
+  "CRAFT": {
+    "BASKETRY": "Vannerie",
+    "CARPETS": "Tapis",
+    "COSMETICS": "Cosmétiques naturels",
+    "EMBROIDERY": "Broderie",
+    "FOOD": "Produits du terroir",
+    "JEWELRY": "Bijouterie",
+    "LEATHERWORK": "Maroquinerie",
+    "METALWORK": "Dinanderie et ferronnerie",
+    "MUSICAL_INSTRUMENTS": "Instruments de musique",
+    "OTHER": "Autre métier",
+    "POTTERY": "Poterie et céramique",
+    "WEAVING": "Tissage",
+    "WOODWORK": "Menuiserie",
+    "ZELLIGE": "Zellige"
   },
   "EARNINGS": {
     "COL_ACCOUNT": "Compte bancaire",

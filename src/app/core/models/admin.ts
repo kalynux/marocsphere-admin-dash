@@ -19,6 +19,24 @@ export interface CooperativeRef {
   city: string | null;
 }
 
+/** What an artisan does: one code of the API's list, shown translated (`CRAFT.`). */
+export const CRAFTS = [
+  'CARPETS',
+  'WEAVING',
+  'EMBROIDERY',
+  'POTTERY',
+  'ZELLIGE',
+  'LEATHERWORK',
+  'JEWELRY',
+  'WOODWORK',
+  'METALWORK',
+  'BASKETRY',
+  'MUSICAL_INSTRUMENTS',
+  'COSMETICS',
+  'FOOD',
+  'OTHER',
+] as const;
+
 export interface ArtisanProfile {
   id: string;
   account: ManagedAccount;

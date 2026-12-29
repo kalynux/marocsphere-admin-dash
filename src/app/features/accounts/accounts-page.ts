@@ -8,7 +8,7 @@ import { ACCOUNT_KINDS, AccountKind, AnyProfile, ArtisanProfile, DmcProfile, Gui
 import { AccountsService } from '@core/services/accounts.service';
 import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
-import { DayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, LabelPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { fullName } from '@shared/utils/format';
@@ -21,7 +21,7 @@ import { NotFoundPage } from '../not-found/not-found-page';
 /** Marketplace accounts of one kind, by status and searched by name or email. */
 @Component({
   selector: 'app-accounts-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, DayPipe, WhenPipe, StateView, StatusBadge, NotFoundPage],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, DayPipe, LabelPipe, WhenPipe, StateView, StatusBadge, NotFoundPage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!known()) {
@@ -85,7 +85,7 @@ import { NotFoundPage } from '../not-found/not-found-page';
                       @switch (kind()) {
                         @case ('clients') { {{ country(p.account.nationality) }} }
                         @case ('artisans') {
-                          {{ asArtisan(p).craftCategory }}
+                          {{ asArtisan(p).craftCategory | label: 'CRAFT.' }}
                           <p class="text-xs text-muted-foreground">{{ asArtisan(p).city }}{{ asArtisan(p).cooperative ? ' · ' + asArtisan(p).cooperative!.name : '' }}</p>
                         }
                         @case ('guides') {

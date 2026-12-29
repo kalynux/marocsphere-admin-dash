@@ -22,6 +22,9 @@
     "COOPERATIVE_NAME": "Name of the new cooperative",
     "COVERAGE": "Coverage area",
     "CRAFT": "Craft",
+    "CRAFT_CHOOSE": "Choose a craft…",
+    "CRAFT_OTHER_HINT": "With “Other craft”, the work is described in the bio.",
+    "CRAFT_REQUIRED": "Choose a craft from the list.",
     "CREATE": "Create the account",
     "CREATED": "Account created.",
     "DEFAULT": "Default",
@@ -281,6 +284,22 @@
     "SEARCH": "Cooperative name",
     "SUBTITLE": "Artisans create them by typing a name; staff rename them, merge duplicates and delete empty ones.",
     "TITLE": "Cooperatives"
+  },
+  "CRAFT": {
+    "BASKETRY": "Basketry",
+    "CARPETS": "Carpets and rugs",
+    "COSMETICS": "Natural cosmetics",
+    "EMBROIDERY": "Embroidery",
+    "FOOD": "Local food products",
+    "JEWELRY": "Jewelry",
+    "LEATHERWORK": "Leatherwork",
+    "METALWORK": "Metalwork",
+    "MUSICAL_INSTRUMENTS": "Musical instruments",
+    "OTHER": "Other craft",
+    "POTTERY": "Pottery and ceramics",
+    "WEAVING": "Weaving",
+    "WOODWORK": "Woodwork",
+    "ZELLIGE": "Zellige"
   },
   "EARNINGS": {
     "COL_ACCOUNT": "Bank account",

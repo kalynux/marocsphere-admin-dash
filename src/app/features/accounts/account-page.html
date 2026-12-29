@@ -166,8 +166,12 @@
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
                 <label class="label" for="craft">{{ 'ACCOUNT.CRAFT' | translate }}</label>
-                <input id="craft" name="craft" class="input" maxlength="80" required [(ngModel)]="draft.artisan.craftCategory" />
-                @if (err('profile.craftCategory')) { <p class="field-error">{{ err('profile.craftCategory') }}</p> }
+                <select id="craft" name="craft" class="input" required [(ngModel)]="draft.artisan.craftCategory">
+                  <option value="" disabled>{{ 'ACCOUNT.CRAFT_CHOOSE' | translate }}</option>
+                  @for (c of crafts; track c) { <option [value]="c">{{ 'CRAFT.' + c | translate }}</option> }
+                </select>
+                @if (draft.artisan.craftCategory === 'OTHER') { <p class="hint">{{ 'ACCOUNT.CRAFT_OTHER_HINT' | translate }}</p> }
+                @if (err('profile.craftCategory')) { <p class="field-error">{{ err('profile.craftCategory') | translate }}</p> }
               </div>
               <div>
                 <label class="label" for="acity">{{ 'ACCOUNT.CITY' | translate }}</label>

@@ -163,7 +163,7 @@ export class OverviewPage {
     return [
       { key: 'GUIDE_LANGUAGES', rows: rows(b.guideLanguages, (k) => languageName(k, lang)) },
       { key: 'CLIENT_NATIONALITIES', rows: rows(b.clientNationalities, (k) => countryName(k, lang)) },
-      { key: 'ARTISAN_CRAFTS', rows: rows(b.artisanCrafts, (k) => k) },
+      { key: 'ARTISAN_CRAFTS', rows: rows(b.artisanCrafts, (k) => 'CRAFT.' + k) },
       { key: 'PRODUCT_CATEGORIES', rows: rows(b.productCategories, (k) => 'PRODUCT_CATEGORY.' + k) },
       { key: 'EXPERIENCE_CATEGORIES', rows: rows(b.experienceCategories, (k) => 'EXPERIENCE_CATEGORY.' + k) },
     ];
