@@ -25,6 +25,16 @@ export function listingStatusClasses(status: string): string {
   }
 }
 
+/** Where a reported item stands. */
+export function reportStateClasses(state: string): string {
+  return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : GREY;
+}
+
+/** What was decided about a reported item. */
+export function reportActionClasses(action: string): string {
+  return action === 'DISMISSED' ? GREY : action === 'HIDDEN' ? AMBER : RED;
+}
+
 export function bookingStatusClasses(status: string): string {
   switch (status) {
     case 'PENDING_PAYMENT':

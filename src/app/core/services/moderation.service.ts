@@ -12,7 +12,11 @@ export class ModerationService {
     return this.api.page<AdminReview>('/admin/reviews', query);
   }
 
-  /** The author reads the reason. */
+  review(id: string): Observable<AdminReview> {
+    return this.api.get<AdminReview>(`/admin/reviews/${id}`);
+  }
+
+  /** The author reads the reason; again changes it. */
   hide(id: string, reason: string): Observable<AdminReview> {
     return this.api.post<AdminReview>(`/admin/reviews/${id}/hide`, { reason });
   }

@@ -63,10 +63,11 @@ export const NAV: NavSection[] = [
   {
     label: 'NAV.SECTION_MODERATION',
     items: [
+      { path: '/reports', label: 'NAV.REPORTS', icon: 'flag', any: ['REPORTS_VIEW'] },
       { path: '/products', label: 'NAV.PRODUCTS', icon: 'box', any: ['CATALOG_VIEW'] },
       { path: '/experiences', label: 'NAV.EXPERIENCES', icon: 'map', any: ['CATALOG_VIEW'] },
       { path: '/reviews', label: 'NAV.REVIEWS', icon: 'star', any: ['REVIEWS_VIEW'] },
-      { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'flag', any: ['PLATFORM_REVIEWS_MODERATE'] },
+      { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'chat', any: ['PLATFORM_REVIEWS_MODERATE'] },
     ],
   },
   {

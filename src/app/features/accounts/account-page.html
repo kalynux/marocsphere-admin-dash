@@ -69,6 +69,7 @@
           @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ targetType: 'GUIDE', targetId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS' | translate }}</a> }
         }
       }
+      @if (kind() !== 'dmcs' && access.can('REPORTS_VIEW')) { <a class="chip" routerLink="/reports" [queryParams]="{ ownerUserId: p.account.userId }">{{ 'ACCOUNT.SEE_REPORTS' | translate }}</a> }
     </div>
 
     @if (kind() === 'artisans' || kind() === 'guides') {

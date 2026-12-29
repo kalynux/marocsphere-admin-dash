@@ -7,6 +7,7 @@ import { Session } from '@core/auth/session';
 import { LanguageService } from '@core/i18n/language.service';
 import { InboxService } from '@core/services/inbox.service';
 import { Platform } from '@core/services/platform.service';
+import { ReportsService } from '@core/services/reports.service';
 import { Icon } from '@shared/ui/icon';
 import { environment } from '@env/environment';
 
@@ -21,7 +22,8 @@ const LANGUAGES: Record<string, string> = { fr: 'Français', en: 'English' };
 })
 export class Shell implements OnDestroy {
   protected readonly session = inject(Session);
-  protected readonly inbox = inject(InboxService);
+  private readonly inbox = inject(InboxService);
+  private readonly reports = inject(ReportsService);
   private readonly access = inject(Access);
   private readonly platform = inject(Platform);
   private readonly language = inject(LanguageService);
@@ -30,6 +32,8 @@ export class Shell implements OnDestroy {
 
   protected readonly menuOpen = signal(false);
   protected readonly nav = computed(() => visibleNav(this.access.permissions(), this.session.role(), this.platform.disabled()));
+  /** What waits for someone, by menu entry. */
+  protected readonly waiting = computed<Record<string, number>>(() => ({ '/inbox': this.inbox.waiting(), '/reports': this.reports.waiting() }));
   protected readonly roleLabel = computed(() => 'ROLES.' + (this.session.role() ?? 'ADMIN'));
   protected readonly languages = Object.entries(LANGUAGES);
   protected readonly lang = signal(this.translate.getCurrentLang() || 'fr');
@@ -37,10 +41,12 @@ export class Shell implements OnDestroy {
 
   constructor() {
     if (this.session.role() === 'SUPPORT') this.inbox.start();
+    if (this.access.can('REPORTS_VIEW')) this.reports.start();
   }
 
   ngOnDestroy(): void {
     this.inbox.stop();
+    this.reports.stop();
   }
 
   protected setLanguage(lang: string): void {

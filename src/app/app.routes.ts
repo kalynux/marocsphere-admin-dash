@@ -59,11 +59,14 @@ export const routes: Routes = [
       { path: 'payouts', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payouts-page').then((m) => m.PayoutsPage) },
       { path: 'payouts/:id', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payout-page').then((m) => m.PayoutPage) },
 
+      { path: 'reports', canActivate: [permissionGuard('REPORTS_VIEW')], loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage) },
+      { path: 'reports/:id', canActivate: [permissionGuard('REPORTS_VIEW')], loadComponent: () => import('./features/reports/report-page').then((m) => m.ReportPage) },
       ...(['products', 'experiences'] as const).flatMap((kind) => [
         { path: kind, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listings-page').then((m) => m.ListingsPage) },
         { path: `${kind}/:id`, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listing-page').then((m) => m.ListingPage) },
       ]),
       { path: 'reviews', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage) },
+      { path: 'reviews/:id', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/review-page').then((m) => m.ReviewPage) },
       {
         path: 'platform-reviews',
         canActivate: [permissionGuard('PLATFORM_REVIEWS_MODERATE')],

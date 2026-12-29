@@ -30,9 +30,9 @@
             >
               <app-icon [name]="item.icon" [size]="20" />
               <span class="flex-1">{{ item.label | translate }}</span>
-              @if (item.path === '/inbox' && inbox.waiting() > 0) {
-                <span class="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold leading-5 text-white" [attr.aria-label]="'INBOX.WAITING' | translate: { count: inbox.waiting() }">
-                  {{ inbox.waiting() > 99 ? '99+' : inbox.waiting() }}
+              @if (waiting()[item.path]; as count) {
+                <span class="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold leading-5 text-white">
+                  {{ count > 99 ? '99+' : count }}<span class="sr-only"> {{ 'SHELL.WAITING' | translate }}</span>
                 </span>
               }
             </a>
