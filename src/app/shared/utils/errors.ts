@@ -25,6 +25,8 @@ export function errorKey(e: unknown, known: Record<string, string> = {}): string
       return 'ERRORS.EMAIL_TAKEN';
     case 'ACCOUNT_CLOSED':
       return 'ERRORS.ACCOUNT_CLOSED';
+    case 'RATE_LIMITED':
+      return 'ERRORS.RATE_LIMITED';
     case 'UPLOAD_TOO_LARGE':
       return 'ERRORS.TOO_LARGE';
     case 'STORAGE_UNAVAILABLE':

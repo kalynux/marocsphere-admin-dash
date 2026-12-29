@@ -5,6 +5,9 @@ import { Session } from '@core/auth/session';
 import { TestSiteBanner } from '@shared/ui/test-site-banner';
 import { ToastHost } from '@shared/ui/toast';
 
+/** The pages outside the dashboard: someone signed out there stays where they are. */
+const OPEN_PAGES = /^\/(login|forgot-password|reset-password|change-email)(?=[/?#]|$)/;
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, TestSiteBanner, ToastHost],
@@ -20,7 +23,7 @@ export class App {
     let was = session.status();
     effect(() => {
       const now = session.status();
-      if (was === 'signed-in' && now === 'signed-out' && !router.url.startsWith('/login')) {
+      if (was === 'signed-in' && now === 'signed-out' && !OPEN_PAGES.test(router.url)) {
         router.navigate(['/login'], {
           queryParams: { next: router.url === '/' ? null : router.url },
         });

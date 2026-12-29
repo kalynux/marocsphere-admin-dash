@@ -35,6 +35,11 @@ export class Session {
   /** Resolves once the session is known. */
   ready(): Promise<Account | null> {
     if (this.status() !== 'unknown') return Promise.resolve(this.user());
+    return this.reload();
+  }
+
+  /** Asks again who is signed in. */
+  reload(): Promise<Account | null> {
     this.loading ??= firstValueFrom(this.api.get<Account>('/account/me'))
       .then((account) => this.set(account))
       .catch((e: unknown) => {

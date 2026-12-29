@@ -55,6 +55,11 @@ export function formatDate(iso: string | null | undefined, locale = 'fr-FR', tim
   return d.toLocaleDateString(locale, { timeZone: plain ? 'UTC' : timeZone, day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** A wait in seconds as whole minutes, rounded up: `61` → `2 minutes`. */
+export function formatWait(seconds: number, locale = 'fr-FR'): string {
+  return new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(Math.max(1, Math.ceil(seconds / 60)));
+}
+
 /** Minutes as `2 h`, `1 h 30`, `45 min`. */
 export function formatDuration(minutes: number | null | undefined): string {
   if (!minutes) return '';

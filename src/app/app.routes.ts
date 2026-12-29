@@ -4,6 +4,10 @@ import { TEAM_VIEW } from '@core/auth/nav';
 
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage) },
+  { path: 'forgot-password', loadComponent: () => import('./features/auth/forgot-password-page').then((m) => m.ForgotPasswordPage) },
+  // The next two are written in the API's mails: never rename them. Open to signed-in people too.
+  { path: 'reset-password', loadComponent: () => import('./features/auth/reset-password-page').then((m) => m.ResetPasswordPage) },
+  { path: 'change-email', loadComponent: () => import('./features/auth/change-email-page').then((m) => m.ChangeEmailPage) },
   {
     path: '',
     canActivate: [staffGuard],

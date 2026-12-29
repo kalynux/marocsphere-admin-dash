@@ -5,16 +5,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, map } from 'rxjs';
 import { Access } from '@core/auth/access';
 import { createPermission } from '@core/auth/staff-rules';
-import { STAFF_ROLES, StaffRole } from '@core/models/account';
+import { STAFF_PASSWORD_MIN, STAFF_ROLES, StaffRole } from '@core/models/account';
 import { StaffService } from '@core/services/staff.service';
 import { Icon } from '@shared/ui/icon';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
 
-/** The first password of a SUPER_ADMIN, ADMIN or ADMIN_DATA (the API's rule); support agents follow sign-up's. */
-const STAFF_MIN_PASSWORD = 12;
-const AGENT_MIN_PASSWORD = 8;
 
 /**
  * A new staff member, of a role the creator may create. A support agent is created with their
@@ -45,8 +42,8 @@ const AGENT_MIN_PASSWORD = 8;
           </div>
           <div>
             <label class="label" for="password">{{ 'ACCOUNT.FIRST_PASSWORD' | translate }}</label>
-            <input id="password" name="password" type="password" class="input" [attr.minlength]="minPassword()" maxlength="72" autocomplete="new-password" required [(ngModel)]="form.password" />
-            <p class="hint">{{ 'TEAM.PASSWORD_HINT' | translate: { min: minPassword() } }}</p>
+            <input id="password" name="password" type="password" class="input" maxlength="72" autocomplete="new-password" required [(ngModel)]="form.password" />
+            <p class="hint">{{ 'TEAM.PASSWORD_HINT' | translate: { min: minPassword } }}</p>
             @if (err('password')) { <p class="field-error">{{ err('password') }}</p> }
           </div>
           <div>
@@ -104,14 +101,14 @@ export class MemberNewPage {
     }),
   );
   protected readonly role = signal<StaffRole>(this.roles()[0] ?? 'SUPPORT');
-  protected readonly minPassword = computed(() => (this.role() === 'SUPPORT' ? AGENT_MIN_PASSWORD : STAFF_MIN_PASSWORD));
+  protected readonly minPassword = STAFF_PASSWORD_MIN;
   protected form = { email: '', password: '', firstName: '', lastName: '', phone: '', preferredLanguage: 'fr', specialty: '', coverageArea: '' };
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly saving = signal(false);
 
   protected valid(): boolean {
     const f = this.form;
-    return !!f.email.trim() && f.password.length >= this.minPassword() && !!f.firstName.trim() && !!f.lastName.trim();
+    return !!f.email.trim() && f.password.length >= this.minPassword && !!f.firstName.trim() && !!f.lastName.trim();
   }
 
   protected err(field: string): string {

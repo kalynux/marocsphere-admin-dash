@@ -20,6 +20,8 @@ export const ACCOUNT_STATUSES: AccountStatus[] = ['ENABLED', 'SUSPENDED', 'CLOSE
 export interface Account {
   id: string;
   email: string;
+  /** Since when the address is confirmed; staff accounts always are. */
+  emailVerifiedAt: string | null;
   role: Role;
   firstName: string;
   lastName: string;
@@ -28,6 +30,16 @@ export interface Account {
   preferredLanguage: string;
   profileId: string | null;
   createdAt: string;
+}
+
+/** The API's minimum for a staff password; clients, artisans and guides have 8. */
+export const STAFF_PASSWORD_MIN = 12;
+
+/** `GET /api/account/email/change`: the three are `null` together when nothing waits. */
+export interface EmailChange {
+  newEmail: string | null;
+  askedAt: string | null;
+  expiresAt: string | null;
 }
 
 export interface SessionAnswer {

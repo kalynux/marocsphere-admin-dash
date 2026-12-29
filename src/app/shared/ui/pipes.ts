@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { formatDate, formatDateTime, formatDuration, formatMad, localeOf } from '../utils/format';
+import { formatDate, formatDateTime, formatDuration, formatMad, formatWait, localeOf } from '../utils/format';
 
 // Impure: they follow the interface language, which can change while a page is open.
 
@@ -32,6 +32,14 @@ export class WhenPipe extends LocalePipe implements PipeTransform {
 export class DayPipe extends LocalePipe implements PipeTransform {
   transform(iso: string | null | undefined): string {
     return formatDate(iso, this.locale);
+  }
+}
+
+/** Seconds to wait, in words: `{{ 230 | wait }}` → `4 minutes`. */
+@Pipe({ name: 'wait', pure: false })
+export class WaitPipe extends LocalePipe implements PipeTransform {
+  transform(seconds: number): string {
+    return formatWait(seconds, this.locale);
   }
 }
 

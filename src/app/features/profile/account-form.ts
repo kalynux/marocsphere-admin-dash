@@ -7,7 +7,7 @@ import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
 
-/** Name, phone, nationality and the language of the emails and notifications. The email cannot change. */
+/** Name, phone, nationality and the language of the emails and notifications. The email has its own form. */
 @Component({
   selector: 'app-account-form',
   imports: [FormsModule, TranslatePipe],
@@ -46,11 +46,6 @@ import { textOrNull } from '@shared/utils/format';
           </select>
           <p class="hint">{{ 'ACCOUNT.LANGUAGE_HINT' | translate }}</p>
         </div>
-        <div>
-          <label class="label" for="email">{{ 'LOGIN.EMAIL' | translate }}</label>
-          <input id="email" name="email" class="input" disabled [value]="session.user()?.email ?? ''" />
-          <p class="hint">{{ 'ACCOUNT.EMAIL_FIXED' | translate }}</p>
-        </div>
       </div>
       <div class="flex justify-end">
         <button type="submit" class="btn-primary" [disabled]="saving() || !form.firstName.trim() || !form.lastName.trim()">{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | translate }}</button>
@@ -59,7 +54,7 @@ import { textOrNull } from '@shared/utils/format';
   `,
 })
 export class AccountForm {
-  protected readonly session = inject(Session);
+  private readonly session = inject(Session);
   private readonly account = inject(AccountService);
   private readonly toasts = inject(Toasts);
 
