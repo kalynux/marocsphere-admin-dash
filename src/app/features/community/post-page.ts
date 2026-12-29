@@ -60,10 +60,10 @@ import { PostState } from './post-state';
         </div>
       } @else if (p.hiddenAt) {
         <div class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-900">
-          <p class="font-semibold">{{ 'LISTING.HIDDEN_SINCE' | translate: { at: (p.hiddenAt | when) } }}</p>
+          <p class="font-semibold">{{ 'POST.HIDDEN_SINCE' | translate: { at: (p.hiddenAt | when) } }}</p>
           <p class="mt-1 whitespace-pre-line break-words" dir="auto">{{ p.hiddenReason }}</p>
           @if (p.hiddenBy && access.canAny(...teamView)) {
-            <a class="mt-1 inline-block font-semibold hover:underline" [routerLink]="['/team', p.hiddenBy]">{{ 'LISTING.HIDDEN_BY' | translate }}</a>
+            <a class="mt-1 inline-block font-semibold hover:underline" [routerLink]="['/team', p.hiddenBy]">{{ 'POST.HIDDEN_BY' | translate }}</a>
           }
         </div>
       }
@@ -225,7 +225,7 @@ export class PostPage {
     if (this.busy()) return;
     this.busy.set(true);
     this.community.unhidePost(this.id()).subscribe({
-      next: (p) => this.done(p, p.onSite ? 'LISTING.SHOWN_OK' : 'LISTING.SHOWN_NOT_VISIBLE'),
+      next: (p) => this.done(p, p.onSite ? 'LISTING.SHOWN_OK' : 'POST.SHOWN_NOT_VISIBLE'),
       error: (e: unknown) => this.failed(e),
     });
   }

@@ -86,6 +86,8 @@ describe('one reported item', () => {
   it('says that a post is hidden already, that dismissing shows it again and hiding keeps it hidden', async () => {
     const page = await show([...ALL, 'COMMUNITY_MODERATE'], reportCase({ itemType: 'POST', itemId: 'p1', itemState: 'HIDDEN' }));
     expect(page.text).toContain('This post is already off the site');
+    // Nobody may have looked at it yet.
+    expect(page.text).not.toContain('Hidden by staff');
     await page.click('Hide the item');
     expect(page.text).toContain('It stays off the site, with your reason');
     await page.click('Back');

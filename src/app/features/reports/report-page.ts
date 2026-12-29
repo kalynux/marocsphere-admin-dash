@@ -40,7 +40,7 @@ const PLACES = { CLIENT: 'clients', ARTISAN: 'artisans', GUIDE: 'guides' } as co
         <div>
           <h1 class="page-title flex flex-wrap items-center gap-2">
             {{ 'REPORT_ITEM.' + c.itemType | translate }}
-            @if (c.itemState) { <app-badge [tone]="stateClasses(c.itemState)">{{ 'REPORT_STATE.' + c.itemState | translate }}</app-badge> }
+            @if (c.itemState) { <app-badge [tone]="stateClasses(c.itemState)">{{ (hiddenPost() ? 'REPORT.POST_STATE_HIDDEN' : 'REPORT_STATE.' + c.itemState) | translate }}</app-badge> }
           </h1>
           <p class="mt-1 text-sm text-muted-foreground">
             {{ 'REPORTS.COUNT' | translate: { count: c.reportCount } }} · {{ 'REPORT.SINCE' | translate: { at: (c.firstReportedAt | when) } }}
@@ -91,8 +91,8 @@ const PLACES = { CLIENT: 'clients', ARTISAN: 'artisans', GUIDE: 'guides' } as co
                 @for (copy of c.copies; track $index) {
                   <blockquote class="rounded-lg border border-border p-3 text-sm">
                     @if (copy.rating) { <app-stars [rating]="copy.rating" /> }
-                    @if (copy.title) { <p class="font-semibold break-words">{{ copy.title }}</p> }
-                    @if (copy.text) { <p class="mt-1 whitespace-pre-line break-words">{{ copy.text }}</p> }
+                    @if (copy.title) { <p class="font-semibold break-words" dir="auto">{{ copy.title }}</p> }
+                    @if (copy.text) { <p class="mt-1 whitespace-pre-line wrap-anywhere" dir="auto">{{ copy.text }}</p> }
                   </blockquote>
                 }
               </div>

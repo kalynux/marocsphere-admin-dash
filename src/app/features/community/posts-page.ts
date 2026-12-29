@@ -28,9 +28,9 @@ import { PostState } from './post-state';
 
     <div class="mt-5 flex flex-wrap items-center gap-2">
       <select id="hidden" class="input w-auto" [ngModel]="hidden() ?? ''" (ngModelChange)="set({ hidden: $event })" [attr.aria-label]="'LISTINGS.MODERATION' | translate">
-        <option value="">{{ 'LISTINGS.HIDDEN_OR_NOT' | translate }}</option>
+        <option value="">{{ 'POSTS.HIDDEN_OR_NOT' | translate }}</option>
         <option value="true">{{ 'POSTS.ONLY_HIDDEN' | translate }}</option>
-        <option value="false">{{ 'LISTINGS.NOT_HIDDEN' | translate }}</option>
+        <option value="false">{{ 'POSTS.NOT_HIDDEN' | translate }}</option>
       </select>
       <select id="group" class="input w-auto max-w-full" [ngModel]="groupId() ?? ''" (ngModelChange)="set({ groupId: $event })" [attr.aria-label]="'POSTS.COL_GROUP' | translate">
         <option value="">{{ 'POSTS.ANY_GROUP' | translate }}</option>
@@ -69,7 +69,7 @@ import { PostState } from './post-state';
             <tbody>
               @for (p of list.items(); track p.id) {
                 <tr class="cursor-pointer hover:bg-muted/50" tabindex="-1" [routerLink]="['/posts', p.id]">
-                  <td class="cell-title">
+                  <td class="cell-title w-1/2">
                     <div class="flex items-center gap-3">
                       @if (p.images[0]; as photo) {
                         <app-photo class="h-14 w-14 shrink-0 rounded-lg" [url]="photo.url" [photo]="photo.sizes" sizes="56px" />
@@ -77,7 +77,7 @@ import { PostState } from './post-state';
                         <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><app-icon name="chat" /></span>
                       }
                       <div class="min-w-0">
-                        <a [routerLink]="['/posts', p.id]" dir="auto" class="line-clamp-2 font-semibold hover:text-primary">{{ p.text || ('POSTS.PHOTOS_ONLY' | translate) }}</a>
+                        <a [routerLink]="['/posts', p.id]" dir="auto" class="line-clamp-2 font-semibold wrap-anywhere hover:text-primary">{{ p.text || ('POSTS.PHOTOS_ONLY' | translate) }}</a>
                         <p class="text-xs text-muted-foreground">{{ p.publishedAt | when }}@if (p.images.length) { · {{ 'POSTS.PHOTO_COUNT' | translate: { count: p.images.length } }} }</p>
                       </div>
                     </div>
