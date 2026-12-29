@@ -949,11 +949,13 @@
     "ORIGIN": "Pays d’origine",
     "PRICE": "Prix",
     "SALE": "Vente en ligne",
+    "SALE_OFF": "La vente n’est pas activée.",
     "STOCK": "En stock",
     "WEIGHT": "Poids emballé",
     "WORKSHOP": "Atelier",
     "WORKSHOP_ADDRESS": "Adresse de l’atelier",
-    "WORKSHOP_ADDRESS_HINT": "Les visiteurs ne la voient pas."
+    "WORKSHOP_ADDRESS_HINT": "Les visiteurs ne la voient pas.",
+    "WORKSHOP_OFF": "La réservation n’est pas activée."
   },
   "PRODUCTION_TYPE": {
     "HANDMADE": "À la main",
