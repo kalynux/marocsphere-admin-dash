@@ -48,7 +48,7 @@ export const NAV: NavSection[] = [
     label: 'NAV.SECTION_OPERATIONS',
     items: [
       { path: '/bookings', label: 'NAV.BOOKINGS', icon: 'calendar', any: ['BOOKINGS_VIEW'] },
-      { path: '/orders', label: 'NAV.ORDERS', icon: 'box', any: ['ORDERS_VIEW'] },
+      { path: '/orders', label: 'NAV.ORDERS', icon: 'bag', any: ['ORDERS_VIEW'] },
       { path: '/shipments', label: 'NAV.SHIPMENTS', icon: 'truck', any: ['ORDERS_VIEW'] },
     ],
   },
@@ -63,6 +63,8 @@ export const NAV: NavSection[] = [
   {
     label: 'NAV.SECTION_MODERATION',
     items: [
+      { path: '/products', label: 'NAV.PRODUCTS', icon: 'box', any: ['CATALOG_VIEW'] },
+      { path: '/experiences', label: 'NAV.EXPERIENCES', icon: 'map', any: ['CATALOG_VIEW'] },
       { path: '/reviews', label: 'NAV.REVIEWS', icon: 'star', any: ['REVIEWS_VIEW'] },
       { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'flag', any: ['PLATFORM_REVIEWS_MODERATE'] },
     ],

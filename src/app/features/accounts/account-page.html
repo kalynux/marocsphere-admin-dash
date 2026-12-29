@@ -54,6 +54,7 @@
           @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS_WRITTEN' | translate }}</a> }
         }
         @case ('artisans') {
+          @if (access.can('CATALOG_VIEW')) { <a class="chip" routerLink="/products" [queryParams]="{ artisanId: p.id }">{{ 'ACCOUNT.SEE_PRODUCTS' | translate }}</a> }
           @if (access.can('ORDERS_VIEW')) { <a class="chip" routerLink="/orders" [queryParams]="{ artisanId: p.id }">{{ 'ACCOUNT.SEE_ORDERS' | translate }}</a> }
           @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ providerType: 'ARTISAN', providerId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
           @if (access.can('EARNINGS_VIEW')) { <a class="chip" routerLink="/earnings" [queryParams]="{ beneficiaryType: 'ARTISAN', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_EARNINGS' | translate }}</a> }
@@ -61,6 +62,7 @@
           @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ targetType: 'ARTISAN', targetId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS' | translate }}</a> }
         }
         @case ('guides') {
+          @if (access.can('CATALOG_VIEW')) { <a class="chip" routerLink="/experiences" [queryParams]="{ guideId: p.id }">{{ 'ACCOUNT.SEE_EXPERIENCES' | translate }}</a> }
           @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ providerType: 'GUIDE', providerId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
           @if (access.can('EARNINGS_VIEW')) { <a class="chip" routerLink="/earnings" [queryParams]="{ beneficiaryType: 'GUIDE', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_EARNINGS' | translate }}</a> }
           @if (access.can('PAYOUTS_VIEW')) { <a class="chip" routerLink="/payouts" [queryParams]="{ beneficiaryType: 'GUIDE', beneficiaryId: p.id }">{{ 'ACCOUNT.SEE_PAYOUTS' | translate }}</a> }

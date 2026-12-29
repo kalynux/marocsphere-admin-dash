@@ -19,6 +19,14 @@ export class MadPipe extends LocalePipe implements PipeTransform {
   }
 }
 
+/** A quantity, at most two decimals: `{{ 1850.5 | num }}` → `1 850,5`. */
+@Pipe({ name: 'num', pure: false })
+export class NumPipe extends LocalePipe implements PipeTransform {
+  transform(value: number): string {
+    return new Intl.NumberFormat(this.locale, { maximumFractionDigits: 2 }).format(value);
+  }
+}
+
 /** A date and time in Morocco: `{{ r.startAt | when }}`. */
 @Pipe({ name: 'when', pure: false })
 export class WhenPipe extends LocalePipe implements PipeTransform {

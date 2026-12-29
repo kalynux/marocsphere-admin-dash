@@ -59,6 +59,10 @@ export const routes: Routes = [
       { path: 'payouts', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payouts-page').then((m) => m.PayoutsPage) },
       { path: 'payouts/:id', canActivate: [permissionGuard('PAYOUTS_VIEW')], loadComponent: () => import('./features/payouts/payout-page').then((m) => m.PayoutPage) },
 
+      ...(['products', 'experiences'] as const).flatMap((kind) => [
+        { path: kind, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listings-page').then((m) => m.ListingsPage) },
+        { path: `${kind}/:id`, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listing-page').then((m) => m.ListingPage) },
+      ]),
       { path: 'reviews', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage) },
       {
         path: 'platform-reviews',

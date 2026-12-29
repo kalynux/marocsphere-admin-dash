@@ -10,6 +10,21 @@ export function accountStatusClasses(status: string): string {
   return status === 'ENABLED' ? GREEN : status === 'SUSPENDED' ? AMBER : GREY;
 }
 
+/** A product's or an experience's status; `HIDDEN` and `OWNER_NOT_SHOWN` come beside it. */
+export function listingStatusClasses(status: string): string {
+  switch (status) {
+    case 'PUBLISHED':
+      return GREEN;
+    case 'HIDDEN':
+      return RED;
+    case 'UNPUBLISHED':
+    case 'OWNER_NOT_SHOWN':
+      return AMBER;
+    default:
+      return GREY;
+  }
+}
+
 export function bookingStatusClasses(status: string): string {
   switch (status) {
     case 'PENDING_PAYMENT':
