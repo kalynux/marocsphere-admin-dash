@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuditEntry } from '@core/models/admin';
 import { StaffService } from '@core/services/staff.service';
 import { FilterChip } from '@shared/ui/filter-chip';
 import { Pager } from '@shared/ui/pager';
-import { WhenPipe } from '@shared/ui/pipes';
+import { LabelPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { fullName } from '@shared/utils/format';
+import { currentLang } from '@shared/utils/lang';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 
@@ -26,10 +27,19 @@ export function dayEnd(day: string): string | undefined {
   return start ? new Date(new Date(start).getTime() + 86_400_000).toISOString() : undefined;
 }
 
-/** Every change made by staff through the admin API, newest first: who, what, on what, when. */
+/** The name of an action in the texts: `POST /api/admin/artisans/{id}/suspend` → `POST_ARTISANS_ID_SUSPEND`. */
+export function actionName(method: string, route: string): string {
+  const path = route.replace(/^\/api\/admin\//, '').replace(/[^A-Za-z]+/g, '_').replace(/^_|_$/g, '');
+  return `${method}_${path}`.toUpperCase();
+}
+
+/**
+ * Every change made by staff through the admin API, and every reading of a reported message,
+ * newest first: who, what, on what, when. An action without a text yet shows its method and route.
+ */
 @Component({
   selector: 'app-audit-page',
-  imports: [FormsModule, TranslatePipe, FilterChip, Pager, WhenPipe, StateView],
+  imports: [FormsModule, TranslatePipe, FilterChip, LabelPipe, Pager, WhenPipe, StateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'AUDIT.TITLE' | translate }}</h1>
@@ -77,15 +87,20 @@ export function dayEnd(day: string): string | undefined {
                   <td class="whitespace-nowrap text-sm">{{ e.at | when }}</td>
                   <td class="text-sm">
                     @if (e.actor; as a) {
-                      <button type="button" class="text-start font-semibold hover:text-primary" (click)="set({ actorUserId: a.id })">{{ name(e) || a.email }}</button>
+                      <button type="button" class="text-start font-semibold hover:text-primary" (click)="set({ actorUserId: a.id })">{{ name(e) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</button>
                       <p class="text-xs text-muted-foreground">{{ 'ROLES.' + a.role | translate }}</p>
                     } @else {
                       <span class="text-muted-foreground">{{ 'COMMON.CLOSED_ACCOUNT' | translate }}</span>
                     }
                   </td>
                   <td class="text-sm">
-                    <span class="font-mono text-xs"><span class="font-semibold">{{ e.method }}</span> {{ e.route }}</span>
-                    @if (e.permissions.length) { <p class="text-xs text-muted-foreground">{{ e.permissions.join(', ') }}</p> }
+                    @if (sentences()[e.id]; as sentence) { {{ sentence }} }
+                    @else { <span class="font-mono text-xs"><span class="font-semibold">{{ e.method }}</span> {{ e.route }}</span> }
+                    @if (e.permissions.length) {
+                      <p class="text-xs text-muted-foreground">
+                        @for (p of e.permissions; track p) { {{ p | label: 'PERMISSION.' }}{{ $last ? '' : ', ' }} }
+                      </p>
+                    }
                   </td>
                   <td class="text-sm">
                     @if (e.targetId) {
@@ -93,9 +108,7 @@ export function dayEnd(day: string): string | undefined {
                     }
                   </td>
                   <td class="text-end">
-                    @if (e.details || e.pathVariables) {
-                      <button type="button" class="btn-ghost text-xs" [attr.aria-expanded]="open() === e.id" (click)="open.set(open() === e.id ? null : e.id)">{{ 'AUDIT.DETAILS' | translate }}</button>
-                    }
+                    <button type="button" class="btn-ghost text-xs" [attr.aria-expanded]="open() === e.id" (click)="open.set(open() === e.id ? null : e.id)">{{ 'AUDIT.DETAILS' | translate }}</button>
                   </td>
                 </tr>
                 @if (open() === e.id) {
@@ -115,6 +128,8 @@ export function dayEnd(day: string): string | undefined {
 export class AuditPage {
   private readonly staff = inject(StaffService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly lang = currentLang();
 
   readonly actorUserId = input<string>();
   readonly targetId = input<string>();
@@ -128,6 +143,18 @@ export class AuditPage {
     () => ({ actorUserId: this.actorUserId(), targetId: this.targetId(), from: dayStart(this.from() ?? ''), to: dayEnd(this.to() ?? '') }),
     50,
   );
+
+  /** What each entry says, by its id; absent when the action has no text. */
+  protected readonly sentences = computed(() => {
+    this.lang();
+    return Object.fromEntries(
+      this.list.items().flatMap((e) => {
+        const key = 'AUDIT_ACTION.' + actionName(e.method, e.route);
+        const text = this.translate.instant(key) as string;
+        return text && text !== key ? [[e.id, text]] : [];
+      }),
+    ) as Record<string, string | undefined>;
+  });
 
   constructor() {
     effect(() => {
@@ -159,6 +186,6 @@ export class AuditPage {
   }
 
   protected json(e: AuditEntry): string {
-    return JSON.stringify({ requestId: e.requestId, status: e.status, pathVariables: e.pathVariables, details: e.details }, null, 2);
+    return JSON.stringify({ action: `${e.method} ${e.route}`, requestId: e.requestId, status: e.status, pathVariables: e.pathVariables, details: e.details }, null, 2);
   }
 }

@@ -95,6 +95,21 @@ const DYNAMIC = [
   ...family('PRICE_TIER.', ['Standard', 'Luxury']),
 ];
 
+// The routes the audit log writes down (`actionName` in audit-page.ts): the writes of `/api/admin`, and two readings.
+const EDITS = (name, extra = []) => [`POST_${name}`, `PUT_${name}_ID`, `DELETE_${name}_ID`, ...extra.map((e) => `POST_${name}_ID_${e}`)];
+DYNAMIC.push(
+  ...family('AUDIT_ACTION.', [
+    ...['CLIENTS', 'ARTISANS', 'GUIDES', 'STAFF', 'SUPPORT_AGENTS'].flatMap((n) => EDITS(n, ['SUSPEND', 'REACTIVATE'])),
+    ...EDITS('DMCS'), ...EDITS('LANDMARKS'), ...EDITS('COOPERATIVES', ['MERGE']),
+    'POST_LANDMARKS_IMPORT_CSV', 'PUT_STAFF_ID_PERMISSIONS', 'PUT_ACCOUNTS_ID_EMAIL_VERIFIED', 'DELETE_ACCOUNTS_ID_EMAIL_UNDELIVERABLE',
+    ...['PRODUCTS', 'EXPERIENCES', 'REVIEWS'].flatMap((n) => [`POST_${n}_ID_HIDE`, `POST_${n}_ID_UNHIDE`]),
+    'GET_REPORT_CASES_ID', 'GET_REPORT_CASES_ID_MESSAGES', 'POST_REPORT_CASES_ID_DISMISS', 'POST_REPORT_CASES_ID_HIDE', 'POST_REPORT_CASES_ID_SUSPEND',
+    'POST_PLATFORM_REVIEWS_ID_APPROVE', 'POST_PLATFORM_REVIEWS_ID_REJECT', 'DELETE_PLATFORM_REVIEWS_ID',
+    'POST_RESERVATIONS_ID_CANCEL', 'POST_RESERVATIONS_ID_REFUND', 'POST_ORDERS_ID_CANCEL', 'POST_ORDERS_ID_REFUND', 'POST_SHIPMENTS_ID_REFRESH',
+    'POST_PAYOUTS', 'POST_PAYOUTS_RUN', 'POST_PAYOUTS_ID_MARK_PAID', 'POST_PAYOUTS_ID_MARK_FAILED',
+  ]),
+);
+
 function flatten(obj, prefix = '', out = new Map()) {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
