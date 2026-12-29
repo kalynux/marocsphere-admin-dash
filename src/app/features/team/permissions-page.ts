@@ -64,7 +64,7 @@ import { matrixChanges, switchable } from './matrix';
                         class="h-4 w-4"
                         [id]="'p-' + r.code"
                         [checked]="wanted().has(r.code)"
-                        [disabled]="!canEdit() || !switchable(r)"
+                        [disabled]="!canEdit() || !switchable(r, access.permissions())"
                         (change)="toggle(r.code)"
                       />
                     </td>
@@ -76,7 +76,11 @@ import { matrixChanges, switchable } from './matrix';
                     <td class="text-sm">
                       @if (wanted().has(r.code) && !r.byDefault) { <span class="chip">{{ 'MATRIX.GRANTED' | translate }}</span> }
                       @if (!wanted().has(r.code) && r.byDefault) { <span class="chip">{{ 'MATRIX.REVOKED' | translate }}</span> }
-                      @if (!r.grantable && !r.byDefault) { <span class="text-xs text-muted-foreground">{{ 'MATRIX.ABOVE_CEILING' | translate }}</span> }
+                      @if (!r.grantable && !r.byDefault) {
+                        <span class="text-xs text-muted-foreground">{{ 'MATRIX.ABOVE_CEILING' | translate }}</span>
+                      } @else if (canEdit() && !switchable(r, access.permissions())) {
+                        <span class="text-xs text-muted-foreground">{{ 'MATRIX.NOT_HELD' | translate }}</span>
+                      }
                     </td>
                   </tr>
                 }
@@ -95,7 +99,7 @@ import { matrixChanges, switchable } from './matrix';
   `,
 })
 export class PermissionsPage {
-  private readonly access = inject(Access);
+  protected readonly access = inject(Access);
   private readonly staff = inject(StaffService);
   private readonly toasts = inject(Toasts);
 
@@ -164,7 +168,7 @@ export class PermissionsPage {
       },
       error: (e: unknown) => {
         this.saving.set(false);
-        this.toasts.error(errorKey(e, { VALIDATION_ERROR: 'MATRIX.ERROR_CEILING' }));
+        this.toasts.error(errorKey(e, { VALIDATION_ERROR: 'MATRIX.ERROR_CEILING', AUTH_FORBIDDEN: 'MATRIX.ERROR_NOT_HELD' }));
       },
     });
   }

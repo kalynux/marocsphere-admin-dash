@@ -15,7 +15,10 @@ export function matrixChanges(rows: PermissionRow[], wanted: ReadonlySet<string>
   return { grants, revocations };
 }
 
-/** Whether a row's box may be switched: a default can always be taken away, a grant only up to its ceiling. */
-export function switchable(row: PermissionRow): boolean {
-  return row.byDefault || row.grantable || row.granted;
+/**
+ * Whether a row's box may be switched: a default can always be taken away, a grant only up to its
+ * ceiling, and only by someone who holds the permission (`held`).
+ */
+export function switchable(row: PermissionRow, held: ReadonlySet<string>): boolean {
+  return row.byDefault || row.granted || (row.grantable && held.has(row.code));
 }

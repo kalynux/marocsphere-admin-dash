@@ -8,7 +8,7 @@ import { ApiError } from '@core/api/api-error';
 import { InsightsService } from '@core/services/insights.service';
 import { Platform } from '@core/services/platform.service';
 import { LineChart, LinePoint } from '@shared/ui/charts/line-chart';
-import { LabelPipe, MadPipe } from '@shared/ui/pipes';
+import { LabelPipe, MadPipe, labelOf } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { formatMad, localeOf, toCentimes } from '@shared/utils/format';
@@ -20,6 +20,19 @@ function month(offset: number): string {
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + offset);
   return d.toISOString().slice(0, 7);
+}
+
+type PricingProblem = 'order' | 'length' | 'reference';
+
+/** What the API would refuse: at most 36 months, and a price from 0.01 to 1,000,000 MAD (empty: the default one). */
+export function pricingProblem(f: { from: string; to: string; reference: string }): PricingProblem | null {
+  const months = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7));
+  const length = months(f.to) - months(f.from) + 1;
+  if (length < 1) return 'order';
+  if (length > 36) return 'length';
+  if (!f.reference.trim()) return null;
+  const price = toCentimes(f.reference);
+  return price === null || price < 1 || price > 100_000_000 ? 'reference' : null;
 }
 
 function isOff(e: unknown): boolean {
@@ -62,12 +75,14 @@ function isOff(e: unknown): boolean {
           <select id="category" name="category" class="input" [ngModel]="form.category" (ngModelChange)="setCategory($event)">
             @for (c of categories(); track c.name) { <option [value]="c.name">{{ c.name | label: 'PRICE_CATEGORY.' }}</option> }
           </select>
+          @if (errors()['category']) { <p class="field-error">{{ errors()['category'] }}</p> }
         </div>
         <div>
           <label class="label" for="item">{{ 'PRICING.ITEM' | translate }}</label>
           <select id="item" name="item" class="input" [(ngModel)]="form.item">
             @for (i of items(); track i) { <option [value]="i">{{ i | label: 'PRICE_ITEM.' }}</option> }
           </select>
+          @if (errors()['item']) { <p class="field-error">{{ errors()['item'] }}</p> }
         </div>
         <div>
           <label class="label" for="tier">{{ 'PRICING.TIER' | translate }}</label>
@@ -83,12 +98,15 @@ function isOff(e: unknown): boolean {
         <div>
           <label class="label" for="to">{{ 'PRICING.TO' | translate }}</label>
           <input id="to" name="to" type="month" class="input" required [(ngModel)]="form.to" />
+          @if (problem() === 'order') { <p class="field-error">{{ 'PRICING.ORDER_INVALID' | translate }}</p> }
+          @if (problem() === 'length') { <p class="field-error">{{ 'PRICING.LENGTH_INVALID' | translate }}</p> }
           @if (errors()['to']) { <p class="field-error">{{ errors()['to'] }}</p> }
         </div>
         <div>
           <label class="label" for="ref">{{ 'PRICING.REFERENCE' | translate }}</label>
           <input id="ref" name="ref" class="input" inputmode="decimal" [(ngModel)]="form.reference" />
           <p class="hint">{{ 'PRICING.REFERENCE_HINT' | translate }}</p>
+          @if (problem() === 'reference') { <p class="field-error">{{ 'PRICING.REFERENCE_INVALID' | translate }}</p> }
           @if (errors()['referencePrice']) { <p class="field-error">{{ errors()['referencePrice'] }}</p> }
         </div>
         <div class="flex items-end">
@@ -116,6 +134,12 @@ function isOff(e: unknown): boolean {
               valueLabel="PRICING.PRICE"
               [summary]="summary()"
             />
+            @if (confidence(); as c) {
+              <p class="mt-2 text-xs text-muted-foreground">
+                {{ (c.low === c.high ? 'PRICING.CONFIDENCE' : 'PRICING.CONFIDENCE_RANGE') | translate: c }}
+                @if (region()) { · {{ 'PRICING.REGION' | translate: { region: region() } }} }
+              </p>
+            }
             @if (known() < points().length) {
               <p class="mt-2 text-xs text-muted-foreground">{{ 'PRICING.GAPS' | translate: { count: points().length - known() } }}</p>
             }
@@ -150,6 +174,13 @@ export class PricingPage {
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly errors = signal<Record<string, string>>({});
+  protected readonly problem = signal<PricingProblem | null>(null);
+  /** How sure the service is of the months it gave, in percent. */
+  protected readonly confidence = computed(() => {
+    const all = (this.result()?.months ?? []).flatMap((m) => (m.price === null || m.confidence === null ? [] : [Math.round(m.confidence * 100)]));
+    return all.length ? { low: Math.min(...all), high: Math.max(...all) } : null;
+  });
+  protected readonly region = computed(() => [...new Set((this.result()?.months ?? []).flatMap((m) => m.region ?? []))].join(', '));
 
   protected readonly points = computed<LinePoint[]>(() => {
     const r = this.result();
@@ -162,7 +193,8 @@ export class PricingPage {
   protected readonly money = (centimes: number) => formatMad(centimes, localeOf(this.lang()));
   protected readonly summary = computed(() => {
     const r = this.result();
-    return r ? this.translate.instant('PRICING.SUMMARY', { item: r.item, city: r.city, count: this.known() }) : '';
+    this.lang();
+    return r ? this.translate.instant('PRICING.SUMMARY', { item: labelOf(this.translate, 'PRICE_ITEM.', r.item), city: r.city, count: this.known() }) : '';
   });
 
   constructor() {
@@ -186,6 +218,8 @@ export class PricingPage {
   protected show(): void {
     const f = this.form;
     if (this.loading() || !f.city || !f.item) return;
+    this.problem.set(pricingProblem(f));
+    if (this.problem()) return;
     this.loading.set(true);
     this.error.set('');
     this.failure.set(null);

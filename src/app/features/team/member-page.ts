@@ -97,6 +97,7 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
               <div>
                 <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
                 <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="form.phone" />
+                @if (err('phone')) { <p class="field-error">{{ err('phone') }}</p> }
               </div>
               <div>
                 <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -114,6 +115,8 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
               <h2 class="section-title">{{ 'TEAM.SUPPORT_PROFILE' | translate }}</h2>
               @if (agent.isLoading()) {
                 <app-state kind="loading" />
+              } @else if (!agentProfile()) {
+                <app-state kind="error" message="TEAM.PROFILE_MISSING" (retry)="agent.reload()" />
               } @else {
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -138,16 +141,16 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
 
       @switch (dialog()) {
         @case ('suspend') {
-          <app-reason-dialog title="ACCOUNT.SUSPEND_TITLE" text="TEAM.SUSPEND_TEXT" action="ACCOUNT.SUSPEND" [askReason]="true" [busy]="busy()" (confirm)="suspend($event)" (cancel)="dialog.set(null)" />
+          <app-reason-dialog title="ACCOUNT.SUSPEND_TITLE" [text]="m.role === 'SUPPORT' ? 'TEAM.SUSPEND_AGENT_TEXT' : 'TEAM.SUSPEND_TEXT'" action="ACCOUNT.SUSPEND" [askReason]="true" [busy]="busy()" (confirm)="suspend($event)" (cancel)="dialog.set(null)" />
         }
         @case ('close') {
-          <app-reason-dialog title="ACCOUNT.CLOSE_TITLE" text="ACCOUNT.CLOSE_TEXT" action="ACCOUNT.CLOSE" [danger]="true" [busy]="busy()" (confirm)="close()" (cancel)="dialog.set(null)" />
+          <app-reason-dialog title="ACCOUNT.CLOSE_TITLE" [text]="m.role === 'SUPPORT' ? 'TEAM.CLOSE_AGENT_TEXT' : 'ACCOUNT.CLOSE_TEXT'" action="ACCOUNT.CLOSE" [danger]="true" [busy]="busy()" (confirm)="close()" (cancel)="dialog.set(null)" />
         }
       }
     } @else if (missing()) {
       <app-state kind="empty" message="TEAM.NOT_FOUND" />
     } @else if (res.error()) {
-      <app-state kind="error" (retry)="res.reload()" />
+      <app-state kind="error" [message]="errorOf()" (retry)="res.reload()" />
     } @else {
       <app-state kind="loading" />
     }
@@ -167,6 +170,7 @@ export class MemberPage {
     const e = this.res.error();
     return !!e && ApiError.from(e).status === 404;
   });
+  protected readonly errorOf = computed(() => (this.res.error() ? errorKey(this.res.error()) : ''));
   /** A support agent's profile, found by their email (its id is not the account id). */
   protected readonly agent = rxResource({
     params: () => {
@@ -178,6 +182,8 @@ export class MemberPage {
         ? this.staff.agents({ q: params.email, status: '', limit: 20 }).pipe(map((p) => p.items.find((a) => a.account.userId === params.userId) ?? null))
         : of(null),
   });
+
+  protected readonly agentProfile = computed(() => valueOf(this.agent) ?? null);
 
   protected readonly self = computed(() => this.member()?.id === this.session.user()?.id);
   protected readonly name = computed(() => {

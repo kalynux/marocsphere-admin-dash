@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { fullName } from '@shared/utils/format';
 import { PagedList } from '@shared/utils/paged-list';
+import { setQuery } from '@shared/utils/query';
 import { accountStatusClasses } from '@shared/utils/status-styles';
 
 /** The staff the member may see, by role and status. */
@@ -33,15 +34,15 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
     </div>
 
     <div class="mt-5 flex flex-wrap items-center gap-2">
-      <button type="button" class="chip" [class.chip-active]="!roleFilter()" (click)="setRole('')">{{ 'TEAM.ALL_ROLES' | translate }}</button>
+      <button type="button" class="chip" [class.chip-active]="!roleFilter()" (click)="set({ role: '' })">{{ 'TEAM.ALL_ROLES' | translate }}</button>
       @for (r of roles(); track r) {
-        <button type="button" class="chip" [class.chip-active]="roleFilter() === r" (click)="setRole(r)">{{ 'ROLES.' + r | translate }}</button>
+        <button type="button" class="chip" [class.chip-active]="roleFilter() === r" (click)="set({ role: r })">{{ 'ROLES.' + r | translate }}</button>
       }
-      <select class="input ms-auto w-auto" [ngModel]="statusFilter()" (ngModelChange)="setStatus($event)" [attr.aria-label]="'ACCOUNTS.COL_STATUS' | translate">
+      <select class="input ms-auto w-auto" [ngModel]="statusFilter()" (ngModelChange)="set({ status: $event })" [attr.aria-label]="'ACCOUNTS.COL_STATUS' | translate">
         <option value="">{{ 'ACCOUNTS.OPEN' | translate }}</option>
         @for (s of statuses; track s) { <option [value]="s">{{ 'ACCOUNT_STATUS.' + s | translate }}</option> }
       </select>
-      <form class="flex gap-2" (ngSubmit)="list.load()" role="search">
+      <form class="flex gap-2" (ngSubmit)="set({ q: text.trim() })" role="search">
         <input name="q" class="input w-56" [placeholder]="'ACCOUNTS.SEARCH' | translate" [(ngModel)]="text" [attr.aria-label]="'COMMON.SEARCH' | translate" />
         <button type="submit" class="btn-secondary" [attr.aria-label]="'COMMON.SEARCH' | translate"><app-icon name="search" [size]="18" /></button>
       </form>
@@ -88,13 +89,14 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
     </div>
   `,
 })
-export class TeamPage implements OnInit {
+export class TeamPage {
   private readonly access = inject(Access);
   private readonly staff = inject(StaffService);
   private readonly router = inject(Router);
 
   readonly role = input<string>();
   readonly status = input<string>();
+  readonly q = input<string>();
 
   protected readonly roles = computed(() => STAFF_ROLES.filter((r) => this.access.can(staffPermission(r, 'VIEW')!)));
   protected readonly canCreate = computed(() => STAFF_ROLES.some((r) => {
@@ -108,26 +110,24 @@ export class TeamPage implements OnInit {
   protected text = '';
   protected readonly list = new PagedList<StaffMember>(
     (q) => this.staff.list(q),
-    () => ({ role: this.roleFilter(), status: this.statusFilter(), q: this.text.trim() }),
+    () => ({ role: this.role(), status: this.status(), q: this.q() }),
   );
 
-  ngOnInit(): void {
-    this.list.load();
+  constructor() {
+    // Filters live in the address: any change loads again.
+    effect(() => {
+      this.role();
+      this.status();
+      this.q();
+      untracked(() => {
+        this.text = this.q() ?? '';
+        this.list.load();
+      });
+    });
   }
 
-  protected setRole(role: string): void {
-    this.roleFilter.set(role);
-    this.sync();
-  }
-
-  protected setStatus(status: string): void {
-    this.statusFilter.set(status);
-    this.sync();
-  }
-
-  private sync(): void {
-    void this.router.navigate([], { queryParams: { role: this.roleFilter() || null, status: this.statusFilter() || null }, replaceUrl: true });
-    this.list.load();
+  protected set(change: Record<string, string>): void {
+    setQuery(this.router, change);
   }
 
   protected name(m: StaffMember): string {

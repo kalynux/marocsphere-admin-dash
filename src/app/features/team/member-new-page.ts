@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, map } from 'rxjs';
+import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
 import { createPermission } from '@core/auth/staff-rules';
 import { STAFF_PASSWORD_MIN, STAFF_ROLES, StaffRole } from '@core/models/account';
@@ -38,6 +39,7 @@ import { textOrNull } from '@shared/utils/format';
           <div>
             <label class="label" for="email">{{ 'ACCOUNT.EMAIL' | translate }}</label>
             <input id="email" name="email" type="email" class="input" maxlength="254" autocomplete="off" required [(ngModel)]="form.email" />
+            @if (taken()) { <p class="field-error">{{ 'ERRORS.EMAIL_TAKEN' | translate }}</p> }
             @if (err('email')) { <p class="field-error">{{ err('email') }}</p> }
           </div>
           <div>
@@ -59,6 +61,7 @@ import { textOrNull } from '@shared/utils/format';
           <div>
             <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
             <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="form.phone" />
+            @if (err('phone')) { <p class="field-error">{{ err('phone') }}</p> }
           </div>
           <div>
             <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -104,6 +107,7 @@ export class MemberNewPage {
   protected readonly minPassword = STAFF_PASSWORD_MIN;
   protected form = { email: '', password: '', firstName: '', lastName: '', phone: '', preferredLanguage: 'fr', specialty: '', coverageArea: '' };
   protected readonly errors = signal<Record<string, string>>({});
+  protected readonly taken = signal(false);
   protected readonly saving = signal(false);
 
   protected valid(): boolean {
@@ -136,6 +140,7 @@ export class MemberNewPage {
         : this.staff.create({ role, account }).pipe(map((m) => m.id));
     this.saving.set(true);
     this.errors.set({});
+    this.taken.set(false);
     request.subscribe({
       next: (id) => {
         this.saving.set(false);
@@ -146,6 +151,7 @@ export class MemberNewPage {
         this.saving.set(false);
         this.form.password = '';
         this.errors.set(fieldErrors(e));
+        this.taken.set(ApiError.from(e).code === 'AUTH_EMAIL_TAKEN');
         this.toasts.error(errorKey(e));
       },
     });

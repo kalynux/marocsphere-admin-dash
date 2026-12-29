@@ -18,9 +18,17 @@ describe('matrixChanges', () => {
 });
 
 describe('switchable', () => {
+  const held = new Set(['A', 'C']);
+
   it('lets a default go and holds a grant to its ceiling', () => {
-    expect(switchable(row('A', true, false))).toBe(true);
-    expect(switchable(row('C', false, false))).toBe(false);
-    expect(switchable({ ...row('C', false, false), granted: true })).toBe(true);
+    expect(switchable(row('A', true, false), held)).toBe(true);
+    expect(switchable(row('C', false, false), held)).toBe(false);
+    expect(switchable({ ...row('C', false, false), granted: true }, held)).toBe(true);
+  });
+
+  it('gives only what the giver holds', () => {
+    expect(switchable(row('C', false), held)).toBe(true);
+    expect(switchable(row('D', false), held)).toBe(false);
+    expect(switchable({ ...row('D', false), granted: true }, held)).toBe(true);
   });
 });

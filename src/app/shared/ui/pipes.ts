@@ -66,9 +66,12 @@ export class DurationPipe implements PipeTransform {
 export class LabelPipe implements PipeTransform {
   private readonly translate = inject(TranslateService);
   transform(value: string | null | undefined, prefix: string): string {
-    if (!value) return '';
-    const key = prefix + value;
-    const text = this.translate.instant(key);
-    return text && text !== key ? text : value;
+    return value ? labelOf(this.translate, prefix, value) : '';
   }
+}
+
+export function labelOf(translate: TranslateService, prefix: string, value: string): string {
+  const key = prefix + value;
+  const text = translate.instant(key);
+  return text && text !== key ? text : value;
 }
