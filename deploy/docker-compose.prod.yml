@@ -55,6 +55,10 @@ services:
       traefik.http.routers.ms-admin.tls.certresolver: letsencrypt
       traefik.http.routers.ms-admin.service: ms-admin
       traefik.http.services.ms-admin.loadbalancer.server.port: "80"
+      # Browsers then use https only with this name. ⚠ Never `includeSubDomains` nor `preload`:
+      # they would bind names of other services, for a year.
+      traefik.http.routers.ms-admin.middlewares: ms-admin-hsts
+      traefik.http.middlewares.ms-admin-hsts.headers.customresponseheaders.Strict-Transport-Security: "max-age=${HSTS_SECONDS:-31536000}"
 
       # ─── 2. Plain HTTP → HTTPS ───────────────────────────────────────────
       # There may be no global redirect on the host: without this, an http:// link from an

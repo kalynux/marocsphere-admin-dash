@@ -52,9 +52,14 @@ jobs:
             type=sha,format=short
             type=ref,event=tag
 
+      # The same name as the `type=sha,format=short` tag: 7 characters.
+      - id: release
+        run: echo "name=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
       - uses: docker/build-push-action@v6
         with:
           context: .
+          build-args: RELEASE=${{ steps.release.outputs.name }}
           # The VPS is x86_64.
           platforms: linux/amd64
           push: true

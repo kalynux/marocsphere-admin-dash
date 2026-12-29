@@ -26,8 +26,11 @@ COPY . .
 
 # A missing translation shows the raw key to staff; refuse to build one.
 RUN node scripts/check-i18n.mjs
+# The version told with each error report (src/app/core/errors): `sha-1a2b3c4`, from release.yml.
+# Empty for an image built by hand.
+ARG RELEASE=""
 # The production configuration swaps in src/environments/environment.prod.ts.
-RUN npx ng build --configuration production
+RUN npx ng build --configuration production --define "APP_RELEASE='${RELEASE}'"
 
 # ─── CONFIGURATION GUARD ─────────────────────────────────────────────────────
 # Prove the bundle was built with environment.prod.ts. A build that skipped the file
@@ -36,6 +39,13 @@ RUN npx ng build --configuration production
 RUN grep -rq "api[.]marocsphere[.]com" dist/admin-dash/browser || ( \
       echo "FATAL: the production API host is not in the browser bundle."; \
       echo "  The production configuration (fileReplacements in angular.json) was not used."; \
+      exit 1 )
+
+# ─── NO INLINE SCRIPT ────────────────────────────────────────────────────────
+# The Content-Security-Policy of deploy/nginx.conf blocks one, and the app would show without its
+# styles. `inlineCritical: false` in angular.json keeps index.html free of it.
+RUN ! grep -oE '<script[^>]*>' dist/admin-dash/browser/index.html | grep -v 'src=' || ( \
+      echo "FATAL: index.html holds an inline script, which the Content-Security-Policy blocks."; \
       exit 1 )
 
 # ─── Stage 3: serve ──────────────────────────────────────────────────────────
