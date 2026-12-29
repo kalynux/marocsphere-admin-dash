@@ -55,6 +55,7 @@
           @if (access.can('BOOKINGS_VIEW')) { <a class="chip" routerLink="/bookings" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_BOOKINGS' | translate }}</a> }
           @if (access.can('ORDERS_VIEW')) { <a class="chip" routerLink="/orders" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_ORDERS' | translate }}</a> }
           @if (access.can('REVIEWS_VIEW')) { <a class="chip" routerLink="/reviews" [queryParams]="{ clientId: p.id }">{{ 'ACCOUNT.SEE_REVIEWS_WRITTEN' | translate }}</a> }
+          @if (access.can('COMMUNITY_VIEW')) { <a class="chip" routerLink="/posts" [queryParams]="{ authorUserId: p.account.userId }">{{ 'ACCOUNT.SEE_POSTS' | translate }}</a> }
         }
         @case ('artisans') {
           @if (access.can('CATALOG_VIEW')) { <a class="chip" routerLink="/products" [queryParams]="{ artisanId: p.id }">{{ 'ACCOUNT.SEE_PRODUCTS' | translate }}</a> }

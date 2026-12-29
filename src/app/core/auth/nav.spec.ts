@@ -18,6 +18,11 @@ describe('visibleNav', () => {
     expect(p).toEqual(['/', '/inbox', '/accounts', '/team', '/orders', '/shipments']);
   });
 
+  it('opens the posts and the groups with one permission, the reports with another', () => {
+    expect(paths(['COMMUNITY_VIEW'], 'ADMIN_DATA')).toEqual(['/', '/posts', '/groups']);
+    expect(paths(['REPORTS_VIEW', 'COMMUNITY_MODERATE', 'COMMUNITY_GROUPS_EDIT'], 'ADMIN')).toEqual(['/', '/reports']);
+  });
+
   it('hides what the owner turned off, whatever the permissions', () => {
     const items = visibleNav(new Set(['PRICING_VIEW', 'AUDIT_VIEW']), 'ADMIN', new Set(['ASSISTANT', 'PRICE_PREDICTIONS'])).flatMap((s) => s.items);
     expect(items.map((i) => i.path)).toEqual(['/', '/audit']);

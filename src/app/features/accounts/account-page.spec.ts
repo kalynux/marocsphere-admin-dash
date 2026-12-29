@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { Opened, open } from '../../testing/page';
 import { AccountPage } from './account-page';
 
@@ -18,6 +19,19 @@ const account = (change: Record<string, unknown> = {}) => ({
   lastLoginAt: null,
   createdAt: '2026-12-01T10:00:00Z',
   ...change,
+});
+
+describe('the page of a client', () => {
+  it('opens their posts, for who may see the community', async () => {
+    const show = async (permissions: string[]): Promise<Opened> => {
+      const page = await open(AccountPage, { path: 'accounts/:kind/:id', at: '/accounts/clients/c1', permissions });
+      await page.answer('GET', '/admin/clients/c1', { id: 'c1', account: account(), addresses: [], createdAt: '2026-12-01T10:00:00Z' });
+      return page;
+    };
+    expect((await show(['ACCOUNTS_VIEW', 'COMMUNITY_VIEW'])).controls('Posts')[0].getAttribute('href')).toBe('/posts?authorUserId=u1');
+    TestBed.resetTestingModule();
+    expect((await show(['ACCOUNTS_VIEW'])).controls('Posts')).toHaveLength(0);
+  });
 });
 
 describe('the address of an account', () => {
