@@ -98,6 +98,20 @@ export interface MyPermissions {
 }
 
 /** A postal address: a client's, a pick-up address, an order's delivery address. */
+/** What happened to someone. Among staff, only support agents receive some. */
+export interface AppNotification {
+  id: string;
+  kind: string;
+  /** French, for a `kind` this app does not know. */
+  title: string;
+  message: string;
+  data: Record<string, unknown>;
+  refType: string | null;
+  refId: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface Address {
   id?: string | null;
   fullName: string;

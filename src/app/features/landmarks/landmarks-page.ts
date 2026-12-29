@@ -17,6 +17,8 @@ import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 import { valueOf } from '@shared/utils/resource';
 
+const MAX_FILE = 10 * 1024 * 1024;
+
 /** Heritage sites shown on the map and used by itineraries; created one by one or from a CSV file. */
 @Component({
   selector: 'app-landmarks-page',
@@ -71,7 +73,16 @@ import { valueOf } from '@shared/utils/resource';
         <option value="">{{ 'LANDMARKS.ALL_ZONES' | translate }}</option>
         @for (z of zones(); track z.zone) { <option [value]="z.zone">{{ z.zone }} ({{ z.count }})</option> }
       </select>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" [checked]="unesco() === 'true'" (change)="set({ unesco: $any($event.target).checked ? 'true' : '' })" /> UNESCO</label>
+      <select class="input w-auto" [ngModel]="unesco() ?? ''" (ngModelChange)="set({ unesco: $event })" aria-label="UNESCO">
+        <option value="">{{ 'LANDMARKS.UNESCO_ALL' | translate }}</option>
+        <option value="true">{{ 'LANDMARKS.UNESCO_YES' | translate }}</option>
+        <option value="false">{{ 'LANDMARKS.UNESCO_NO' | translate }}</option>
+      </select>
+      <select class="input w-auto" [ngModel]="sort() ?? ''" (ngModelChange)="set({ sort: $event })" [attr.aria-label]="'BOOKINGS.SORT' | translate">
+        <option value="">{{ (q() ? 'LANDMARKS.SORT_BEST' : 'LANDMARKS.SORT_NAME') | translate }}</option>
+        @if (q()) { <option value="name">{{ 'LANDMARKS.SORT_NAME' | translate }}</option> }
+        <option value="newest">{{ 'BOOKINGS.SORT_newest' | translate }}</option>
+      </select>
       <form class="ms-auto flex gap-2" (ngSubmit)="set({ q: text.trim() })" role="search">
         <input name="q" class="input w-56" [placeholder]="'LANDMARKS.SEARCH' | translate" [(ngModel)]="text" [attr.aria-label]="'COMMON.SEARCH' | translate" />
         <button type="submit" class="btn-secondary" [attr.aria-label]="'COMMON.SEARCH' | translate"><app-icon name="search" [size]="18" /></button>
@@ -126,6 +137,7 @@ export class LandmarksPage {
   readonly category = input<string>();
   readonly zone = input<string>();
   readonly unesco = input<string>();
+  readonly sort = input<string>();
 
   protected readonly categories = LANDMARK_CATEGORIES;
   private readonly zoneList = rxResource({ stream: () => this.content.zones() });
@@ -137,7 +149,7 @@ export class LandmarksPage {
   protected readonly importErrorCount = signal(0);
   protected readonly list = new PagedList<Landmark>(
     (query) => this.content.landmarks(query),
-    () => ({ q: this.q(), category: this.category(), zone: this.zone(), unesco: this.unesco() }),
+    () => ({ q: this.q(), category: this.category(), zone: this.zone(), unesco: this.unesco(), sort: this.sort() }),
   );
 
   constructor() {
@@ -146,6 +158,7 @@ export class LandmarksPage {
       this.category();
       this.zone();
       this.unesco();
+      this.sort();
       untracked(() => {
         this.text = this.q() ?? '';
         this.list.load();
@@ -162,6 +175,10 @@ export class LandmarksPage {
     const file = input.files?.[0];
     input.value = '';
     if (!file || this.importing()) return;
+    if (file.size > MAX_FILE) {
+      this.toasts.error('LANDMARKS.FILE_TOO_LARGE');
+      return;
+    }
     this.importing.set(true);
     this.imported.set(null);
     this.importErrors.set([]);
@@ -181,7 +198,7 @@ export class LandmarksPage {
           this.importErrorCount.set(Number(error.details?.['errorCount'] ?? this.importErrors().length));
           return;
         }
-        this.toasts.error(errorKey(e));
+        this.toasts.error(errorKey(e, { UPLOAD_TOO_LARGE: 'LANDMARKS.FILE_TOO_LARGE' }));
       },
     });
   }

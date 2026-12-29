@@ -16,6 +16,9 @@ import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fromCentimes, numberOrNull, textOrNull, toCentimes } from '@shared/utils/format';
 import { valueOf } from '@shared/utils/resource';
 
+/** 100,000 MAD, the most the API takes. */
+const MAX_FEE = 10_000_000;
+
 interface Draft {
   name: string;
   category: string;
@@ -66,6 +69,7 @@ function draftOf(l: Landmark | null): Draft {
             <label class="label" for="name">{{ 'LANDMARK.NAME' | translate }}</label>
             <input id="name" name="name" class="input" maxlength="150" required [(ngModel)]="d.name" />
             @if (err('name')) { <p class="field-error">{{ err('name') }}</p> }
+            @if (exists()) { <p class="field-error">{{ 'LANDMARK.ERROR_EXISTS' | translate }}</p> }
           </div>
           <div>
             <label class="label" for="category">{{ 'LANDMARK.CATEGORY' | translate }}</label>
@@ -75,7 +79,9 @@ function draftOf(l: Landmark | null): Draft {
           </div>
           <div>
             <label class="label" for="zone">{{ 'LANDMARK.ZONE' | translate }}</label>
-            <input id="zone" name="zone" class="input" maxlength="80" required [(ngModel)]="d.zone" />
+            <input id="zone" name="zone" class="input" maxlength="80" required list="zones" autocomplete="off" [(ngModel)]="d.zone" />
+            <datalist id="zones">@for (z of zones(); track z.zone) { <option [value]="z.zone"></option> }</datalist>
+            <p class="hint">{{ 'LANDMARK.ZONE_HINT' | translate }}</p>
             @if (err('zone')) { <p class="field-error">{{ err('zone') }}</p> }
           </div>
           <div>
@@ -88,9 +94,14 @@ function draftOf(l: Landmark | null): Draft {
             <input id="lng" name="lng" class="input" inputmode="decimal" required [(ngModel)]="d.longitude" />
             @if (err('longitude')) { <p class="field-error">{{ err('longitude') }}</p> }
           </div>
+          @if (mapUrl(); as url) {
+            <a class="text-sm font-semibold text-primary hover:underline sm:col-span-2" [href]="url" target="_blank" rel="noopener noreferrer">{{ 'LANDMARK.SEE_ON_MAP' | translate }}</a>
+          }
           <div>
             <label class="label" for="fee">{{ 'LANDMARK.FEE_MAD' | translate }}</label>
             <input id="fee" name="fee" class="input" inputmode="decimal" [(ngModel)]="d.entryFee" />
+            <p class="hint">{{ 'LANDMARK.FEE_HINT' | translate }}</p>
+            @if (feeWrong()) { <p class="field-error">{{ 'LANDMARK.ERROR_FEE' | translate }}</p> }
             @if (err('entryFee')) { <p class="field-error">{{ err('entryFee') }}</p> }
           </div>
           <label class="flex items-center gap-2 self-end text-sm"><input type="checkbox" name="unesco" [(ngModel)]="d.unesco" /> {{ 'LANDMARK.UNESCO' | translate }}</label>
@@ -149,6 +160,16 @@ export class LandmarkPage {
   protected readonly categories = LANDMARK_CATEGORIES;
   protected d: Draft = draftOf(null);
   protected readonly errors = signal<Record<string, string>>({});
+  protected readonly exists = signal(false);
+  protected readonly feeWrong = signal(false);
+  private readonly zoneList = rxResource({ stream: () => this.content.zones() });
+  /** Zones already used, suggested so that one city is not written two ways. */
+  protected readonly zones = computed(() => valueOf(this.zoneList) ?? []);
+  /** The saved point on a map, to check it. */
+  protected readonly mapUrl = computed(() => {
+    const l = this.landmark();
+    return l ? `https://www.openstreetmap.org/?mlat=${l.latitude}&mlon=${l.longitude}#map=17/${l.latitude}/${l.longitude}` : '';
+  });
   protected readonly saving = signal(false);
   protected readonly deleting = signal(false);
 
@@ -166,13 +187,19 @@ export class LandmarkPage {
   protected save(): void {
     if (this.saving()) return;
     const d = this.d;
+    this.errors.set({});
+    this.exists.set(false);
+    const entryFee = d.entryFee.trim() ? toCentimes(d.entryFee) : 0;
+    // An amount that cannot be read must never become "free".
+    this.feeWrong.set(entryFee === null || entryFee > MAX_FEE);
+    if (entryFee === null || this.feeWrong()) return;
     const body: LandmarkRequest = {
       name: d.name.trim(),
       category: d.category,
       zone: d.zone.trim(),
       latitude: numberOrNull(String(d.latitude).replace(',', '.')) as number,
       longitude: numberOrNull(String(d.longitude).replace(',', '.')) as number,
-      entryFee: toCentimes(d.entryFee) ?? 0,
+      entryFee,
       unesco: d.unesco,
       description: textOrNull(d.description),
       historicalPeriod: textOrNull(d.historicalPeriod),
@@ -180,7 +207,6 @@ export class LandmarkPage {
       intangibleHeritage: textOrNull(d.intangibleHeritage),
     };
     this.saving.set(true);
-    this.errors.set({});
     const id = this.id();
     (id ? this.content.updateLandmark(id, body) : this.content.createLandmark(body)).subscribe({
       next: (saved) => {
@@ -192,6 +218,7 @@ export class LandmarkPage {
       error: (e: unknown) => {
         this.saving.set(false);
         this.errors.set(fieldErrors(e));
+        this.exists.set(ApiError.from(e).code === 'LANDMARK_EXISTS');
         this.toasts.error(errorKey(e, { LANDMARK_EXISTS: 'LANDMARK.ERROR_EXISTS' }));
       },
     });

@@ -15,6 +15,11 @@ import { errorKey } from '@shared/utils/errors';
 import { PagedList } from '@shared/utils/paged-list';
 
 const POLL_MS = 15_000;
+const REFUSALS: Record<string, string> = {
+  SUPPORT_CONVERSATION_TAKEN: 'INBOX.ERROR_TAKEN',
+  SUPPORT_CONVERSATION_CLOSED: 'INBOX.IS_CLOSED',
+  ACCOUNT_CLOSED: 'INBOX.ACCOUNT_CLOSED',
+};
 
 /**
  * The support inbox (SUPPORT only): the queue nobody has taken, my conversations, the closed ones.
@@ -131,6 +136,7 @@ export class InboxPage implements OnInit, OnDestroy {
     if (!c) return '';
     if (!c.open) return 'INBOX.IS_CLOSED';
     if (c.agent && !this.mine()) return 'INBOX.IS_TAKEN';
+    if (!c.requester.name || this.thread.refused() === 'ACCOUNT_CLOSED') return 'INBOX.ACCOUNT_CLOSED';
     return '';
   });
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -150,6 +156,15 @@ export class InboxPage implements OnInit, OnDestroy {
       });
     });
   }
+
+  private readonly watchRefusals = effect(() => {
+    const code = this.thread.refused();
+    if (!code) return;
+    untracked(() => {
+      this.toasts.error(REFUSALS[code]);
+      this.refreshCurrent();
+    });
+  });
 
   ngOnInit(): void {
     this.list.load();
@@ -201,7 +216,11 @@ export class InboxPage implements OnInit, OnDestroy {
         this.list.replace(c, (a, b) => a.id === b.id);
         this.inbox.refresh();
       },
-      error: (e: unknown) => this.toasts.error(errorKey(e)),
+      error: (e: unknown) => {
+        this.toasts.error(errorKey(e, { NOT_FOUND: 'INBOX.NOT_FOUND' }));
+        // Nothing to show: back to the list rather than a page that loads for ever.
+        if (id === this.selectedId() && !this.current()) this.select(null);
+      },
     });
   }
 
@@ -219,7 +238,7 @@ export class InboxPage implements OnInit, OnDestroy {
       },
       error: (e: unknown) => {
         this.closing.set(false);
-        this.toasts.error(errorKey(e, { SUPPORT_CONVERSATION_TAKEN: 'INBOX.ERROR_TAKEN', SUPPORT_CONVERSATION_CLOSED: 'INBOX.IS_CLOSED' }));
+        this.toasts.error(errorKey(e, REFUSALS));
         this.refreshCurrent();
       },
     });

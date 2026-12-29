@@ -368,12 +368,13 @@
     "MERGE": "Merge",
     "MERGED": "Cooperatives merged.",
     "MERGE_INSTEAD": "Merge into it",
-    "MERGE_INTO": "Merge into",
-    "MERGE_TEXT": "The {{count}} artisans of \"{{name}}\" move to the chosen cooperative, then \"{{name}}\" is deleted.",
+    "MERGE_INTO": "The one to keep",
+    "MERGE_TEXT": "“{{name}}” disappears for good: its artisans ({{count}}) move to the cooperative you choose.",
     "MERGE_TITLE": "Merge a cooperative",
     "NAME_TAKEN": "Another cooperative already has this name.",
     "NEW": "New cooperative",
     "SEARCH": "Cooperative name",
+    "SHOW_IT": "Show it",
     "SUBTITLE": "Artisans create them by typing a name; staff rename them, merge duplicates and delete empty ones.",
     "TITLE": "Cooperatives"
   },
@@ -501,6 +502,7 @@
     "TITLE": "History"
   },
   "INBOX": {
+    "ACCOUNT_CLOSED": "This person closed their account: nobody can write to them any more.",
     "CLOSE": "Close",
     "CLOSED": "Conversation closed. The person is told.",
     "CLOSED_AT": "Closed on {{at}}",
@@ -510,6 +512,7 @@
     "ERROR_TAKEN": "Another agent took this conversation.",
     "IS_CLOSED": "This conversation is closed.",
     "IS_TAKEN": "Another agent has this conversation: you can read it, not answer.",
+    "NOT_FOUND": "This conversation does not exist.",
     "NO_MESSAGES": "No messages.",
     "PICK": "Pick a conversation.",
     "SUBTITLE": "Answering takes a conversation from the queue: it becomes yours.",
@@ -536,7 +539,9 @@
     "DELETE_TITLE": "Delete this landmark?",
     "DESCRIPTION": "Description",
     "ERROR_EXISTS": "A landmark already has this name in this zone.",
+    "ERROR_FEE": "Type an amount between 0 and 100,000 MAD, for example 70 or 70.50.",
     "FEE": "Entry fee",
+    "FEE_HINT": "0 or empty: free.",
     "FEE_MAD": "Entry fee (MAD)",
     "FREE": "Free",
     "HERITAGE": "Intangible heritage",
@@ -545,8 +550,10 @@
     "NAME": "Name",
     "NOT_FOUND": "This landmark does not exist.",
     "PERIOD": "Historical period",
+    "SEE_ON_MAP": "Check the saved point on OpenStreetMap",
     "UNESCO": "UNESCO World Heritage",
-    "ZONE": "Zone"
+    "ZONE": "Zone",
+    "ZONE_HINT": "Pick a zone from the list when it is there."
   },
   "LANDMARKS": {
     "ALL_CATEGORIES": "All categories",
@@ -554,6 +561,7 @@
     "CSV_HELP": "CSV file format",
     "CSV_TEXT": "Required columns: name, category, zone, latitude, longitude. The price is in MAD. A row with the same name and zone as an existing landmark updates it. If any row is wrong, nothing is imported.",
     "EMPTY": "No landmark matches.",
+    "FILE_TOO_LARGE": "The file is over 10 MB.",
     "IMPORT": "Import a CSV",
     "IMPORTING": "Importing…",
     "IMPORT_DONE": "{{rows}} rows: {{created}} created, {{updated}} updated, {{unchanged}} unchanged.",
@@ -561,8 +569,13 @@
     "LINE": "Line {{line}}",
     "NEW": "New landmark",
     "SEARCH": "Name or description",
+    "SORT_BEST": "Best matches first",
+    "SORT_NAME": "By name",
     "SUBTITLE": "Heritage sites shown on the map and used by itineraries.",
-    "TITLE": "Landmarks"
+    "TITLE": "Landmarks",
+    "UNESCO_ALL": "UNESCO or not",
+    "UNESCO_NO": "Not on the list",
+    "UNESCO_YES": "On the UNESCO list"
   },
   "LANDMARK_CATEGORY": {
     "ARCHAEOLOGICAL_SITE": "Archaeological site",
@@ -762,6 +775,16 @@
     "SECTION_PEOPLE": "People",
     "SHIPMENTS": "Parcels",
     "TEAM": "Team"
+  },
+  "NOTIFICATIONS": {
+    "BELL": "Unread notifications: {{count}}",
+    "EMPTY": "Nothing for you yet.",
+    "MESSAGE_RECEIVED": "{{name}} wrote to you again",
+    "NOT_READ": "unread",
+    "READ_ALL": "Mark all as read",
+    "SUBTITLE": "When someone writes again in a conversation you hold.",
+    "TITLE": "Notifications",
+    "UNREAD": "Unread"
   },
   "NOT_FOUND": {
     "HOME": "Back to the overview",
@@ -1039,7 +1062,7 @@
     "APPROVE": "Publish",
     "APPROVED_OK": "Review published.",
     "DELETED_OK": "Review deleted.",
-    "DELETE_TEXT": "The review is deleted for good.",
+    "DELETE_TEXT": "It is gone for good. Its author may write another one; a client is not asked for it for 14 days.",
     "DELETE_TITLE": "Delete this review?",
     "EMPTY": "No reviews.",
     "REJECT": "Reject",

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
@@ -11,9 +12,10 @@ import { DayPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
-import { errorKey } from '@shared/utils/errors';
+import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
 import { PagedList } from '@shared/utils/paged-list';
+import { setQuery } from '@shared/utils/query';
 
 type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind: 'create'; coop: null };
 
@@ -35,7 +37,7 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
         <button type="button" class="btn-primary" (click)="open({ kind: 'create', coop: null })"><app-icon name="plus" [size]="18" /> {{ 'COOPERATIVES.NEW' | translate }}</button>
       }
     </div>
-    <form class="mt-5 flex gap-2" (ngSubmit)="list.load()" role="search">
+    <form class="mt-5 flex gap-2" (ngSubmit)="search(text)" role="search">
       <input name="q" class="input w-64" [placeholder]="'COOPERATIVES.SEARCH' | translate" [(ngModel)]="text" [attr.aria-label]="'COMMON.SEARCH' | translate" />
       <button type="submit" class="btn-secondary" [attr.aria-label]="'COMMON.SEARCH' | translate"><app-icon name="search" [size]="18" /></button>
     </form>
@@ -99,12 +101,15 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
           <app-reason-dialog [title]="d.kind === 'create' ? 'COOPERATIVES.NEW' : 'COOPERATIVES.EDIT'" action="COMMON.SAVE" [ready]="!!form.name.trim()" [busy]="busy()" (confirm)="save()" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="cname">{{ 'COOPERATIVES.COL_NAME' | translate }}</label>
             <input id="cname" class="input" maxlength="120" [(ngModel)]="form.name" />
+            @if (errors()['name']; as text) { <p class="field-error">{{ text }}</p> }
             <label class="label mt-3" for="ccity">{{ 'ACCOUNT.CITY' | translate }}</label>
             <input id="ccity" class="input" maxlength="80" [(ngModel)]="form.city" />
+            @if (errors()['city']; as text) { <p class="field-error">{{ text }}</p> }
             @if (taken() !== null) {
               <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {{ 'COOPERATIVES.NAME_TAKEN' | translate }}
                 @if (d.coop && taken()) { <button type="button" class="font-semibold underline" (click)="mergeIntoTaken(d.coop)">{{ 'COOPERATIVES.MERGE_INSTEAD' | translate }}</button> }
+                @else if (!d.coop) { <button type="button" class="font-semibold underline" (click)="showTaken()">{{ 'COOPERATIVES.SHOW_IT' | translate }}</button> }
               </p>
             }
           </app-reason-dialog>
@@ -113,17 +118,22 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
     }
   `,
 })
-export class CooperativesPage implements OnInit {
+export class CooperativesPage {
   private readonly access = inject(Access);
+  private readonly router = inject(Router);
   private readonly content = inject(ContentService);
   private readonly toasts = inject(Toasts);
 
+  /** The name searched, kept in the address. */
+  readonly q = input<string>();
+
   protected readonly canEdit = this.access.can('COOPERATIVES_EDIT');
   protected text = '';
-  protected readonly list = new PagedList<Cooperative>((q) => this.content.cooperatives(q), () => ({ q: this.text.trim() }));
+  protected readonly list = new PagedList<Cooperative>((q) => this.content.cooperatives(q), () => ({ q: this.q() }));
   protected readonly dialog = signal<Dialog | null>(null);
   protected readonly busy = signal(false);
   protected form = { name: '', city: '' };
+  protected readonly errors = signal<Record<string, string>>({});
   /** The id of the cooperative that already has the name typed. */
   protected readonly taken = signal<string | null>(null);
   protected readonly intoId = signal('');
@@ -134,13 +144,24 @@ export class CooperativesPage implements OnInit {
     return this.targets().filter((t) => t.id !== d?.coop?.id);
   });
 
-  ngOnInit(): void {
-    this.list.load();
+  constructor() {
+    effect(() => {
+      const q = this.q();
+      untracked(() => {
+        this.text = q ?? '';
+        this.list.load();
+      });
+    });
+  }
+
+  protected search(name: string): void {
+    setQuery(this.router, { q: name.trim() });
   }
 
   protected open(d: Dialog): void {
     this.form = { name: d.coop?.name ?? '', city: d.coop?.city ?? '' };
     this.taken.set(null);
+    this.errors.set({});
     this.intoId.set('');
     this.targetQuery.set('');
     if (d.kind === 'merge') this.findTargets('');
@@ -159,6 +180,7 @@ export class CooperativesPage implements OnInit {
     const city = textOrNull(this.form.city);
     this.busy.set(true);
     this.taken.set(null);
+    this.errors.set({});
     (d.coop ? this.content.updateCooperative(d.coop.id, name, city) : this.content.createCooperative(name, city)).subscribe({
       next: () => this.done(d.coop ? 'COMMON.SAVED' : 'COOPERATIVES.CREATED'),
       error: (e: unknown) => {
@@ -168,16 +190,25 @@ export class CooperativesPage implements OnInit {
           this.taken.set(String(error.details?.['existingId'] ?? ''));
           return;
         }
+        this.errors.set(fieldErrors(e));
         this.toasts.error(errorKey(e));
       },
     });
   }
 
+  /** Opens the merge with the other one chosen: it says which of the two disappears before it does. */
   protected mergeIntoTaken(coop: Cooperative): void {
     const into = this.taken();
     if (!into) return;
+    const name = this.form.name.trim();
+    this.open({ kind: 'merge', coop });
+    this.findTargets(name);
     this.intoId.set(into);
-    this.merge(coop);
+  }
+
+  protected showTaken(): void {
+    this.dialog.set(null);
+    this.search(this.form.name);
   }
 
   protected merge(coop: Cooperative): void {

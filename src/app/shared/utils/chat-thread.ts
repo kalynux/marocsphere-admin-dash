@@ -2,8 +2,10 @@ import { signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Message } from '@core/models/admin';
 import { Query } from '@core/api/api';
+import { ApiError } from '@core/api/api-error';
 
 const PAGE = 50;
+const FOR_GOOD = ['SUPPORT_CONVERSATION_TAKEN', 'SUPPORT_CONVERSATION_CLOSED', 'ACCOUNT_CLOSED'];
 
 /**
  * One conversation's messages, oldest first, as the API pages them: the newest page first,
@@ -15,6 +17,8 @@ export class ChatThread {
   readonly sending = signal(false);
   readonly hasOlder = signal(false);
   readonly error = signal('');
+  /** The code of a message refused for good (taken, closed); `''` otherwise. */
+  readonly refused = signal('');
   private id: string | null = null;
   private polling = false;
 
@@ -27,6 +31,7 @@ export class ChatThread {
     this.id = id;
     this.messages.set([]);
     this.error.set('');
+    this.refused.set('');
     this.loading.set(true);
     this.fetch(id, { limit: PAGE }).subscribe({
       next: (list) => {
@@ -36,6 +41,7 @@ export class ChatThread {
         this.loading.set(false);
       },
       error: () => {
+        if (id !== this.id) return;
         this.loading.set(false);
         this.error.set('ERRORS.GENERIC');
       },
@@ -83,6 +89,7 @@ export class ChatThread {
     if (!id || !body || this.sending()) return Promise.resolve(false);
     this.sending.set(true);
     this.error.set('');
+    this.refused.set('');
     return new Promise((resolve) => {
       this.post(id, body).subscribe({
         next: (message) => {
@@ -90,9 +97,11 @@ export class ChatThread {
           this.messages.update((current) => merge(current, [message]));
           resolve(true);
         },
-        error: () => {
+        error: (e: unknown) => {
+          const code = ApiError.from(e).code;
           this.sending.set(false);
-          this.error.set('CHAT.ERROR_SEND');
+          if (FOR_GOOD.includes(code)) this.refused.set(code);
+          else this.error.set('CHAT.ERROR_SEND');
           resolve(false);
         },
       });

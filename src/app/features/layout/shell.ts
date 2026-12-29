@@ -6,6 +6,7 @@ import { visibleNav } from '@core/auth/nav';
 import { Session } from '@core/auth/session';
 import { LanguageService } from '@core/i18n/language.service';
 import { InboxService } from '@core/services/inbox.service';
+import { NotificationsService } from '@core/services/notifications.service';
 import { Platform } from '@core/services/platform.service';
 import { ReportsService } from '@core/services/reports.service';
 import { Icon } from '@shared/ui/icon';
@@ -24,6 +25,7 @@ export class Shell implements OnDestroy {
   protected readonly session = inject(Session);
   private readonly inbox = inject(InboxService);
   private readonly reports = inject(ReportsService);
+  protected readonly notifications = inject(NotificationsService);
   private readonly access = inject(Access);
   private readonly platform = inject(Platform);
   private readonly language = inject(LanguageService);
@@ -40,13 +42,17 @@ export class Shell implements OnDestroy {
   protected readonly siteUrl = environment.siteUrl;
 
   constructor() {
-    if (this.session.role() === 'SUPPORT') this.inbox.start();
+    if (this.session.role() === 'SUPPORT') {
+      this.inbox.start();
+      this.notifications.start();
+    }
     if (this.access.can('REPORTS_VIEW')) this.reports.start();
   }
 
   ngOnDestroy(): void {
     this.inbox.stop();
     this.reports.stop();
+    this.notifications.stop();
   }
 
   protected setLanguage(lang: string): void {

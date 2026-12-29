@@ -14,6 +14,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/layout/shell').then((m) => m.Shell),
     children: [
       { path: '', loadComponent: () => import('./features/overview/overview-page').then((m) => m.OverviewPage) },
+      { path: 'notifications', canActivate: [supportGuard], loadComponent: () => import('./features/notifications/notifications-page').then((m) => m.NotificationsPage) },
       { path: 'inbox', canActivate: [supportGuard], loadComponent: () => import('./features/inbox/inbox-page').then((m) => m.InboxPage) },
 
       { path: 'accounts', pathMatch: 'full', redirectTo: 'accounts/clients' },

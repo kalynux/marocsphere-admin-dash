@@ -368,12 +368,13 @@
     "MERGE": "Fusionner",
     "MERGED": "Coopératives fusionnées.",
     "MERGE_INSTEAD": "Fusionner avec elle",
-    "MERGE_INTO": "Fusionner dans",
-    "MERGE_TEXT": "Les {{count}} artisans de « {{name}} » passent dans la coopérative choisie, puis « {{name}} » est supprimée.",
+    "MERGE_INTO": "Celle qui reste",
+    "MERGE_TEXT": "« {{name}} » disparaît pour de bon : ses artisans ({{count}}) passent dans la coopérative choisie.",
     "MERGE_TITLE": "Fusionner une coopérative",
     "NAME_TAKEN": "Une autre coopérative porte déjà ce nom.",
     "NEW": "Nouvelle coopérative",
     "SEARCH": "Nom de la coopérative",
+    "SHOW_IT": "La voir",
     "SUBTITLE": "Les artisans les créent en tapant un nom ; l'équipe les renomme, fusionne les doublons et supprime celles qui sont vides.",
     "TITLE": "Coopératives"
   },
@@ -501,6 +502,7 @@
     "TITLE": "Historique"
   },
   "INBOX": {
+    "ACCOUNT_CLOSED": "Cette personne a fermé son compte : on ne peut plus lui écrire.",
     "CLOSE": "Clore",
     "CLOSED": "Conversation close. La personne est prévenue.",
     "CLOSED_AT": "Close le {{at}}",
@@ -510,6 +512,7 @@
     "ERROR_TAKEN": "Un autre agent a pris cette conversation.",
     "IS_CLOSED": "Cette conversation est close.",
     "IS_TAKEN": "Un autre agent suit cette conversation : vous pouvez la lire, pas y répondre.",
+    "NOT_FOUND": "Cette conversation n’existe pas.",
     "NO_MESSAGES": "Aucun message.",
     "PICK": "Choisissez une conversation.",
     "SUBTITLE": "Répondre prend la conversation dans la file : elle devient la vôtre.",
@@ -536,7 +539,9 @@
     "DELETE_TITLE": "Supprimer ce site ?",
     "DESCRIPTION": "Description",
     "ERROR_EXISTS": "Un site porte déjà ce nom dans cette zone.",
+    "ERROR_FEE": "Écrivez un montant entre 0 et 100 000 MAD, par exemple 70 ou 70,50.",
     "FEE": "Droit d'entrée",
+    "FEE_HINT": "0 ou vide : gratuit.",
     "FEE_MAD": "Droit d'entrée (MAD)",
     "FREE": "Gratuit",
     "HERITAGE": "Patrimoine immatériel",
@@ -545,8 +550,10 @@
     "NAME": "Nom",
     "NOT_FOUND": "Ce site n'existe pas.",
     "PERIOD": "Période historique",
+    "SEE_ON_MAP": "Vérifier le point enregistré sur OpenStreetMap",
     "UNESCO": "Inscrit au patrimoine mondial de l'UNESCO",
-    "ZONE": "Zone"
+    "ZONE": "Zone",
+    "ZONE_HINT": "Choisissez une zone de la liste si elle y est."
   },
   "LANDMARKS": {
     "ALL_CATEGORIES": "Toutes les catégories",
@@ -554,6 +561,7 @@
     "CSV_HELP": "Format du fichier CSV",
     "CSV_TEXT": "Colonnes obligatoires : name, category, zone, latitude, longitude. Le prix est en MAD. Une ligne avec le même nom et la même zone qu'un site existant le met à jour. Si une ligne est fausse, rien n'est importé.",
     "EMPTY": "Aucun site ne correspond.",
+    "FILE_TOO_LARGE": "Le fichier dépasse 10 Mo.",
     "IMPORT": "Importer un CSV",
     "IMPORTING": "Import…",
     "IMPORT_DONE": "{{rows}} lignes : {{created}} créés, {{updated}} mis à jour, {{unchanged}} inchangés.",
@@ -561,8 +569,13 @@
     "LINE": "Ligne {{line}}",
     "NEW": "Nouveau site",
     "SEARCH": "Nom ou description",
+    "SORT_BEST": "Les plus proches de la recherche",
+    "SORT_NAME": "Par nom",
     "SUBTITLE": "Les sites du patrimoine montrés sur la carte et utilisés par les itinéraires.",
-    "TITLE": "Sites"
+    "TITLE": "Sites",
+    "UNESCO_ALL": "UNESCO ou non",
+    "UNESCO_NO": "Non inscrits",
+    "UNESCO_YES": "Inscrits à l’UNESCO"
   },
   "LANDMARK_CATEGORY": {
     "ARCHAEOLOGICAL_SITE": "Site archéologique",
@@ -762,6 +775,16 @@
     "SECTION_PEOPLE": "Personnes",
     "SHIPMENTS": "Colis",
     "TEAM": "Équipe"
+  },
+  "NOTIFICATIONS": {
+    "BELL": "Notifications non lues : {{count}}",
+    "EMPTY": "Rien pour vous pour le moment.",
+    "MESSAGE_RECEIVED": "{{name}} vous a écrit de nouveau",
+    "NOT_READ": "non lue",
+    "READ_ALL": "Tout marquer comme lu",
+    "SUBTITLE": "Quand quelqu’un vous écrit de nouveau dans une conversation que vous suivez.",
+    "TITLE": "Notifications",
+    "UNREAD": "Non lues"
   },
   "NOT_FOUND": {
     "HOME": "Retour à l'accueil",
@@ -1039,7 +1062,7 @@
     "APPROVE": "Publier",
     "APPROVED_OK": "Avis publié.",
     "DELETED_OK": "Avis supprimé.",
-    "DELETE_TEXT": "L'avis est supprimé définitivement.",
+    "DELETE_TEXT": "Il disparaît pour de bon. Son auteur pourra en écrire un autre ; un client n’est pas invité à le faire avant 14 jours.",
     "DELETE_TITLE": "Supprimer cet avis ?",
     "EMPTY": "Aucun avis.",
     "REJECT": "Refuser",
