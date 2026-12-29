@@ -41,6 +41,13 @@ export interface StaffPost {
   publishedAt: string;
 }
 
+/** What staff write of a group. A `PUT` replaces it all. */
+export interface GroupChange {
+  name: Texts;
+  description: Texts;
+  position: number;
+}
+
 export interface InterestGroup {
   id: string;
   /** Its address on the site, chosen once. */

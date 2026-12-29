@@ -17,6 +17,7 @@ const FIELDS: SentencePattern[] = [
   [/^At most (?<centimes>\d+) can be refunded$/, 'FIELD.REFUND_MAX'],
   [/^Say why/, 'FIELD.REASON'],
   [/\bis required\b/, 'FIELD.REQUIRED'],
+  [/^slug is made of/, 'FIELD.SLUG'],
   [/^Email is not valid$/, 'FIELD.EMAIL'],
   [/^No (?:cooperative|DMC) with this id$/, 'FIELD.GONE'],
   [/^Not one of GET |^Not an item of this category$/, 'FIELD.NOT_IN_LIST'],

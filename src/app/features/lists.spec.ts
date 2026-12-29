@@ -5,6 +5,7 @@ import { Opened, open } from '../testing/page';
 import { AccountsPage } from './accounts/accounts-page';
 import { AuditPage } from './audit/audit-page';
 import { BookingsPage } from './bookings/bookings-page';
+import { GroupsPage } from './community/groups-page';
 import { PostsPage } from './community/posts-page';
 import { CooperativesPage } from './cooperatives/cooperatives-page';
 import { EarningsPage } from './earnings/earnings-page';
@@ -86,6 +87,10 @@ const cases: Case[] = [
   {
     name: 'team', page: TeamPage, path: 'team', asks: '/admin/staff', opens: '/team/m1', status: 'Enabled',
     row: { id: 'm1', role: 'SUPPORT', level: 3, account },
+  },
+  {
+    name: 'groups', page: GroupsPage, path: 'groups', asks: '/admin/community/groups', opens: '/groups/g1', status: 'On the site',
+    row: { id: 'g1', slug: 'surf', name: { fr: 'Surf', en: 'Surf', ar: 'ركوب الأمواج' }, cover: null, position: 10, memberCount: 3, postCount: 2, archivedAt: null },
   },
   {
     name: 'landmarks', page: LandmarksPage, path: 'landmarks', asks: '/admin/landmarks', opens: '/landmarks/l1',

@@ -30,6 +30,10 @@ export function postStateClasses(state: 'ON_SITE' | 'AUTHOR_OFF' | 'HIDDEN' | 'H
   return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : AMBER;
 }
 
+export function groupStateClasses(archived: boolean): string {
+  return archived ? GREY : GREEN;
+}
+
 /** Where a reported item stands. */
 export function reportStateClasses(state: string): string {
   return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : GREY;

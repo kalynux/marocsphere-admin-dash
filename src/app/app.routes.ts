@@ -85,6 +85,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cooperatives/cooperatives-page').then((m) => m.CooperativesPage),
       },
 
+      { path: 'groups', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/groups-page').then((m) => m.GroupsPage) },
+      { path: 'groups/new', canActivate: [permissionGuard('COMMUNITY_GROUPS_EDIT')], loadComponent: () => import('./features/community/group-page').then((m) => m.GroupPage) },
+      { path: 'groups/:id', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/group-page').then((m) => m.GroupPage) },
+
       { path: 'pricing', canActivate: [permissionGuard('PRICING_VIEW'), featureGuard('PRICE_PREDICTIONS')], loadComponent: () => import('./features/pricing/pricing-page').then((m) => m.PricingPage) },
       { path: 'audit', canActivate: [permissionGuard('AUDIT_VIEW')], loadComponent: () => import('./features/audit/audit-page').then((m) => m.AuditPage) },
       { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage) },

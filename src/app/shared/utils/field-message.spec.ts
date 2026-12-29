@@ -6,6 +6,8 @@ describe('fieldMessage', () => {
     ['First name is required', 'FIELD.REQUIRED'],
     ['latitude is required', 'FIELD.REQUIRED'],
     ['from is required (yyyy-MM)', 'FIELD.REQUIRED'],
+    ['The name in Arabic is required', 'FIELD.REQUIRED'],
+    ['slug is made of small letters, digits and single hyphens', 'FIELD.SLUG'],
     ['Email is not valid', 'FIELD.EMAIL'],
     ['Address line 1 is too long', 'FIELD.TOO_LONG'],
     ['Say why: the client reads it', 'FIELD.REASON'],
