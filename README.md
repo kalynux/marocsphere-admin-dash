@@ -4,13 +4,15 @@ The staff space of MarocSphere: one app for super admins, admins, data analysts 
 agents. Each member sees what their permissions allow.
 
 - **People**: clients, artisans, guides and DMCs (create, edit, suspend, close; guide
-  certification), and the team (staff accounts and each member's permission matrix).
+  certification; an address confirmed by hand), and the team (staff accounts and each member's
+  permission matrix).
 - **Operations**: bookings (cancel, refund), orders (cancel, refund), shipments.
 - **Money**: payments, earnings due, payouts (prepare, mark paid or failed).
-- **Moderation**: reviews of providers, reviews of the platform.
+- **Moderation**: reports (one case per reported item, with its decisions), products and
+  experiences (hide with a reason, show again), reviews of providers, reviews of the platform.
 - **Content**: landmarks (with CSV import), cooperatives (merge duplicates).
-- **Insights**: platform figures, price trends, the audit log.
-- **Support**: the shared inbox, for support agents.
+- **Insights**: platform figures and the money of a period, price predictions, the audit log.
+- **Support**: the shared inbox and its notifications, for support agents.
 
 Angular 22 (browser only), Tailwind 4, French and English. It calls
 [marocsphere-api](https://github.com/kalynux/marocsphere-api).

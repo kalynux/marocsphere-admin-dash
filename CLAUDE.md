@@ -38,24 +38,31 @@ The local API: in marocsphere-api, `docker compose -f docker-compose.dev.yml up 
 src/app/
 ├── core/
 │   ├── api/        Api (envelope → data, pages → { items, meta }), ApiError, credentials
-│   │               interceptor (401 → sign-in, 403 → permissions asked again)
+│   │               interceptor (401 → sign-in, 403 → permissions asked again, 500 → reported)
 │   ├── auth/       Session (GET /api/account/me), Access (permissions, can/canAny), guards,
 │   │               nav (menu by permission), staff-rules (who may act on which role)
+│   ├── errors/     what the code did not expect, told to the team (POST /api/public/error-reports)
 │   ├── i18n/       LanguageService (fr/en)
 │   ├── models/     account, admin (the API's shapes)
 │   └── services/   accounts, staff, operations (bookings, orders, shipments), money
-│                   (payments, earnings, payouts), moderation, content (landmarks,
-│                   cooperatives), insights (stats, pricing, audit), inbox, account
-├── features/       layout (shell), auth (login), overview, accounts, team (+ permission
-│                   matrix), inbox, bookings, orders, shipments, payments, earnings, payouts,
-│                   reviews (+ platform reviews), landmarks, cooperatives, pricing, audit,
-│                   profile, not-found
+│                   (payments, earnings, payouts), moderation (reviews), listings, reports,
+│                   content (landmarks, cooperatives), insights (stats, pricing, audit), inbox,
+│                   notifications, account, platform (what is simulated or turned off)
+├── features/       layout (shell), auth (sign-in, forgotten and new password, change of address),
+│                   overview (+ the money of a period), accounts, team (+ permission matrix),
+│                   inbox, notifications (support agents), bookings, orders, shipments, payments,
+│                   earnings, payouts, reports, listings (products and experiences), reviews
+│                   (+ platform reviews), landmarks, cooperatives, pricing, audit, profile,
+│                   not-found
+├── testing/        `open(Page, …)`: a page opened by the router, the test playing the API
 └── shared/
-    ├── ui/         toasts, pipes (mad, when, day, label), icons (inline SVG), status badge,
-    │               pager, states, reason dialog, history, filter chip, chat view, charts
-    │               (bar list, line chart: inline SVG, each with a table view)
+    ├── ui/         toasts, pipes (mad, num, when, day, duration, label, wait), icons (inline SVG),
+    │               status badge, pager, states, reason dialog, history, filter chip, photo, copy
+    │               button, chat view, charts (bar list, line chart: inline SVG, each with a table
+    │               view)
     └── utils/      format (money, dates in Africa/Casablanca), errors, paged list, query
-                    (filters in the URL), status styles, names (Intl), chat thread
+                    (filters in the URL), period, status styles, names (Intl), chat thread, link
+                    token (what a mail's link carries after its `#`), cooldown
 ```
 
 ## Rules
@@ -76,6 +83,13 @@ src/app/
 - **Filters live in the URL** (`setQuery`, read back as component inputs), so a filtered list
   can be shared and survives a reload.
 - **Errors**: read `ApiError.from(err).code` and map it to a translation key (`errorKey`).
+- **Unexpected errors** go to the team by themselves (`core/errors`): never `catch` one to hide it.
+  Nothing is sent from `localhost`.
+- **The page's policy** (`Content-Security-Policy`, `deploy/nginx.conf`) lists every address the
+  app loads from. A new one is added there in the same release. No inline script. `ng serve` does
+  not send it: check on the production build.
+- **What the owner turned off** (`GET /api/public/platform`, `disabled`) is hidden from everyone,
+  its address included (`featureGuard`).
 - **Translations**: every visible string is a key in `public/assets/i18n/{fr,en}.json`.
   Keys built at run time (`'ORDER_STATUS.' + status`) are listed in `scripts/check-i18n.mjs`
   (DYNAMIC), so the check sees them: add a new status there too. CI and the Dockerfile run it.
@@ -98,7 +112,8 @@ src/app/
 
 `Dockerfile` (Node build, `nginx:alpine` runtime, guard on the production API host,
 `HEALTHCHECK /healthz`), `deploy/nginx.conf` (SPA fallback, hashed files cached a year,
-`index.html` and translations revalidated, missing files 404), `deploy/docker-compose.prod.yml`
+`index.html` and translations revalidated, missing files 404, security headers: the policy is
+report-only until the steps of `deploy/README.md` are done), `deploy/docker-compose.prod.yml`
 (Traefik, `admin.marocsphere.com`, 64 MB) and `deploy/README.md`. `release.yml` pushes
 `ghcr.io/<owner>/marocsphere-admin-dash` (`test` from main, `production` and `latest` from
 production, `sha-xxxxxxx` always).
