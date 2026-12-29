@@ -10,6 +10,7 @@ import { MoneyService } from '@core/services/money.service';
 import { FilterChip } from '@shared/ui/filter-chip';
 import { Pager } from '@shared/ui/pager';
 import { DayPipe, MadPipe } from '@shared/ui/pipes';
+import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
@@ -25,7 +26,7 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
  */
 @Component({
   selector: 'app-earnings-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, DayPipe, MadPipe, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Pager, DayPipe, MadPipe, ReasonDialog, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'EARNINGS.TITLE' | translate }}</h1>
@@ -69,7 +70,7 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
                     <td class="text-sm">{{ (d.hasAccount ? 'EARNINGS.HAS_ACCOUNT' : 'EARNINGS.NO_ACCOUNT') | translate }}</td>
                     <td class="text-end">
                       @if (access.can('PAYOUTS_MANAGE') && d.amount > 0 && d.hasAccount) {
-                        <button type="button" class="btn-secondary" [disabled]="paying() === d.beneficiaryId" (click)="pay(d)">{{ 'EARNINGS.PAY' | translate }}</button>
+                        <button type="button" class="btn-secondary" [disabled]="paying() === d.beneficiaryId" (click)="asking.set(d)">{{ 'EARNINGS.PAY' | translate }}</button>
                       }
                     </td>
                   </tr>
@@ -78,6 +79,17 @@ import { earningStatusClasses } from '@shared/utils/status-styles';
             </table>
           </div>
           <p class="hint mt-3">{{ 'EARNINGS.DUE_HINT' | translate }}</p>
+          @if (asking(); as d) {
+            <app-reason-dialog
+              title="EARNINGS.PAY_TITLE"
+              text="EARNINGS.PAY_TEXT"
+              [params]="{ amount: (d.amount | mad), name: d.beneficiaryName || ('COMMON.CLOSED_ACCOUNT' | translate) }"
+              action="EARNINGS.PAY"
+              [busy]="!!paying()"
+              (confirm)="pay(d)"
+              (cancel)="asking.set(null)"
+            />
+          }
         }
       </div>
     } @else {
@@ -166,6 +178,7 @@ export class EarningsPage {
   protected readonly statuses = EARNING_STATUSES;
   protected readonly types = BENEFICIARY_TYPES;
   protected readonly statusClasses = earningStatusClasses;
+  protected readonly asking = signal<Due | null>(null);
   protected readonly paying = signal<string | null>(null);
 
   constructor() {
@@ -196,6 +209,7 @@ export class EarningsPage {
       },
       error: (e: unknown) => {
         this.paying.set(null);
+        this.asking.set(null);
         this.toasts.error(errorKey(e, { PAYOUT_ACCOUNT_MISSING: 'PAYOUTS.ERROR_NO_ACCOUNT', PAYOUT_NOTHING_DUE: 'PAYOUTS.ERROR_NOTHING_DUE' }));
         this.due.reload();
       },

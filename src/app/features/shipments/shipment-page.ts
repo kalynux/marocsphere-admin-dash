@@ -7,7 +7,7 @@ import { Access } from '@core/auth/access';
 import { Shipment } from '@core/models/admin';
 import { OperationsService } from '@core/services/operations.service';
 import { Icon } from '@shared/ui/icon';
-import { WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
@@ -18,7 +18,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
 /** One parcel and its tracking. Staff may ask the carrier again instead of waiting for the next poll. */
 @Component({
   selector: 'app-shipment-page',
-  imports: [RouterLink, TranslatePipe, Icon, WhenPipe, StateView, StatusBadge],
+  imports: [RouterLink, TranslatePipe, Icon, DayPipe, WhenPipe, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/shipments" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'SHIPMENTS.TITLE' | translate }}</a>
@@ -60,7 +60,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
             @if (s.parcel; as p) {
               <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.SIZE' | translate }}</dt><dd class="tabular-nums">{{ p.weightGrams }} g · {{ p.lengthCm }}×{{ p.widthCm }}×{{ p.heightCm }} cm</dd></div>
             }
-            @if (s.pickupDate) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.PICKUP' | translate }}</dt><dd>{{ s.pickupDate }}{{ s.pickupReference ? ' · ' + s.pickupReference : '' }}</dd></div> }
+            @if (s.pickupDate) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.PICKUP' | translate }}</dt><dd>{{ s.pickupDate | day }}{{ s.pickupReference ? ' · ' + s.pickupReference : '' }}</dd></div> }
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.CREATED' | translate }}</dt><dd>{{ s.createdAt | when }}</dd></div>
             @if (s.lastPolledAt) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.POLLED' | translate }}</dt><dd>{{ s.lastPolledAt | when }}</dd></div> }
             @if (s.deliveredAt) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'SHIPMENT.DELIVERED' | translate }}</dt><dd>{{ s.deliveredAt | when }}</dd></div> }
@@ -105,6 +105,7 @@ export class ShipmentPage {
       error: (e: unknown) => {
         this.busy.set(false);
         this.toasts.error(errorKey(e));
+        this.res.reload();
       },
     });
   }

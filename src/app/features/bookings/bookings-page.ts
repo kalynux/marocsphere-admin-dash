@@ -11,10 +11,13 @@ import { MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { PagedList } from '@shared/utils/paged-list';
+import { dayEnd, dayStart } from '@shared/utils/period';
 import { setQuery } from '@shared/utils/query';
 import { bookingStatusClasses } from '@shared/utils/status-styles';
 
-/** Every booking (workshops, experiences, private guides), soonest start last; filtered by status, type or person. */
+const SORTS = ['newest', 'start_asc', 'start_desc'] as const;
+
+/** Every booking (workshops, experiences, private guides), filtered by status, type, session day or person. */
 @Component({
   selector: 'app-bookings-page',
   imports: [FormsModule, RouterLink, TranslatePipe, FilterChip, Icon, Pager, MadPipe, WhenPipe, StateView, StatusBadge],
@@ -32,6 +35,17 @@ import { bookingStatusClasses } from '@shared/utils/status-styles';
         <option value="">{{ 'BOOKINGS.ALL_TYPES' | translate }}</option>
         @for (t of types; track t) { <option [value]="t">{{ 'OFFERING.' + t | translate }}</option> }
       </select>
+      <select class="input w-auto" [ngModel]="sort() ?? 'newest'" (ngModelChange)="set({ sort: $event === 'newest' ? '' : $event })" [attr.aria-label]="'BOOKINGS.SORT' | translate">
+        @for (s of sorts; track s) { <option [value]="s">{{ 'BOOKINGS.SORT_' + s | translate }}</option> }
+      </select>
+      <label class="flex items-center gap-2 text-sm text-muted-foreground">
+        {{ 'BOOKINGS.FROM' | translate }}
+        <input type="date" id="b-from" class="input w-auto" [ngModel]="from() ?? ''" (ngModelChange)="set({ from: $event })" />
+      </label>
+      <label class="flex items-center gap-2 text-sm text-muted-foreground">
+        {{ 'BOOKINGS.TO' | translate }}
+        <input type="date" id="b-to" class="input w-auto" [ngModel]="to() ?? ''" (ngModelChange)="set({ to: $event })" />
+      </label>
       <form class="ms-auto flex gap-2" (ngSubmit)="set({ reference: text.trim() })" role="search">
         <input name="ref" class="input w-48" [placeholder]="'BOOKINGS.REFERENCE' | translate" [(ngModel)]="text" [attr.aria-label]="'BOOKINGS.REFERENCE' | translate" />
         <button type="submit" class="btn-secondary" [attr.aria-label]="'COMMON.SEARCH' | translate"><app-icon name="search" [size]="18" /></button>
@@ -93,6 +107,10 @@ export class BookingsPage {
   readonly status = input<string>();
   readonly offeringType = input<string>();
   readonly reference = input<string>();
+  readonly sort = input<string>();
+  /** Days (`YYYY-MM-DD`) of the sessions, both included. */
+  readonly from = input<string>();
+  readonly to = input<string>();
   readonly clientId = input<string>();
   readonly providerType = input<string>();
   readonly providerId = input<string>();
@@ -101,6 +119,7 @@ export class BookingsPage {
   protected readonly typeF = linkedSignal(() => this.offeringType() ?? '');
   protected readonly statuses = BOOKING_STATUSES;
   protected readonly types = OFFERING_TYPES;
+  protected readonly sorts = SORTS;
   protected readonly statusClasses = bookingStatusClasses;
   protected text = '';
   protected readonly list = new PagedList<AdminBooking>(
@@ -109,6 +128,9 @@ export class BookingsPage {
       status: this.status(),
       offeringType: this.offeringType(),
       reference: this.reference(),
+      sort: this.sort(),
+      from: dayStart(this.from() ?? ''),
+      to: dayEnd(this.to() ?? ''),
       clientId: this.clientId(),
       providerType: this.providerType(),
       providerId: this.providerId(),
@@ -121,6 +143,9 @@ export class BookingsPage {
       this.status();
       this.offeringType();
       this.reference();
+      this.sort();
+      this.from();
+      this.to();
       this.clientId();
       this.providerType();
       this.providerId();

@@ -14,8 +14,8 @@ abstract class LocalePipe {
 /** Centimes as MAD: `{{ 45000 | mad }}` → `450 MAD`. */
 @Pipe({ name: 'mad', pure: false })
 export class MadPipe extends LocalePipe implements PipeTransform {
-  transform(centimes: number | null | undefined): string {
-    return formatMad(centimes, this.locale);
+  transform(centimes: number | null | undefined, currency?: string): string {
+    return formatMad(centimes, this.locale, currency);
   }
 }
 

@@ -12,6 +12,20 @@ export type Preset = (typeof PRESETS)[number];
 /** The most months the API counts at once. */
 const MAX_MONTHS = 36;
 
+/**
+ * A day typed in a date field, as the instant it starts in Morocco at UTC+1 (the clock moves to
+ * UTC+0 during Ramadan: a bound is then an hour off, which a filter can live with).
+ */
+export function dayStart(day: string): string | undefined {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T00:00:00+01:00`).toISOString() : undefined;
+}
+
+/** The day after, so a "to" date includes the whole day. */
+export function dayEnd(day: string): string | undefined {
+  const start = dayStart(day);
+  return start ? new Date(new Date(start).getTime() + 86_400_000).toISOString() : undefined;
+}
+
 /** Today in Morocco. */
 export function today(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

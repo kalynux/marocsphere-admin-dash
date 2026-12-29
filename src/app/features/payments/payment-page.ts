@@ -33,12 +33,17 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.INTENT' | translate }}</dt><dd class="break-all font-mono text-xs">{{ p.providerIntentId || '–' }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.CAPTURE' | translate }}</dt><dd>{{ 'CAPTURE.' + p.captureMethod | translate }}</dd></div>
             @if (p.captureBefore) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.CAPTURE_BEFORE' | translate }}</dt><dd>{{ p.captureBefore | when }}</dd></div> }
+            <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.STARTED_AT' | translate }}</dt><dd>{{ p.createdAt | when }}</dd></div>
+            @if (p.capturedAt) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.CAPTURED_AT' | translate }}</dt><dd>{{ p.capturedAt | when }}</dd></div> }
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.CAPTURED' | translate }}</dt><dd class="tabular-nums">{{ p.amountCaptured | mad }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.REFUNDED' | translate }}</dt><dd class="tabular-nums">{{ p.amountRefunded | mad }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.REFUNDABLE' | translate }}</dt><dd class="tabular-nums">{{ p.refundable | mad }}</dd></div>
-            @if (p.fee) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FEE' | translate }}</dt><dd class="tabular-nums">{{ p.fee.amount | mad }}</dd></div> }
+            @if (p.fee) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FEE' | translate }}</dt><dd class="text-end tabular-nums">{{ p.fee.amount | mad: p.fee.currency }}@if (p.fee.exchangeRate) { <span class="block text-xs text-muted-foreground">{{ 'PAYMENT.FEE_RATE' | translate: { rate: p.fee.exchangeRate } }}</span> }</dd></div> }
             @if (p.failureReason) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FAILURE' | translate }}</dt><dd>{{ p.failureReason }}</dd></div> }
           </dl>
+          @if (p.clientId && access.can('ACCOUNTS_VIEW')) {
+            <a class="me-4 mt-4 inline-block text-sm font-semibold text-primary hover:underline" [routerLink]="['/accounts', 'clients', p.clientId]">{{ 'PAYMENT.OPEN_CLIENT' | translate }}</a>
+          }
           @if (p.purpose === 'BOOKING' && access.can('BOOKINGS_VIEW')) {
             <a class="mt-4 inline-block text-sm font-semibold text-primary hover:underline" [routerLink]="['/bookings', p.purposeId]">{{ 'PAYMENT.OPEN_BOOKING' | translate }}</a>
           }

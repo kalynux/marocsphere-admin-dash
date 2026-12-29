@@ -15,7 +15,7 @@ import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
-import { fromCentimes, toCentimes } from '@shared/utils/format';
+import { addressLines, fromCentimes, toCentimes } from '@shared/utils/format';
 import { valueOf } from '@shared/utils/resource';
 import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status-styles';
 
@@ -36,7 +36,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
             {{ b.reference }}
             <app-badge [tone]="statusClasses(b.status)">{{ 'BOOKING_STATUS.' + b.status | translate }}</app-badge>
           </h1>
-          <p class="mt-1 text-sm text-muted-foreground">{{ 'OFFERING.' + b.offeringType | translate }} · {{ b.snapshot.title }}</p>
+          <p class="mt-1 text-sm text-muted-foreground">{{ 'OFFERING.' + b.offeringType | translate }} · @if (offering(); as link) { <a class="font-semibold text-primary hover:underline" [routerLink]="link">{{ b.snapshot.title }}</a> } @else { {{ b.snapshot.title }} }</p>
         </div>
         <div class="flex flex-wrap gap-2">
           @if (canCancel()) {
@@ -55,18 +55,24 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
             <dl class="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <div><dt class="text-muted-foreground">{{ 'BOOKING.START' | translate }}</dt><dd class="font-medium">{{ b.startAt | when: b.timezone }}</dd></div>
               <div><dt class="text-muted-foreground">{{ 'BOOKING.END' | translate }}</dt><dd class="font-medium">{{ b.endAt | when: b.timezone }}</dd></div>
-              <div>
-                <dt class="text-muted-foreground">{{ (b.snapshot.unit === 'HOUR' ? 'BOOKING.HOURS' : 'BOOKING.PARTICIPANTS') | translate }}</dt>
-                <dd class="font-medium">{{ b.snapshot.unit === 'HOUR' ? b.hours : b.participants }}</dd>
-              </div>
+              <div><dt class="text-muted-foreground">{{ 'BOOKING.PARTICIPANTS' | translate }}</dt><dd class="font-medium">{{ b.participants }}</dd></div>
+              @if (b.hours) { <div><dt class="text-muted-foreground">{{ 'BOOKING.HOURS' | translate }}</dt><dd class="font-medium">{{ b.hours }}</dd></div> }
               <div><dt class="text-muted-foreground">{{ 'BOOKING.UNIT_PRICE' | translate }}</dt><dd class="font-medium">{{ b.snapshot.unitPrice | mad }} / {{ 'UNIT.' + b.snapshot.unit | translate }}</dd></div>
               @if (b.snapshot.durationMinutes) {
                 <div><dt class="text-muted-foreground">{{ 'BOOKING.DURATION' | translate }}</dt><dd class="font-medium">{{ b.snapshot.durationMinutes | duration }}</dd></div>
               }
-              @if (b.snapshot.meetingPoint || b.snapshot.city) {
+              @if (b.snapshot.meetingAddress; as a) {
+                <div>
+                  <dt class="text-muted-foreground">{{ 'BOOKING.MEETING' | translate }}</dt>
+                  <dd class="font-medium">@for (line of addressLines(a); track $index) { <span class="block">{{ line }}</span> }</dd>
+                </div>
+              } @else if (b.snapshot.meetingPoint || b.snapshot.city) {
                 <div><dt class="text-muted-foreground">{{ 'BOOKING.MEETING' | translate }}</dt><dd class="font-medium">{{ b.snapshot.meetingPoint }}{{ b.snapshot.city ? ' · ' + b.snapshot.city : '' }}</dd></div>
               }
               <div><dt class="text-muted-foreground">{{ 'BOOKING.BOOKED' | translate }}</dt><dd class="font-medium">{{ b.createdAt | when }}</dd></div>
+              @if (b.paymentDueBy && b.status === 'PENDING_PAYMENT') {
+                <div><dt class="text-muted-foreground">{{ 'BOOKING.PAY_BY' | translate }}</dt><dd class="font-medium">{{ b.paymentDueBy | when }}</dd></div>
+              }
               @if (b.confirmBy && b.status === 'AWAITING_CONFIRMATION') {
                 <div><dt class="text-muted-foreground">{{ 'BOOKING.CONFIRM_BY' | translate }}</dt><dd class="font-medium">{{ b.confirmBy | when }}</dd></div>
               }
@@ -110,7 +116,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
               @if (b.commissionPercent !== null) {
                 <div class="flex justify-between"><dt>{{ 'BOOKING.COMMISSION' | translate }}</dt><dd class="tabular-nums">{{ b.commissionPercent }} %</dd></div>
               }
-              @if (b.refundAmount) {
+              @if (b.refundAmount !== null) {
                 <div class="flex justify-between"><dt>{{ 'BOOKING.REFUNDED' | translate }}</dt><dd class="tabular-nums">{{ b.refundAmount | mad }}</dd></div>
               }
             </dl>
@@ -143,10 +149,10 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
 
       @switch (dialog()) {
         @case ('cancel') {
-          <app-reason-dialog title="BOOKING.CANCEL_TITLE" text="BOOKING.CANCEL_TEXT" action="BOOKING.CANCEL" [needsReason]="true" [danger]="true" [busy]="busy()" (confirm)="cancel($event)" (cancel)="dialog.set(null)" />
+          <app-reason-dialog title="BOOKING.CANCEL_TITLE" text="BOOKING.CANCEL_TEXT" action="BOOKING.CANCEL" hint="BOOKING.CANCEL_HINT" [needsReason]="true" [danger]="true" [busy]="busy()" (confirm)="cancel($event)" (cancel)="dialog.set(null)" />
         }
         @case ('refund') {
-          <app-reason-dialog title="BOOKING.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="BOOKING.REFUND" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
+          <app-reason-dialog title="BOOKING.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="BOOKING.REFUND" hint="BOOKING.REFUND_HINT" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="amount">{{ 'BOOKING.REFUND_AMOUNT' | translate }}</label>
             <input id="amount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
             @if (amountError()) { <p class="field-error">{{ amountError() }}</p> }
@@ -175,6 +181,14 @@ export class BookingPage {
     const e = this.res.error();
     return !!e && ApiError.from(e).status === 404;
   });
+  /** The page of what was booked, where the member may open it. */
+  protected readonly offering = computed(() => {
+    const b = this.b();
+    if (!b) return null;
+    if (b.offeringType === 'GUIDE') return this.access.can('ACCOUNTS_VIEW') ? ['/accounts', 'guides', b.offeringId] : null;
+    return this.access.can('CATALOG_VIEW') ? [b.offeringType === 'WORKSHOP' ? '/products' : '/experiences', b.offeringId] : null;
+  });
+  protected readonly addressLines = addressLines;
   /** What may still be refunded: captured less refunded. */
   protected readonly left = computed(() => {
     const p = this.b()?.payment;
@@ -213,10 +227,11 @@ export class BookingPage {
   protected refund(reason: string): void {
     const amount = toCentimes(this.amount());
     if (amount === null) return;
-    this.run(this.operations.refundBooking(this.id(), amount, reason), 'BOOKING.REFUNDED_OK');
+    // On a refund, CONFLICT comes after the money moved: never say "try again".
+    this.run(this.operations.refundBooking(this.id(), amount, reason), 'BOOKING.REFUNDED_OK', { CONFLICT: 'BOOKING.ERROR_REFUND_CONFLICT' });
   }
 
-  private run(request: ReturnType<OperationsService['booking']>, done: string): void {
+  private run(request: ReturnType<OperationsService['booking']>, done: string, errors: Record<string, string> = {}): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.amountError.set('');
@@ -235,7 +250,7 @@ export class BookingPage {
           return;
         }
         this.dialog.set(null);
-        this.toasts.error(errorKey(e, { BOOKING_INVALID_STATUS: 'BOOKING.ERROR_STATUS', BOOKING_NOT_REFUNDABLE: 'BOOKING.ERROR_NOT_REFUNDABLE' }));
+        this.toasts.error(errorKey(e, { ...errors, BOOKING_INVALID_STATUS: 'BOOKING.ERROR_STATUS', BOOKING_NOT_REFUNDABLE: 'BOOKING.ERROR_NOT_REFUNDABLE' }));
         this.res.reload();
       },
     });

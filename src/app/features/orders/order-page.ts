@@ -9,13 +9,13 @@ import { AdminOrder, REFUNDABLE_ORDER } from '@core/models/admin';
 import { OperationsService } from '@core/services/operations.service';
 import { History } from '@shared/ui/history';
 import { Icon } from '@shared/ui/icon';
-import { MadPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
-import { fromCentimes, fullName, toCentimes } from '@shared/utils/format';
+import { addressLines, fromCentimes, fullName, toCentimes } from '@shared/utils/format';
 import { valueOf } from '@shared/utils/resource';
 import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from '@shared/utils/status-styles';
 
@@ -25,7 +25,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
  */
 @Component({
   selector: 'app-order-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/orders" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'ORDERS.TITLE' | translate }}</a>
@@ -36,7 +36,10 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
             {{ o.reference }}
             <app-badge [tone]="statusClasses(o.status)">{{ 'ORDER_STATUS.' + o.status | translate }}</app-badge>
           </h1>
-          <p class="mt-1 text-sm text-muted-foreground">{{ 'ORDER.PLACED' | translate: { at: (o.createdAt | when) } }}</p>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {{ 'ORDER.PLACED' | translate: { at: (o.createdAt | when) } }}
+            · <a class="font-semibold text-primary hover:underline" routerLink="/orders" [queryParams]="{ checkoutId: o.checkoutId }">{{ 'ORDER.SAME_CHECKOUT' | translate }}</a>
+          </p>
         </div>
         <div class="flex flex-wrap gap-2">
           @if (canCancel()) { <button type="button" class="btn-danger" (click)="openCancel()">{{ 'ORDER.CANCEL' | translate }}</button> }
@@ -54,7 +57,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
                   <tr>
                     <td class="flex items-center gap-3">
                       @if (i.imageUrl) { <img [src]="i.imageUrl" alt="" class="h-10 w-10 rounded object-cover" loading="lazy" /> }
-                      {{ i.name }}
+                      @if (access.can('CATALOG_VIEW')) { <a class="hover:text-primary" [routerLink]="['/products', i.productId]">{{ i.name }}</a> } @else { {{ i.name }} }
                     </td>
                     <td class="whitespace-nowrap text-end tabular-nums">{{ i.quantity }} × {{ i.unitPrice | mad }}</td>
                     <td class="whitespace-nowrap text-end font-semibold tabular-nums">{{ i.lineTotal | mad }}</td>
@@ -74,7 +77,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
               <h2 class="section-title">{{ 'ORDERS.COL_CLIENT' | translate }}</h2>
               <p class="mt-2 font-medium">{{ fullName(o.client?.firstName, o.client?.lastName) || ('COMMON.CLOSED_ACCOUNT' | translate) }}</p>
               @if (o.shippingAddress; as a) {
-                <p class="mt-2 text-sm text-muted-foreground">{{ a.fullName }}<br />{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}<br />{{ a.postalCode }} {{ a.city }}, {{ a.countryCode }}<br />{{ a.phone }}</p>
+                <p class="mt-2 text-sm text-muted-foreground">@for (line of addressLines(a); track $index) { <span class="block">{{ line }}</span> }</p>
               }
               @if (o.client && access.can('ACCOUNTS_VIEW')) {
                 <a class="mt-2 inline-block text-sm font-semibold text-primary hover:underline" [routerLink]="['/accounts', 'clients', o.client.id]">{{ 'COMMON.OPEN_ACCOUNT' | translate }}</a>
@@ -97,6 +100,11 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
                 {{ t.carrier }} · {{ t.service }} · <span class="font-mono">{{ t.trackingNumber }}</span>
                 <app-badge [tone]="shipmentClasses(t.status)">{{ 'SHIPMENT_STATUS.' + t.status | translate }}</app-badge>
               </p>
+              <p class="mt-1 text-sm text-muted-foreground">
+                @if (o.deliveredAt) { {{ 'ORDER.DELIVERED_AT' | translate: { at: (o.deliveredAt | when) } }} }
+                @else if (o.shippedAt) { {{ 'ORDER.SHIPPED_AT' | translate: { at: (o.shippedAt | when) } }} }
+                @if (t.pickupDate) { {{ 'ORDER.PICKUP' | translate: { day: (t.pickupDate | day) } }} }
+              </p>
               <a class="mt-2 inline-block text-sm font-semibold text-primary hover:underline" routerLink="/shipments" [queryParams]="{ trackingNumber: t.trackingNumber }">{{ 'ORDER.OPEN_PARCEL' | translate }}</a>
             } @else {
               <p class="mt-2 text-sm text-muted-foreground">
@@ -105,7 +113,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
               </p>
             }
             @if (o.shipping) {
-              <p class="mt-2 text-xs text-muted-foreground">{{ 'ORDER.CHOSEN_SHIPPING' | translate: { carrier: o.shipping.carrier, service: o.shipping.service } }}{{ o.shipping.international ? ' · ' + ('ORDER.INTERNATIONAL' | translate) : '' }}</p>
+              <p class="mt-2 text-xs text-muted-foreground">{{ 'ORDER.CHOSEN_SHIPPING' | translate: { carrier: o.shipping.carrier, service: o.shipping.service } }}{{ o.shipping.international ? ' · ' + ('ORDER.INTERNATIONAL' | translate) : '' }}@if (o.shipping.estimatedDays) { · {{ 'ORDER.DAYS' | translate: { count: o.shipping.estimatedDays } }} }</p>
             }
           </section>
         </div>
@@ -115,14 +123,15 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
             <h2 class="section-title">{{ 'BOOKING.MONEY' | translate }}</h2>
             <dl class="mt-3 space-y-2 text-sm">
               <div class="flex items-center justify-between"><dt>{{ 'BOOKING.PAYMENT' | translate }}</dt><dd><app-badge [tone]="paymentClasses(o.paymentStatus)">{{ 'ORDER_PAYMENT.' + o.paymentStatus | translate }}</app-badge></dd></div>
+              @if (o.paymentDueBy && o.status === 'AWAITING_PAYMENT') { <div class="flex justify-between"><dt>{{ 'BOOKING.PAY_BY' | translate }}</dt><dd>{{ o.paymentDueBy | when }}</dd></div> }
               @if (o.paidAt) { <div class="flex justify-between"><dt>{{ 'ORDER.PAID_AT' | translate }}</dt><dd>{{ o.paidAt | when }}</dd></div> }
               @if (o.commissionPercent !== null) { <div class="flex justify-between"><dt>{{ 'BOOKING.COMMISSION' | translate }}</dt><dd class="tabular-nums">{{ o.commissionPercent }} %</dd></div> }
               <div class="flex justify-between"><dt>{{ 'BOOKING.REFUNDED' | translate }}</dt><dd class="tabular-nums">{{ o.refundedAmount | mad }}</dd></div>
             </dl>
             @if (o.refunds?.length) {
               <ul class="mt-3 space-y-2 border-t border-border pt-3 text-sm">
-                @for (r of o.refunds; track r.id) {
-                  <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason }}”</p> }</li>
+                @for (r of o.refunds; track $index) {
+                  <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.atProvider) { <span class="text-muted-foreground">· {{ 'ORDER.REFUND_AT_PROVIDER' | translate }}</span> } @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason }}”</p> }</li>
                 }
               </ul>
             }
@@ -141,7 +150,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
 
       @switch (dialog()) {
         @case ('cancel') {
-          <app-reason-dialog title="ORDER.CANCEL_TITLE" text="ORDER.CANCEL_TEXT" [params]="{ total: (o.total | mad) }" action="ORDER.CANCEL" [needsReason]="true" [danger]="true" [ready]="cancelValid()" [busy]="busy()" (confirm)="cancel($event)" (cancel)="dialog.set(null)">
+          <app-reason-dialog title="ORDER.CANCEL_TITLE" text="ORDER.CANCEL_TEXT" [params]="{ total: (o.total | mad) }" action="ORDER.CANCEL" hint="ORDER.CANCEL_HINT" [needsReason]="true" [danger]="true" [ready]="cancelValid()" [busy]="busy()" (confirm)="cancel($event)" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="ramount">{{ 'ORDER.CANCEL_REFUND' | translate }}</label>
             <input id="ramount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
             <p class="hint">{{ 'ORDER.CANCEL_REFUND_HINT' | translate }}</p>
@@ -149,7 +158,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
           </app-reason-dialog>
         }
         @case ('refund') {
-          <app-reason-dialog title="ORDER.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="ORDER.REFUND" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
+          <app-reason-dialog title="ORDER.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="ORDER.REFUND" hint="ORDER.REFUND_HINT" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="amount">{{ 'BOOKING.REFUND_AMOUNT' | translate }}</label>
             <input id="amount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
             @if (amountError()) { <p class="field-error">{{ amountError() }}</p> }
@@ -192,6 +201,7 @@ export class OrderPage {
   protected readonly paymentClasses = paymentStatusClasses;
   protected readonly shipmentClasses = shipmentStatusClasses;
   protected readonly fullName = fullName;
+  protected readonly addressLines = addressLines;
   protected readonly dialog = signal<'cancel' | 'refund' | null>(null);
   protected readonly busy = signal(false);
   protected readonly amount = signal('');
@@ -227,10 +237,11 @@ export class OrderPage {
   protected refund(reason: string): void {
     const amount = toCentimes(this.amount());
     if (amount === null) return;
-    this.run(this.operations.refundOrder(this.id(), amount, reason), 'BOOKING.REFUNDED_OK');
+    // On a refund, CONFLICT comes after the money moved: never say "try again".
+    this.run(this.operations.refundOrder(this.id(), amount, reason), 'BOOKING.REFUNDED_OK', { CONFLICT: 'BOOKING.ERROR_REFUND_CONFLICT' });
   }
 
-  private run(request: ReturnType<OperationsService['order']>, done: string): void {
+  private run(request: ReturnType<OperationsService['order']>, done: string, errors: Record<string, string> = {}): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.amountError.set('');
@@ -250,7 +261,7 @@ export class OrderPage {
           return;
         }
         this.dialog.set(null);
-        this.toasts.error(errorKey(e, { ORDER_INVALID_STATUS: 'ORDER.ERROR_STATUS', ORDER_NOT_REFUNDABLE: 'BOOKING.ERROR_NOT_REFUNDABLE' }));
+        this.toasts.error(errorKey(e, { ...errors, ORDER_INVALID_STATUS: 'ORDER.ERROR_STATUS', ORDER_NOT_REFUNDABLE: 'BOOKING.ERROR_NOT_REFUNDABLE' }));
         this.res.reload();
       },
     });

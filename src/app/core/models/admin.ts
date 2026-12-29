@@ -383,6 +383,15 @@ export interface Refund {
   at: string;
 }
 
+/** A refund of an order: `atProvider` when it was made in Stripe's own dashboard. */
+export interface OrderRefund {
+  amount: number;
+  reason: string | null;
+  at: string;
+  byUserId: string | null;
+  atProvider: boolean;
+}
+
 export interface AdminOrder {
   id: string;
   reference: string;
@@ -416,7 +425,7 @@ export interface AdminOrder {
   cancellationReason: string | null;
   cancelledBy: string | null;
   statusHistory: StatusChange[] | null;
-  refunds: Refund[] | null;
+  refunds: OrderRefund[] | null;
   paymentId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -459,6 +468,8 @@ export interface AdminPayment {
   status: string;
   captureBefore: string | null;
   amountCaptured: number;
+  /** When the client was charged; `null` while nothing was. */
+  capturedAt: string | null;
   amountRefunded: number;
   refundable: number;
   refunds: Refund[];

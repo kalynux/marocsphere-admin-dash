@@ -14,15 +14,15 @@ export function localeOf(lang: string | null | undefined): string {
   }
 }
 
-/** Centimes (`45050`) as `450,50 MAD`. */
-export function formatMad(centimes: number | null | undefined, locale = 'fr-FR'): string {
+/** Centimes (`45050`) as `450,50 MAD`; another currency only for a fee of the payment service. */
+export function formatMad(centimes: number | null | undefined, locale = 'fr-FR', currency = 'MAD'): string {
   if (centimes === null || centimes === undefined) return '';
   const value = centimes / 100;
   const text = new Intl.NumberFormat(locale, {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(value);
-  return `${text} MAD`;
+  return `${text} ${currency.toUpperCase()}`;
 }
 
 /** What a staff member types (`450`, `450,5`, `450.50`) as centimes; `null` when it is not an amount. */
@@ -98,4 +98,10 @@ export function nationalityOf(text: string): string | null {
 export function textOrNull(value: string | null | undefined): string | null {
   const t = (value ?? '').trim();
   return t === '' ? null : t;
+}
+
+/** An address as its lines, whatever is missing left out. */
+export function addressLines(a: Partial<Record<'fullName' | 'line1' | 'line2' | 'postalCode' | 'city' | 'countryCode' | 'phone', string | null>>): string[] {
+  const town = [a.postalCode, a.city].filter(Boolean).join(' ');
+  return [a.fullName, a.line1, a.line2, [town, a.countryCode].filter(Boolean).join(', '), a.phone].filter((l): l is string => !!l);
 }

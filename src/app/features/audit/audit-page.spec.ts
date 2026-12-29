@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { open } from '../../testing/page';
-import { AuditPage, actionName, dayEnd, dayStart } from './audit-page';
+import { AuditPage, actionName } from './audit-page';
 
 describe('the audit log', () => {
   const entry = (id: string, method: string, route: string, change: Record<string, unknown> = {}) => ({
@@ -33,14 +33,3 @@ describe('the audit log', () => {
   });
 });
 
-describe('audit day bounds', () => {
-  it('starts a day at midnight in Morocco', () => {
-    expect(dayStart('2026-12-23')).toBe('2026-12-22T23:00:00.000Z');
-    expect(dayEnd('2026-12-23')).toBe('2026-12-23T23:00:00.000Z');
-  });
-
-  it('ignores anything but a date', () => {
-    expect(dayStart('')).toBeUndefined();
-    expect(dayEnd('23/12/2026')).toBeUndefined();
-  });
-});

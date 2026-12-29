@@ -1,4 +1,5 @@
 import {
+  addressLines,
   formatDate,
   formatDateTime,
   formatDuration,
@@ -97,5 +98,11 @@ describe('small helpers', () => {
     expect(numberOrNull('x')).toBeNull();
     expect(textOrNull('  ')).toBeNull();
     expect(textOrNull(' a ')).toBe('a');
+  });
+});
+
+describe('addressLines', () => {
+  it('leaves out what is missing', () => {
+    expect(addressLines({ fullName: null, line1: '3 Derb Jdid', line2: '', postalCode: null, city: 'Safi', countryCode: 'MA', phone: '+212600000000' })).toEqual(['3 Derb Jdid', 'Safi, MA', '+212600000000']);
   });
 });

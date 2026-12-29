@@ -26,6 +26,11 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
       @for (s of statuses; track s) {
         <button type="button" class="chip" [class.chip-active]="status() === s" (click)="set({ status: s })">{{ 'PAYMENT_STATUS.' + s | translate }}</button>
       }
+      <select class="input ms-auto w-auto" [ngModel]="purpose() ?? ''" (ngModelChange)="set({ purpose: $event })" [attr.aria-label]="'PAYMENTS.COL_FOR' | translate">
+        <option value="">{{ 'PAYMENTS.ALL_PURPOSES' | translate }}</option>
+        <option value="BOOKING">{{ 'PURPOSE.BOOKING' | translate }}</option>
+        <option value="ORDER">{{ 'PURPOSE.ORDER' | translate }}</option>
+      </select>
       @if (purposeId()) { <app-filter-chip label="PAYMENTS.FILTER_PURPOSE" [value]="purposeId()!" (clear)="set({ purposeId: '' })" /> }
     </div>
     <div class="mt-4">
@@ -53,6 +58,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
                   <td>
                     <a [routerLink]="['/payments', p.id]" class="font-mono text-xs font-semibold hover:text-primary">{{ p.providerIntentId || p.id }}</a>
                     <p class="text-xs text-muted-foreground">{{ p.createdAt | when }} · {{ p.provider }}</p>
+                    @if (p.capturedAt) { <p class="text-xs text-muted-foreground">{{ 'PAYMENTS.CAPTURED_ON' | translate: { at: (p.capturedAt | when) } }}</p> }
                   </td>
                   <td class="text-sm">{{ 'PURPOSE.' + p.purpose | translate }}</td>
                   <td class="whitespace-nowrap text-end text-sm tabular-nums">{{ p.amount | mad }}</td>
@@ -73,15 +79,17 @@ export class PaymentsPage {
   private readonly router = inject(Router);
 
   readonly status = input<string>();
+  readonly purpose = input<string>();
   readonly purposeId = input<string>();
 
   protected readonly statuses = PAYMENT_STATUSES;
   protected readonly statusClasses = paymentStatusClasses;
-  protected readonly list = new PagedList<AdminPayment>((q) => this.money.payments(q), () => ({ status: this.status(), purposeId: this.purposeId() }));
+  protected readonly list = new PagedList<AdminPayment>((q) => this.money.payments(q), () => ({ status: this.status(), purpose: this.purpose(), purposeId: this.purposeId() }));
 
   constructor() {
     effect(() => {
       this.status();
+      this.purpose();
       this.purposeId();
       untracked(() => this.list.load());
     });

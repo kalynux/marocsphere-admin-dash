@@ -76,6 +76,7 @@ const DYNAMIC = [
   ...family('INBOX.VIEW_', ['QUEUE', 'MINE', 'CLOSED']),
   ...family('INBOX.EMPTY_', ['QUEUE', 'MINE', 'CLOSED']),
   ...family('BOOKINGS.FILTER_', ['ARTISAN', 'GUIDE', 'PROVIDER']),
+  ...family('BOOKINGS.SORT_', ['newest', 'start_asc', 'start_desc']),
   ...family('OFFERING.', ['WORKSHOP', 'EXPERIENCE', 'GUIDE']),
   ...family('UNIT.', ['PERSON', 'HOUR']),
   ...family('PAYMENT_STATUS.', ['REQUIRES_PAYMENT', 'AUTHORIZED', 'CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED', 'FAILED']),
