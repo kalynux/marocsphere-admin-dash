@@ -9,20 +9,21 @@ import { ImportResult, LANDMARK_CATEGORIES, Landmark } from '@core/models/admin'
 import { ContentService } from '@core/services/content.service';
 import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
-import { MadPipe } from '@shared/ui/pipes';
+import { MadPipe, SayPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 import { valueOf } from '@shared/utils/resource';
+import { ImportProblem, importProblems } from './import-message';
 
 const MAX_FILE = 10 * 1024 * 1024;
 
 /** Heritage sites shown on the map and used by itineraries; created one by one or from a CSV file. */
 @Component({
   selector: 'app-landmarks-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, MadPipe, StateView],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, MadPipe, SayPipe, StateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -53,7 +54,12 @@ const MAX_FILE = 10 * 1024 * 1024;
       <section class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-900" role="alert">
         <p class="font-semibold">{{ 'LANDMARKS.IMPORT_FAILED' | translate: { count: importErrorCount() } }}</p>
         <ul class="mt-2 max-h-60 space-y-1 overflow-y-auto font-mono text-xs">
-          @for (e of importErrors(); track e.line) { <li>{{ 'LANDMARKS.LINE' | translate: { line: e.line } }} — {{ e.message }}</li> }
+          @for (e of importErrors(); track e.line) {
+            <li>
+              {{ 'LANDMARKS.LINE' | translate: { line: e.line } }} —
+              @for (p of e.problems; track $index) { {{ p.column ? p.column + ': ' : '' }}{{ p.message | say }} }
+            </li>
+          }
         </ul>
         <button type="button" class="mt-2 underline" (click)="importErrors.set([])">{{ 'COMMON.CLOSE' | translate }}</button>
       </section>
@@ -145,7 +151,7 @@ export class LandmarksPage {
   protected text = '';
   protected readonly importing = signal(false);
   protected readonly imported = signal<ImportResult | null>(null);
-  protected readonly importErrors = signal<{ line: string; message: string }[]>([]);
+  protected readonly importErrors = signal<{ line: string; problems: ImportProblem[] }[]>([]);
   protected readonly importErrorCount = signal(0);
   protected readonly list = new PagedList<Landmark>(
     (query) => this.content.landmarks(query),
@@ -194,7 +200,7 @@ export class LandmarksPage {
         const error = ApiError.from(e);
         const lines = error.details?.['lines'];
         if (error.code === 'LANDMARK_IMPORT_INVALID' && lines && typeof lines === 'object') {
-          this.importErrors.set(Object.entries(lines as Record<string, string>).map(([line, message]) => ({ line, message })));
+          this.importErrors.set(Object.entries(lines as Record<string, string>).map(([line, sentence]) => ({ line, problems: importProblems(sentence) })));
           this.importErrorCount.set(Number(error.details?.['errorCount'] ?? this.importErrors().length));
           return;
         }

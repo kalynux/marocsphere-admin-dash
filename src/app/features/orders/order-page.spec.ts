@@ -64,4 +64,15 @@ describe('one order', () => {
     await page.answer('GET', '/admin/orders/o1', order({ refundedAmount: 15050 }));
     expect(page.text).toContain('150.50 MAD');
   });
+
+  it('says in MAD how much is left when the API finds the amount too high', async () => {
+    const page = await show(['ORDERS_VIEW', 'ORDERS_REFUND']);
+    await page.click('Refund');
+    await page.type('amount', '120');
+    await page.type('reason', 'Lost');
+    await page.click('Refund', 1);
+    await page.refuse('POST', '/admin/orders/o1/refund', 400, 'VALIDATION_ERROR', { fields: { amount: 'At most 9050 can be refunded' } });
+    expect(page.text).toContain('90.50 MAD at most.');
+    expect(page.field('amount').value).toBe('120');
+  });
 });

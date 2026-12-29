@@ -1,4 +1,7 @@
 import { Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import fr from '../../../../public/assets/i18n/fr.json';
 import { Opened, open } from '../../testing/page';
 import { ListingPage } from './listing-page';
 import { ListingsPage } from './listings-page';
@@ -116,6 +119,20 @@ describe('one product or experience, for staff', () => {
     for (const text of ['Glazed clay', '350 MAD', '2,500 g', '691200', 'Clay tagine', 'Morocco', 'On the site now']) expect(page.text).toContain(text);
     expect(page.controls('Hide')).toHaveLength(0);
     expect(page.controls('Open the account')).toHaveLength(0);
+  });
+
+  it('says what is missing to publish it in the language of the page, not in the words of the API', async () => {
+    const page = await show('products', 'p1', ['CATALOG_VIEW']);
+    const publishProblems = ['Enable the sale, the workshop, or both', 'Give the HS code to ship the product abroad', 'Something new'];
+    await page.answer('GET', '/admin/products/p1', product({ status: 'DRAFT', onMarketplace: false, publishProblems }));
+    expect(page.text).toContain('Turn on the sale, the workshop, or both');
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', fr);
+    translate.use('fr');
+    await page.settle();
+    expect(page.text).toContain('Activer la vente, l’atelier, ou les deux');
+    expect(page.text).toContain('Indiquer le code douanier');
+    expect(page.text).toContain('Something new');
   });
 
   it('hides it with a reason, and shows it again', async () => {

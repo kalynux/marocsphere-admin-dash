@@ -22,13 +22,14 @@ import { AccountsService } from '@core/services/accounts.service';
 import { ContentService } from '@core/services/content.service';
 import { AddressFields } from '@shared/ui/address-fields';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, MadPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fullName } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { accountStatusClasses, certificationClasses } from '@shared/utils/status-styles';
 import { NotFoundPage } from '../not-found/not-found-page';
@@ -45,7 +46,7 @@ type Dialog = 'suspend' | 'close' | null;
  */
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, AddressFields, Icon, DayPipe, MadPipe, PartnerPlace, WhenPipe, ReasonDialog, StateView, StatusBadge, NotFoundPage],
+  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, AddressFields, Icon, DayPipe, MadPipe, PartnerPlace, WhenPipe, ReasonDialog, StateView, StatusBadge, NotFoundPage, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-page.html',
 })
@@ -85,7 +86,7 @@ export class AccountPage {
   protected readonly dmcs = computed(() => valueOf(this.dmcList)?.items ?? []);
 
   protected draft: AccountDraft = draftOf('clients', null);
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly saving = signal(false);
   protected readonly busy = signal(false);
   protected readonly dialog = signal<Dialog>(null);
@@ -114,7 +115,7 @@ export class AccountPage {
     });
   }
 
-  protected err(path: string): string {
+  protected err(path: string): Message {
     return this.errors()[path] ?? '';
   }
 

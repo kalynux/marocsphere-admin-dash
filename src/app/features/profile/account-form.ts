@@ -3,14 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Session } from '@core/auth/session';
 import { AccountService } from '@core/services/account.service';
+import { SayPipe } from '@shared/ui/pipes';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { nationalityOf, textOrNull } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 
 /** Name, phone, nationality and the language of the emails and notifications. The email has its own form. */
 @Component({
   selector: 'app-account-form',
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="card max-w-2xl space-y-4" (ngSubmit)="save()">
@@ -18,23 +20,23 @@ import { nationalityOf, textOrNull } from '@shared/utils/format';
         <div>
           <label class="label" for="first">{{ 'ACCOUNT.FIRST_NAME' | translate }}</label>
           <input id="first" name="first" class="input" maxlength="80" autocomplete="given-name" [(ngModel)]="form.firstName" />
-          @if (err('firstName')) { <p class="field-error">{{ err('firstName') }}</p> }
+          @if (err('firstName')) { <p class="field-error">{{ err('firstName') | say }}</p> }
         </div>
         <div>
           <label class="label" for="last">{{ 'ACCOUNT.LAST_NAME' | translate }}</label>
           <input id="last" name="last" class="input" maxlength="80" autocomplete="family-name" [(ngModel)]="form.lastName" />
-          @if (err('lastName')) { <p class="field-error">{{ err('lastName') }}</p> }
+          @if (err('lastName')) { <p class="field-error">{{ err('lastName') | say }}</p> }
         </div>
         <div>
           <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
           <input id="phone" name="phone" type="tel" class="input" maxlength="30" autocomplete="tel" [(ngModel)]="form.phone" />
-          @if (err('phone')) { <p class="field-error">{{ err('phone') }}</p> }
+          @if (err('phone')) { <p class="field-error">{{ err('phone') | say }}</p> }
         </div>
         <div>
           <label class="label" for="nat">{{ 'ACCOUNT.NATIONALITY' | translate }}</label>
           <input id="nat" name="nat" class="input" maxlength="80" [(ngModel)]="form.nationality" placeholder="MA" />
           <p class="hint">{{ 'ACCOUNT.NATIONALITY_HINT' | translate }}</p>
-          @if (err('nationality')) { <p class="field-error">{{ err('nationality') }}</p> }
+          @if (err('nationality')) { <p class="field-error">{{ err('nationality') | say }}</p> }
         </div>
         <div>
           <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -67,9 +69,9 @@ export class AccountForm {
     preferredLanguage: this.user?.preferredLanguage ?? 'fr',
   };
   protected readonly saving = signal(false);
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
 
-  protected err(field: string): string {
+  protected err(field: string): Message {
     return this.errors()[field] ?? '';
   }
 

@@ -498,6 +498,28 @@
     "OTHER": "Other",
     "WELLNESS": "Wellness"
   },
+  "FIELD": {
+    "AMOUNT_MAX": "{{max}} MAD at most.",
+    "BYTES_MAX": "Too long: {{max}} characters at most, an accented letter counts for two.",
+    "COUNTRY": "A 2-letter country code, like MA or FR.",
+    "EMAIL": "This email address is not valid.",
+    "GONE": "This choice no longer exists: reload the page.",
+    "LANGUAGE": "Language codes like fr, en or ar.",
+    "LENGTH_MAX": "{{max}} characters at most.",
+    "LENGTH_MIN": "At least {{min}} characters.",
+    "LENGTH_RANGE": "{{min}} to {{max}} characters.",
+    "LETTERS": "At least one letter is needed.",
+    "MAX": "{{max}} at most.",
+    "MONTH": "A month, like 2027-03.",
+    "MOROCCO": "This address must be in Morocco.",
+    "NOT_IN_LIST": "Choose a value from the list.",
+    "NOT_NEGATIVE": "Zero or more.",
+    "RANGE": "{{min}} to {{max}}.",
+    "REASON": "Write the reason.",
+    "REFUND_MAX": "{{amount}} at most.",
+    "REQUIRED": "Fill this in.",
+    "TOO_LONG": "Too long."
+  },
   "HISTORY": {
     "EMPTY": "No change recorded.",
     "TITLE": "History"
@@ -559,8 +581,18 @@
   "LANDMARKS": {
     "ALL_CATEGORIES": "All categories",
     "ALL_ZONES": "All zones",
+    "CSV_COLUMNS": "Missing columns: {{columns}}.",
+    "CSV_DECIMALS": "“{{value}}” has more than 2 decimals.",
+    "CSV_EMPTY": "The file is empty: the first line gives the names of the columns.",
     "CSV_HELP": "CSV file format",
+    "CSV_NOT_AMOUNT": "“{{value}}” is not an amount in MAD.",
+    "CSV_NOT_BOOLEAN": "“{{value}}”: write true or false.",
+    "CSV_NOT_NUMBER": "“{{value}}” is not a number.",
+    "CSV_NOT_ONE_OF": "“{{value}}” is not in the list: {{list}}.",
+    "CSV_NO_LINE": "The file only has the line of the columns, no landmark.",
     "CSV_TEXT": "Required columns: name, category, zone, latitude, longitude. The price is in MAD. A row with the same name and zone as an existing landmark updates it. If any row is wrong, nothing is imported.",
+    "CSV_TOO_MANY": "{{max}} landmarks at most per file: split it.",
+    "CSV_TWICE": "Same name and zone as line {{line}}.",
     "EMPTY": "No landmark matches.",
     "FILE_TOO_LARGE": "The file is over 10 MB.",
     "IMPORT": "Import a CSV",
@@ -1185,6 +1217,17 @@
     "PERMISSIONS_HINT": "Those of your level, with what a super admin granted or revoked.",
     "SUPPORT_INBOX": "As a support agent you also have the support inbox.",
     "TITLE": "My profile"
+  },
+  "PUBLISH_PROBLEM": {
+    "CITY": "Give the city",
+    "CUSTOMS_DESCRIPTION": "Describe the product for customs, in English",
+    "CUSTOMS_MATERIAL": "Give the main material for customs, in English",
+    "DURATION": "Give the duration",
+    "HS_CODE": "Give the customs code, to ship abroad",
+    "MAX_PARTICIPANTS": "Give the number of seats per session",
+    "MEETING_POINT": "Give the meeting point",
+    "NO_OPTION": "Turn on the sale, the workshop, or both",
+    "PRICE_PER_PERSON": "Give the price per person"
   },
   "PURPOSE": {
     "BOOKING": "Booking",

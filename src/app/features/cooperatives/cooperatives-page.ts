@@ -8,12 +8,13 @@ import { Cooperative } from '@core/models/admin';
 import { ContentService } from '@core/services/content.service';
 import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
-import { DayPipe } from '@shared/ui/pipes';
+import { DayPipe, SayPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 
@@ -25,7 +26,7 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
  */
 @Component({
   selector: 'app-cooperatives-page',
-  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, StateView],
+  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, StateView, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -101,10 +102,10 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
           <app-reason-dialog [title]="d.kind === 'create' ? 'COOPERATIVES.NEW' : 'COOPERATIVES.EDIT'" action="COMMON.SAVE" [ready]="!!form.name.trim()" [busy]="busy()" (confirm)="save()" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="cname">{{ 'COOPERATIVES.COL_NAME' | translate }}</label>
             <input id="cname" class="input" maxlength="120" [(ngModel)]="form.name" />
-            @if (errors()['name']; as text) { <p class="field-error">{{ text }}</p> }
+            @if (errors()['name']; as text) { <p class="field-error">{{ text | say }}</p> }
             <label class="label mt-3" for="ccity">{{ 'ACCOUNT.CITY' | translate }}</label>
             <input id="ccity" class="input" maxlength="80" [(ngModel)]="form.city" />
-            @if (errors()['city']; as text) { <p class="field-error">{{ text }}</p> }
+            @if (errors()['city']; as text) { <p class="field-error">{{ text | say }}</p> }
             @if (taken() !== null) {
               <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {{ 'COOPERATIVES.NAME_TAKEN' | translate }}
@@ -133,7 +134,7 @@ export class CooperativesPage {
   protected readonly dialog = signal<Dialog | null>(null);
   protected readonly busy = signal(false);
   protected form = { name: '', city: '' };
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   /** The id of the cooperative that already has the name typed. */
   protected readonly taken = signal<string | null>(null);
   protected readonly intoId = signal('');

@@ -9,13 +9,14 @@ import { AdminOrder, REFUNDABLE_ORDER } from '@core/models/admin';
 import { OperationsService } from '@core/services/operations.service';
 import { History } from '@shared/ui/history';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, MadPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { addressLines, fromCentimes, fullName, toCentimes } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from '@shared/utils/status-styles';
 
@@ -25,7 +26,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
  */
 @Component({
   selector: 'app-order-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/orders" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'ORDERS.TITLE' | translate }}</a>
@@ -154,14 +155,14 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
             <label class="label mt-4" for="ramount">{{ 'ORDER.CANCEL_REFUND' | translate }}</label>
             <input id="ramount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
             <p class="hint">{{ 'ORDER.CANCEL_REFUND_HINT' | translate }}</p>
-            @if (amountError()) { <p class="field-error">{{ amountError() }}</p> }
+            @if (amountError()) { <p class="field-error">{{ amountError() | say }}</p> }
           </app-reason-dialog>
         }
         @case ('refund') {
           <app-reason-dialog title="ORDER.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="ORDER.REFUND" hint="ORDER.REFUND_HINT" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="amount">{{ 'BOOKING.REFUND_AMOUNT' | translate }}</label>
             <input id="amount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
-            @if (amountError()) { <p class="field-error">{{ amountError() }}</p> }
+            @if (amountError()) { <p class="field-error">{{ amountError() | say }}</p> }
           </app-reason-dialog>
         }
       }
@@ -205,7 +206,7 @@ export class OrderPage {
   protected readonly dialog = signal<'cancel' | 'refund' | null>(null);
   protected readonly busy = signal(false);
   protected readonly amount = signal('');
-  protected readonly amountError = signal('');
+  protected readonly amountError = signal<Message>('');
   protected readonly refundValid = computed(() => {
     const c = toCentimes(this.amount());
     return c !== null && c >= 1 && c <= this.left();

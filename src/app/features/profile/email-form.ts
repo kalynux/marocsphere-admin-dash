@@ -6,12 +6,13 @@ import { ApiError } from '@core/api/api-error';
 import { Session } from '@core/auth/session';
 import { EmailChange } from '@core/models/account';
 import { AccountService } from '@core/services/account.service';
-import { WhenPipe } from '@shared/ui/pipes';
+import { SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
 import { WaitNotice } from '@shared/ui/wait-notice';
 import { Cooldown } from '@shared/utils/cooldown';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 
 /**
@@ -20,7 +21,7 @@ import { valueOf } from '@shared/utils/resource';
  */
 @Component({
   selector: 'app-email-form',
-  imports: [FormsModule, TranslatePipe, StateView, WaitNotice, WhenPipe],
+  imports: [FormsModule, TranslatePipe, StateView, WaitNotice, WhenPipe, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card max-w-md space-y-4">
@@ -38,12 +39,12 @@ import { valueOf } from '@shared/utils/resource';
           <label class="label" for="new-email">{{ 'EMAIL_CHANGE.NEW' | translate }}</label>
           <input id="new-email" name="new-email" type="email" class="input" maxlength="254" autocomplete="email" [(ngModel)]="newEmail" />
           <p class="hint">{{ 'EMAIL_CHANGE.HINT' | translate }}</p>
-          @if (errors()['newEmail']; as m) { <p class="field-error" role="alert">{{ m | translate }}</p> }
+          @if (errors()['newEmail']; as m) { <p class="field-error" role="alert">{{ m | say }}</p> }
         </div>
         <div>
           <label class="label" for="email-password">{{ 'PASSWORD.CURRENT' | translate }}</label>
           <input id="email-password" name="email-password" type="password" class="input" maxlength="200" autocomplete="current-password" [(ngModel)]="password" />
-          @if (errors()['currentPassword']; as m) { <p class="field-error" role="alert">{{ m | translate }}</p> }
+          @if (errors()['currentPassword']; as m) { <p class="field-error" role="alert">{{ m | say }}</p> }
         </div>
         <app-wait-notice [seconds]="cooldown.left()" />
         <div class="flex justify-end">
@@ -68,7 +69,7 @@ export class EmailForm {
   protected newEmail = '';
   protected password = '';
   protected readonly busy = signal(false);
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly cooldown = new Cooldown();
 
   protected send(): void {

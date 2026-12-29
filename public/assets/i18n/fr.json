@@ -498,6 +498,28 @@
     "OTHER": "Autre",
     "WELLNESS": "Bien-être"
   },
+  "FIELD": {
+    "AMOUNT_MAX": "{{max}} MAD au maximum.",
+    "BYTES_MAX": "Trop long : {{max}} caractères au maximum, une lettre accentuée compte pour deux.",
+    "COUNTRY": "Un code de pays en 2 lettres, comme MA ou FR.",
+    "EMAIL": "Cette adresse email n’est pas valable.",
+    "GONE": "Ce choix n’existe plus : rechargez la page.",
+    "LANGUAGE": "Des codes de langue comme fr, en ou ar.",
+    "LENGTH_MAX": "{{max}} caractères au maximum.",
+    "LENGTH_MIN": "Au moins {{min}} caractères.",
+    "LENGTH_RANGE": "De {{min}} à {{max}} caractères.",
+    "LETTERS": "Il faut au moins une lettre.",
+    "MAX": "{{max}} au maximum.",
+    "MONTH": "Un mois, comme 2027-03.",
+    "MOROCCO": "Cette adresse doit se trouver au Maroc.",
+    "NOT_IN_LIST": "Choisir une valeur de la liste.",
+    "NOT_NEGATIVE": "Zéro ou plus.",
+    "RANGE": "De {{min}} à {{max}}.",
+    "REASON": "Écrire la raison.",
+    "REFUND_MAX": "{{amount}} au maximum.",
+    "REQUIRED": "À remplir.",
+    "TOO_LONG": "Trop long."
+  },
   "HISTORY": {
     "EMPTY": "Aucun changement enregistré.",
     "TITLE": "Historique"
@@ -559,8 +581,18 @@
   "LANDMARKS": {
     "ALL_CATEGORIES": "Toutes les catégories",
     "ALL_ZONES": "Toutes les zones",
+    "CSV_COLUMNS": "Colonnes manquantes : {{columns}}.",
+    "CSV_DECIMALS": "« {{value}} » a plus de 2 décimales.",
+    "CSV_EMPTY": "Le fichier est vide : la première ligne donne le nom des colonnes.",
     "CSV_HELP": "Format du fichier CSV",
+    "CSV_NOT_AMOUNT": "« {{value}} » n’est pas un montant en MAD.",
+    "CSV_NOT_BOOLEAN": "« {{value}} » : écrire true ou false.",
+    "CSV_NOT_NUMBER": "« {{value}} » n’est pas un nombre.",
+    "CSV_NOT_ONE_OF": "« {{value}} » ne fait pas partie de la liste : {{list}}.",
+    "CSV_NO_LINE": "Le fichier n’a que la ligne des colonnes, aucun site.",
     "CSV_TEXT": "Colonnes obligatoires : name, category, zone, latitude, longitude. Le prix est en MAD. Une ligne avec le même nom et la même zone qu'un site existant le met à jour. Si une ligne est fausse, rien n'est importé.",
+    "CSV_TOO_MANY": "{{max}} sites au maximum par fichier : partagez-le en plusieurs.",
+    "CSV_TWICE": "Même nom et même zone que la ligne {{line}}.",
     "EMPTY": "Aucun site ne correspond.",
     "FILE_TOO_LARGE": "Le fichier dépasse 10 Mo.",
     "IMPORT": "Importer un CSV",
@@ -1185,6 +1217,17 @@
     "PERMISSIONS_HINT": "Celles de votre niveau, avec ce qu'un super administrateur vous a accordé ou retiré.",
     "SUPPORT_INBOX": "En tant qu'agent du support, vous avez aussi la boîte du support.",
     "TITLE": "Mon profil"
+  },
+  "PUBLISH_PROBLEM": {
+    "CITY": "Indiquer la ville",
+    "CUSTOMS_DESCRIPTION": "Décrire le produit pour la douane, en anglais",
+    "CUSTOMS_MATERIAL": "Indiquer la matière principale pour la douane, en anglais",
+    "DURATION": "Indiquer la durée",
+    "HS_CODE": "Indiquer le code douanier, pour livrer à l’étranger",
+    "MAX_PARTICIPANTS": "Indiquer le nombre de places par séance",
+    "MEETING_POINT": "Indiquer le point de rendez-vous",
+    "NO_OPTION": "Activer la vente, l’atelier, ou les deux",
+    "PRICE_PER_PERSON": "Indiquer le prix par personne"
   },
   "PURPOSE": {
     "BOOKING": "Réservation",

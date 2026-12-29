@@ -15,10 +15,12 @@ import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fullName } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { ExperienceDetails } from './experience-details';
 import { ListingState } from './listing-state';
 import { ProductDetails } from './product-details';
+import { problemKeys } from './publish-problems';
 
 /**
  * One product or one experience (`kind`, from the route), as its owner wrote it. Staff hide it
@@ -123,7 +125,7 @@ import { ProductDetails } from './product-details';
               <h2 class="section-title">{{ 'LISTING.MISSING' | translate }}</h2>
               <p class="hint">{{ (l.status === 'PUBLISHED' ? 'LISTING.MISSING_PUBLISHED' : 'LISTING.MISSING_HINT') | translate }}</p>
               <ul class="mt-2 list-disc space-y-1 ps-5 text-sm" lang="en">
-                @for (problem of l.publishProblems; track problem) { <li>{{ problem }}</li> }
+                @for (problem of problemKeys(l.publishProblems); track problem) { <li>{{ problem | translate }}</li> }
               </ul>
             </section>
           }
@@ -199,7 +201,8 @@ export class ListingPage {
 
   protected readonly asking = signal(false);
   protected readonly busy = signal(false);
-  protected readonly refused = signal('');
+  protected readonly problemKeys = problemKeys;
+  protected readonly refused = signal<Message>('');
   protected readonly nameOf = listingName;
   protected readonly fullName = fullName;
   protected readonly teamView = TEAM_VIEW;

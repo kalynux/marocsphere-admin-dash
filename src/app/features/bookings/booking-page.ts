@@ -9,13 +9,14 @@ import { ACTIVE_BOOKING, AdminBooking, REFUNDABLE_BOOKING } from '@core/models/a
 import { OperationsService } from '@core/services/operations.service';
 import { History } from '@shared/ui/history';
 import { Icon } from '@shared/ui/icon';
-import { DurationPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
+import { DurationPipe, MadPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { addressLines, fromCentimes, toCentimes } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status-styles';
 
@@ -25,7 +26,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DurationPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DurationPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/bookings" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'BOOKINGS.TITLE' | translate }}</a>
@@ -155,7 +156,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
           <app-reason-dialog title="BOOKING.REFUND_TITLE" text="BOOKING.REFUND_TEXT" [params]="{ left: (left() | mad) }" action="BOOKING.REFUND" hint="BOOKING.REFUND_HINT" [needsReason]="true" [ready]="refundValid()" [busy]="busy()" (confirm)="refund($event)" (cancel)="dialog.set(null)">
             <label class="label mt-4" for="amount">{{ 'BOOKING.REFUND_AMOUNT' | translate }}</label>
             <input id="amount" class="input" inputmode="decimal" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
-            @if (amountError()) { <p class="field-error">{{ amountError() }}</p> }
+            @if (amountError()) { <p class="field-error">{{ amountError() | say }}</p> }
           </app-reason-dialog>
         }
       }
@@ -208,7 +209,7 @@ export class BookingPage {
   protected readonly dialog = signal<'cancel' | 'refund' | null>(null);
   protected readonly busy = signal(false);
   protected readonly amount = signal('');
-  protected readonly amountError = signal('');
+  protected readonly amountError = signal<Message>('');
   protected readonly refundValid = computed(() => {
     const c = toCentimes(this.amount());
     return c !== null && c >= 1 && c <= this.left();

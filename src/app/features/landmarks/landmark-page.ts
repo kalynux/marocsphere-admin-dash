@@ -9,11 +9,13 @@ import { Access } from '@core/auth/access';
 import { LANDMARK_CATEGORIES, Landmark, LandmarkRequest } from '@core/models/admin';
 import { ContentService } from '@core/services/content.service';
 import { Icon } from '@shared/ui/icon';
+import { SayPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fromCentimes, numberOrNull, textOrNull, toCentimes } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 
 /** 100,000 MAD, the most the API takes. */
@@ -52,7 +54,7 @@ function draftOf(l: Landmark | null): Draft {
 /** One landmark to create, change or delete. A `PUT` replaces every field. */
 @Component({
   selector: 'app-landmark-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, ReasonDialog, StateView],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, ReasonDialog, StateView, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/landmarks" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'LANDMARKS.TITLE' | translate }}</a>
@@ -68,7 +70,7 @@ function draftOf(l: Landmark | null): Draft {
           <div class="sm:col-span-2">
             <label class="label" for="name">{{ 'LANDMARK.NAME' | translate }}</label>
             <input id="name" name="name" class="input" maxlength="150" required [(ngModel)]="d.name" />
-            @if (err('name')) { <p class="field-error">{{ err('name') }}</p> }
+            @if (err('name')) { <p class="field-error">{{ err('name') | say }}</p> }
             @if (exists()) { <p class="field-error">{{ 'LANDMARK.ERROR_EXISTS' | translate }}</p> }
           </div>
           <div>
@@ -82,17 +84,17 @@ function draftOf(l: Landmark | null): Draft {
             <input id="zone" name="zone" class="input" maxlength="80" required list="zones" autocomplete="off" [(ngModel)]="d.zone" />
             <datalist id="zones">@for (z of zones(); track z.zone) { <option [value]="z.zone"></option> }</datalist>
             <p class="hint">{{ 'LANDMARK.ZONE_HINT' | translate }}</p>
-            @if (err('zone')) { <p class="field-error">{{ err('zone') }}</p> }
+            @if (err('zone')) { <p class="field-error">{{ err('zone') | say }}</p> }
           </div>
           <div>
             <label class="label" for="lat">{{ 'LANDMARK.LATITUDE' | translate }}</label>
             <input id="lat" name="lat" class="input" inputmode="decimal" required [(ngModel)]="d.latitude" />
-            @if (err('latitude')) { <p class="field-error">{{ err('latitude') }}</p> }
+            @if (err('latitude')) { <p class="field-error">{{ err('latitude') | say }}</p> }
           </div>
           <div>
             <label class="label" for="lng">{{ 'LANDMARK.LONGITUDE' | translate }}</label>
             <input id="lng" name="lng" class="input" inputmode="decimal" required [(ngModel)]="d.longitude" />
-            @if (err('longitude')) { <p class="field-error">{{ err('longitude') }}</p> }
+            @if (err('longitude')) { <p class="field-error">{{ err('longitude') | say }}</p> }
           </div>
           @if (mapUrl(); as url) {
             <a class="text-sm font-semibold text-primary hover:underline sm:col-span-2" [href]="url" target="_blank" rel="noopener noreferrer">{{ 'LANDMARK.SEE_ON_MAP' | translate }}</a>
@@ -102,7 +104,7 @@ function draftOf(l: Landmark | null): Draft {
             <input id="fee" name="fee" class="input" inputmode="decimal" [(ngModel)]="d.entryFee" />
             <p class="hint">{{ 'LANDMARK.FEE_HINT' | translate }}</p>
             @if (feeWrong()) { <p class="field-error">{{ 'LANDMARK.ERROR_FEE' | translate }}</p> }
-            @if (err('entryFee')) { <p class="field-error">{{ err('entryFee') }}</p> }
+            @if (err('entryFee')) { <p class="field-error">{{ err('entryFee') | say }}</p> }
           </div>
           <label class="flex items-center gap-2 self-end text-sm"><input type="checkbox" name="unesco" [(ngModel)]="d.unesco" /> {{ 'LANDMARK.UNESCO' | translate }}</label>
           <div class="sm:col-span-2">
@@ -159,7 +161,7 @@ export class LandmarkPage {
   });
   protected readonly categories = LANDMARK_CATEGORIES;
   protected d: Draft = draftOf(null);
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly exists = signal(false);
   protected readonly feeWrong = signal(false);
   private readonly zoneList = rxResource({ stream: () => this.content.zones() });
@@ -180,7 +182,7 @@ export class LandmarkPage {
     });
   }
 
-  protected err(field: string): string {
+  protected err(field: string): Message {
     return this.errors()[field] ?? '';
   }
 

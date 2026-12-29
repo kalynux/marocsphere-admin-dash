@@ -7,10 +7,12 @@ import { Access } from '@core/auth/access';
 import { Session } from '@core/auth/session';
 import { STAFF_PASSWORD_MIN } from '@core/models/account';
 import { AccountService } from '@core/services/account.service';
+import { SayPipe } from '@shared/ui/pipes';
 import { WaitNotice } from '@shared/ui/wait-notice';
 import { Cooldown } from '@shared/utils/cooldown';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { linkToken } from '@shared/utils/link-token';
+import { Message } from '@shared/utils/message';
 import { AuthCard } from './auth-card';
 
 /**
@@ -19,7 +21,7 @@ import { AuthCard } from './auth-card';
  */
 @Component({
   selector: 'app-reset-password-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, AuthCard, WaitNotice],
+  imports: [FormsModule, RouterLink, TranslatePipe, AuthCard, WaitNotice, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-card title="PASSWORD_RESET.RESET_TITLE">
@@ -38,7 +40,7 @@ import { AuthCard } from './auth-card';
               <label class="label" for="next">{{ 'PASSWORD.NEW' | translate }}</label>
               <input id="next" name="next" type="password" class="input" autocomplete="new-password" maxlength="72" required [(ngModel)]="next" />
               <p class="hint">{{ 'PASSWORD.RULE' | translate: { min } }}</p>
-              @if (fieldError()) { <p class="field-error" role="alert">{{ fieldError() }}</p> }
+              @if (fieldError()) { <p class="field-error" role="alert">{{ fieldError() | say }}</p> }
             </div>
             <div>
               <label class="label" for="again">{{ 'PASSWORD.AGAIN' | translate }}</label>
@@ -74,7 +76,7 @@ export class ResetPasswordPage {
   protected again = '';
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly fieldError = signal('');
+  protected readonly fieldError = signal<Message>('');
   protected readonly cooldown = new Cooldown();
 
   constructor() {

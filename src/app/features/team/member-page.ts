@@ -12,13 +12,14 @@ import { ManagedAccount } from '@core/models/account';
 import { StaffMember, SupportAgent } from '@core/models/admin';
 import { StaffService } from '@core/services/staff.service';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fullName, textOrNull } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { AccountEmail } from '../accounts/account-email';
 import { accountStatusClasses } from '@shared/utils/status-styles';
@@ -29,7 +30,7 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
  */
 @Component({
   selector: 'app-member-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, Icon, DayPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, Icon, DayPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/team" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'TEAM.TITLE' | translate }}</a>
@@ -87,17 +88,17 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
               <div>
                 <label class="label" for="first">{{ 'ACCOUNT.FIRST_NAME' | translate }}</label>
                 <input id="first" name="first" class="input" maxlength="80" required [(ngModel)]="form.firstName" />
-                @if (err('firstName')) { <p class="field-error">{{ err('firstName') }}</p> }
+                @if (err('firstName')) { <p class="field-error">{{ err('firstName') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="last">{{ 'ACCOUNT.LAST_NAME' | translate }}</label>
                 <input id="last" name="last" class="input" maxlength="80" required [(ngModel)]="form.lastName" />
-                @if (err('lastName')) { <p class="field-error">{{ err('lastName') }}</p> }
+                @if (err('lastName')) { <p class="field-error">{{ err('lastName') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
                 <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="form.phone" />
-                @if (err('phone')) { <p class="field-error">{{ err('phone') }}</p> }
+                @if (err('phone')) { <p class="field-error">{{ err('phone') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -196,7 +197,7 @@ export class MemberPage {
   });
 
   protected form = { firstName: '', lastName: '', phone: '', preferredLanguage: 'fr', specialty: '', coverageArea: '' };
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly saving = signal(false);
   protected readonly busy = signal(false);
   protected readonly dialog = signal<'suspend' | 'close' | null>(null);
@@ -224,7 +225,7 @@ export class MemberPage {
     return !!m && mayActOn(this.access.permissions(), m.role, action, this.self());
   }
 
-  protected err(path: string): string {
+  protected err(path: string): Message {
     const e = this.errors();
     return e[path] ?? e['account.' + path] ?? '';
   }

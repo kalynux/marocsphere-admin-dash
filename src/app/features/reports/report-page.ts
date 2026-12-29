@@ -14,6 +14,7 @@ import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { accountStatusClasses, reportActionClasses, reportStateClasses } from '@shared/utils/status-styles';
 import { Stars } from '../reviews/stars';
@@ -196,7 +197,7 @@ export class ReportPage {
   });
 
   protected readonly asking = signal<Decision | null>(null);
-  protected readonly refused = signal('');
+  protected readonly refused = signal<Message>('');
   protected readonly busy = signal(false);
   protected readonly teamView = TEAM_VIEW;
   protected readonly stateClasses = reportStateClasses;

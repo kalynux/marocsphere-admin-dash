@@ -96,14 +96,14 @@
             <div>
               <label class="label" for="email">{{ 'ACCOUNT.EMAIL' | translate }}</label>
               <input id="email" name="email" type="email" class="input" maxlength="254" autocomplete="off" required [(ngModel)]="draft.account.email" />
-              @if (err('account.email')) { <p class="field-error">{{ err('account.email') }}</p> }
+              @if (err('account.email')) { <p class="field-error">{{ err('account.email') | say }}</p> }
             </div>
             @if (kind() !== 'dmcs') {
               <div>
                 <label class="label" for="password">{{ 'ACCOUNT.FIRST_PASSWORD' | translate }}</label>
                 <input id="password" name="password" type="password" class="input" minlength="8" maxlength="72" autocomplete="new-password" required [(ngModel)]="draft.account.password" />
                 <p class="hint">{{ 'ACCOUNT.FIRST_PASSWORD_HINT' | translate }}</p>
-                @if (err('account.password')) { <p class="field-error">{{ err('account.password') }}</p> }
+                @if (err('account.password')) { <p class="field-error">{{ err('account.password') | say }}</p> }
               </div>
             } @else {
               <p class="hint self-end">{{ 'ACCOUNT.DMC_NO_LOGIN' | translate }}</p>
@@ -112,23 +112,23 @@
           <div>
             <label class="label" for="first">{{ 'ACCOUNT.FIRST_NAME' | translate }}</label>
             <input id="first" name="first" class="input" maxlength="80" required [(ngModel)]="draft.account.firstName" />
-            @if (err('account.firstName')) { <p class="field-error">{{ err('account.firstName') }}</p> }
+            @if (err('account.firstName')) { <p class="field-error">{{ err('account.firstName') | say }}</p> }
           </div>
           <div>
             <label class="label" for="last">{{ 'ACCOUNT.LAST_NAME' | translate }}</label>
             <input id="last" name="last" class="input" maxlength="80" required [(ngModel)]="draft.account.lastName" />
-            @if (err('account.lastName')) { <p class="field-error">{{ err('account.lastName') }}</p> }
+            @if (err('account.lastName')) { <p class="field-error">{{ err('account.lastName') | say }}</p> }
           </div>
           <div>
             <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
             <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="draft.account.phone" />
-            @if (err('account.phone')) { <p class="field-error">{{ err('account.phone') }}</p> }
+            @if (err('account.phone')) { <p class="field-error">{{ err('account.phone') | say }}</p> }
           </div>
           <div>
             <label class="label" for="nat">{{ 'ACCOUNT.NATIONALITY' | translate }}</label>
             <input id="nat" name="nat" class="input" maxlength="80" placeholder="MA" [(ngModel)]="draft.account.nationality" />
             <p class="hint">{{ 'ACCOUNT.NATIONALITY_HINT' | translate }}</p>
-            @if (err('account.nationality')) { <p class="field-error">{{ err('account.nationality') }}</p> }
+            @if (err('account.nationality')) { <p class="field-error">{{ err('account.nationality') | say }}</p> }
           </div>
           <div>
             <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -177,7 +177,7 @@
                   @for (c of crafts; track c) { <option [value]="c">{{ 'CRAFT.' + c | translate }}</option> }
                 </select>
                 @if (draft.artisan.craftCategory === 'OTHER') { <p class="hint">{{ 'ACCOUNT.CRAFT_OTHER_HINT' | translate }}</p> }
-                @if (err('profile.craftCategory')) { <p class="field-error">{{ err('profile.craftCategory') | translate }}</p> }
+                @if (err('profile.craftCategory')) { <p class="field-error">{{ err('profile.craftCategory') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="acity">{{ 'ACCOUNT.CITY' | translate }}</label>
@@ -195,13 +195,13 @@
                   }
                   <option value="NEW">{{ 'ACCOUNT.NEW_COOPERATIVE' | translate }}</option>
                 </select>
-                @if (err('profile.cooperativeId')) { <p class="field-error">{{ err('profile.cooperativeId') }}</p> }
+                @if (err('profile.cooperativeId')) { <p class="field-error">{{ err('profile.cooperativeId') | say }}</p> }
               </div>
               @if (draft.artisan.cooperative === 'NEW') {
                 <div>
                   <label class="label" for="coopname">{{ 'ACCOUNT.COOPERATIVE_NAME' | translate }}</label>
                   <input id="coopname" name="coopname" class="input" maxlength="120" required [(ngModel)]="draft.artisan.cooperativeName" />
-                  @if (err('profile.cooperativeName')) { <p class="field-error">{{ err('profile.cooperativeName') }}</p> }
+                  @if (err('profile.cooperativeName')) { <p class="field-error">{{ err('profile.cooperativeName') | say }}</p> }
                 </div>
               }
               <div class="sm:col-span-2">
@@ -233,13 +233,13 @@
               <div>
                 <label class="label" for="licence">{{ 'ACCOUNT.LICENCE' | translate }}</label>
                 <input id="licence" name="licence" class="input" maxlength="60" [(ngModel)]="draft.guide.licenseNumber" />
-                @if (err('profile.licenseNumber')) { <p class="field-error">{{ err('profile.licenseNumber') }}</p> }
+                @if (err('profile.licenseNumber')) { <p class="field-error">{{ err('profile.licenseNumber') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="langs">{{ 'ACCOUNT.LANGUAGES' | translate }}</label>
                 <input id="langs" name="langs" class="input" placeholder="fr, en, ar" [(ngModel)]="draft.guide.languages" />
                 <p class="hint">{{ 'ACCOUNT.LANGUAGES_HINT' | translate }}</p>
-                @if (err('profile.languages')) { <p class="field-error">{{ err('profile.languages') }}</p> }
+                @if (err('profile.languages')) { <p class="field-error">{{ err('profile.languages') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="specs">{{ 'ACCOUNT.SPECIALTIES' | translate }}</label>
@@ -273,7 +273,7 @@
               <div>
                 <label class="label" for="score">{{ 'ACCOUNT.CERTIFICATION_SCORE' | translate }}</label>
                 <input id="score" name="score" type="number" min="0" max="5" step="0.1" class="input" [(ngModel)]="draft.guide.certificationScore" />
-                @if (err('certificationScore')) { <p class="field-error">{{ err('certificationScore') }}</p> }
+                @if (err('certificationScore')) { <p class="field-error">{{ err('certificationScore') | say }}</p> }
               </div>
             </fieldset>
           </section>
@@ -285,7 +285,7 @@
               <div>
                 <label class="label" for="company">{{ 'ACCOUNT.COMPANY' | translate }}</label>
                 <input id="company" name="company" class="input" maxlength="120" required [(ngModel)]="draft.dmc.companyName" />
-                @if (err('profile.companyName')) { <p class="field-error">{{ err('profile.companyName') }}</p> }
+                @if (err('profile.companyName')) { <p class="field-error">{{ err('profile.companyName') | say }}</p> }
               </div>
               <div>
                 <label class="label" for="coverage">{{ 'ACCOUNT.COVERAGE' | translate }}</label>
@@ -304,7 +304,7 @@
             @for (d of dmcs(); track d.id) { <option [value]="d.id">{{ d.companyName }}</option> }
           </select>
           <p class="hint">{{ 'ACCOUNT.DMC_HINT' | translate }}</p>
-          @if (err('dmcId')) { <p class="field-error">{{ err('dmcId') }}</p> }
+          @if (err('dmcId')) { <p class="field-error">{{ err('dmcId') | say }}</p> }
         </section>
       }
     </fieldset>

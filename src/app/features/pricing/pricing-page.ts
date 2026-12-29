@@ -8,11 +8,12 @@ import { ApiError } from '@core/api/api-error';
 import { InsightsService } from '@core/services/insights.service';
 import { Platform } from '@core/services/platform.service';
 import { LineChart, LinePoint } from '@shared/ui/charts/line-chart';
-import { LabelPipe, MadPipe, labelOf } from '@shared/ui/pipes';
+import { LabelPipe, MadPipe, SayPipe, labelOf } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { formatMad, localeOf, toCentimes } from '@shared/utils/format';
 import { currentLang } from '@shared/utils/lang';
+import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 
 function month(offset: number): string {
@@ -45,7 +46,7 @@ function isOff(e: unknown): boolean {
  */
 @Component({
   selector: 'app-pricing-page',
-  imports: [FormsModule, TranslatePipe, LineChart, LabelPipe, MadPipe, StateView],
+  imports: [FormsModule, TranslatePipe, LineChart, LabelPipe, MadPipe, StateView, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'PRICING.TITLE' | translate }}</h1>
@@ -68,21 +69,21 @@ function isOff(e: unknown): boolean {
           <select id="city" name="city" class="input" [(ngModel)]="form.city">
             @for (c of cities(); track c) { <option [value]="c">{{ c }}</option> }
           </select>
-          @if (errors()['city']) { <p class="field-error">{{ errors()['city'] }}</p> }
+          @if (errors()['city']) { <p class="field-error">{{ errors()['city'] | say }}</p> }
         </div>
         <div>
           <label class="label" for="category">{{ 'PRICING.CATEGORY' | translate }}</label>
           <select id="category" name="category" class="input" [ngModel]="form.category" (ngModelChange)="setCategory($event)">
             @for (c of categories(); track c.name) { <option [value]="c.name">{{ c.name | label: 'PRICE_CATEGORY.' }}</option> }
           </select>
-          @if (errors()['category']) { <p class="field-error">{{ errors()['category'] }}</p> }
+          @if (errors()['category']) { <p class="field-error">{{ errors()['category'] | say }}</p> }
         </div>
         <div>
           <label class="label" for="item">{{ 'PRICING.ITEM' | translate }}</label>
           <select id="item" name="item" class="input" [(ngModel)]="form.item">
             @for (i of items(); track i) { <option [value]="i">{{ i | label: 'PRICE_ITEM.' }}</option> }
           </select>
-          @if (errors()['item']) { <p class="field-error">{{ errors()['item'] }}</p> }
+          @if (errors()['item']) { <p class="field-error">{{ errors()['item'] | say }}</p> }
         </div>
         <div>
           <label class="label" for="tier">{{ 'PRICING.TIER' | translate }}</label>
@@ -93,21 +94,21 @@ function isOff(e: unknown): boolean {
         <div>
           <label class="label" for="from">{{ 'PRICING.FROM' | translate }}</label>
           <input id="from" name="from" type="month" class="input" required [(ngModel)]="form.from" />
-          @if (errors()['from']) { <p class="field-error">{{ errors()['from'] }}</p> }
+          @if (errors()['from']) { <p class="field-error">{{ errors()['from'] | say }}</p> }
         </div>
         <div>
           <label class="label" for="to">{{ 'PRICING.TO' | translate }}</label>
           <input id="to" name="to" type="month" class="input" required [(ngModel)]="form.to" />
           @if (problem() === 'order') { <p class="field-error">{{ 'PRICING.ORDER_INVALID' | translate }}</p> }
           @if (problem() === 'length') { <p class="field-error">{{ 'PRICING.LENGTH_INVALID' | translate }}</p> }
-          @if (errors()['to']) { <p class="field-error">{{ errors()['to'] }}</p> }
+          @if (errors()['to']) { <p class="field-error">{{ errors()['to'] | say }}</p> }
         </div>
         <div>
           <label class="label" for="ref">{{ 'PRICING.REFERENCE' | translate }}</label>
           <input id="ref" name="ref" class="input" inputmode="decimal" [(ngModel)]="form.reference" />
           <p class="hint">{{ 'PRICING.REFERENCE_HINT' | translate }}</p>
           @if (problem() === 'reference') { <p class="field-error">{{ 'PRICING.REFERENCE_INVALID' | translate }}</p> }
-          @if (errors()['referencePrice']) { <p class="field-error">{{ errors()['referencePrice'] }}</p> }
+          @if (errors()['referencePrice']) { <p class="field-error">{{ errors()['referencePrice'] | say }}</p> }
         </div>
         <div class="flex items-end">
           <button type="submit" class="btn-primary w-full" [disabled]="loading()">{{ (loading() ? 'COMMON.LOADING' : 'PRICING.SHOW') | translate }}</button>
@@ -173,7 +174,7 @@ export class PricingPage {
   protected readonly result = signal<PriceEvolution | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly problem = signal<PricingProblem | null>(null);
   /** How sure the service is of the months it gave, in percent. */
   protected readonly confidence = computed(() => {

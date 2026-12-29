@@ -4,15 +4,17 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/api/api-error';
 import { STAFF_PASSWORD_MIN } from '@core/models/account';
 import { AccountService } from '@core/services/account.service';
+import { SayPipe } from '@shared/ui/pipes';
 import { Toasts } from '@shared/ui/toast';
 import { WaitNotice } from '@shared/ui/wait-notice';
 import { Cooldown } from '@shared/utils/cooldown';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
+import { Message } from '@shared/utils/message';
 
 /** Changing the password signs out every other browser; this one stays signed in. */
 @Component({
   selector: 'app-password-form',
-  imports: [FormsModule, TranslatePipe, WaitNotice],
+  imports: [FormsModule, TranslatePipe, WaitNotice, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="card max-w-md space-y-4" (ngSubmit)="save()">
@@ -26,7 +28,7 @@ import { errorKey, fieldErrors } from '@shared/utils/errors';
         <label class="label" for="next">{{ 'PASSWORD.NEW' | translate }}</label>
         <input id="next" name="next" type="password" class="input" autocomplete="new-password" maxlength="72" [(ngModel)]="next" />
         <p class="hint">{{ 'PASSWORD.RULE' | translate: { min } }}</p>
-        @if (errors()['newPassword']) { <p class="field-error">{{ errors()['newPassword'] }}</p> }
+        @if (errors()['newPassword']) { <p class="field-error">{{ errors()['newPassword'] | say }}</p> }
       </div>
       <div>
         <label class="label" for="again">{{ 'PASSWORD.AGAIN' | translate }}</label>
@@ -48,7 +50,7 @@ export class PasswordForm {
   protected next = '';
   protected again = '';
   protected readonly saving = signal(false);
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly wrong = signal(false);
   protected readonly min = STAFF_PASSWORD_MIN;
   protected readonly cooldown = new Cooldown();

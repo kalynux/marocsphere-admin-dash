@@ -1,6 +1,7 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { formatDate, formatDateTime, formatDuration, formatMad, formatWait, localeOf } from '../utils/format';
+import { Message, messageText } from '../utils/message';
 
 // Impure: they follow the interface language, which can change while a page is open.
 
@@ -55,6 +56,15 @@ export class WaitPipe extends LocalePipe implements PipeTransform {
 export class DurationPipe implements PipeTransform {
   transform(minutes: number | null | undefined): string {
     return formatDuration(minutes);
+  }
+}
+
+/** A message with its values, in the interface language: `{{ errors()['city'] | say }}`. */
+@Pipe({ name: 'say', pure: false })
+export class SayPipe implements PipeTransform {
+  private readonly translate = inject(TranslateService);
+  transform(message: Message | null | undefined): string {
+    return messageText(message, this.translate);
   }
 }
 

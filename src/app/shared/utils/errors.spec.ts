@@ -22,8 +22,8 @@ describe('errorKey', () => {
 });
 
 describe('fieldErrors', () => {
-  it('reads field messages of a validation error only', () => {
-    expect(fieldErrors(apiError(400, 'VALIDATION_ERROR', { fields: { 'account.email': 'bad' } }))).toEqual({ 'account.email': 'bad' });
+  it('reads field messages of a validation error only, in our own words', () => {
+    expect(fieldErrors(apiError(400, 'VALIDATION_ERROR', { fields: { 'account.email': 'Email is not valid' } }))).toEqual({ 'account.email': 'FIELD.EMAIL' });
     expect(fieldErrors(apiError(409, 'CONFLICT', { fields: { x: 'y' } }))).toEqual({});
   });
 });

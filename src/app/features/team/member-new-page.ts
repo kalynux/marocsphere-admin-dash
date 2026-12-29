@@ -9,9 +9,11 @@ import { createPermission } from '@core/auth/staff-rules';
 import { STAFF_PASSWORD_MIN, STAFF_ROLES, StaffRole } from '@core/models/account';
 import { StaffService } from '@core/services/staff.service';
 import { Icon } from '@shared/ui/icon';
+import { SayPipe } from '@shared/ui/pipes';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { textOrNull } from '@shared/utils/format';
+import { Message } from '@shared/utils/message';
 
 
 /**
@@ -20,7 +22,7 @@ import { textOrNull } from '@shared/utils/format';
  */
 @Component({
   selector: 'app-member-new-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/team" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'TEAM.TITLE' | translate }}</a>
@@ -40,28 +42,28 @@ import { textOrNull } from '@shared/utils/format';
             <label class="label" for="email">{{ 'ACCOUNT.EMAIL' | translate }}</label>
             <input id="email" name="email" type="email" class="input" maxlength="254" autocomplete="off" required [(ngModel)]="form.email" />
             @if (taken()) { <p class="field-error">{{ 'ERRORS.EMAIL_TAKEN' | translate }}</p> }
-            @if (err('email')) { <p class="field-error">{{ err('email') }}</p> }
+            @if (err('email')) { <p class="field-error">{{ err('email') | say }}</p> }
           </div>
           <div>
             <label class="label" for="password">{{ 'ACCOUNT.FIRST_PASSWORD' | translate }}</label>
             <input id="password" name="password" type="password" class="input" maxlength="72" autocomplete="new-password" required [(ngModel)]="form.password" />
             <p class="hint">{{ 'TEAM.PASSWORD_HINT' | translate: { min: minPassword } }}</p>
-            @if (err('password')) { <p class="field-error">{{ err('password') }}</p> }
+            @if (err('password')) { <p class="field-error">{{ err('password') | say }}</p> }
           </div>
           <div>
             <label class="label" for="first">{{ 'ACCOUNT.FIRST_NAME' | translate }}</label>
             <input id="first" name="first" class="input" maxlength="80" required [(ngModel)]="form.firstName" />
-            @if (err('firstName')) { <p class="field-error">{{ err('firstName') }}</p> }
+            @if (err('firstName')) { <p class="field-error">{{ err('firstName') | say }}</p> }
           </div>
           <div>
             <label class="label" for="last">{{ 'ACCOUNT.LAST_NAME' | translate }}</label>
             <input id="last" name="last" class="input" maxlength="80" required [(ngModel)]="form.lastName" />
-            @if (err('lastName')) { <p class="field-error">{{ err('lastName') }}</p> }
+            @if (err('lastName')) { <p class="field-error">{{ err('lastName') | say }}</p> }
           </div>
           <div>
             <label class="label" for="phone">{{ 'ACCOUNT.PHONE' | translate }}</label>
             <input id="phone" name="phone" type="tel" class="input" maxlength="30" [(ngModel)]="form.phone" />
-            @if (err('phone')) { <p class="field-error">{{ err('phone') }}</p> }
+            @if (err('phone')) { <p class="field-error">{{ err('phone') | say }}</p> }
           </div>
           <div>
             <label class="label" for="lang">{{ 'ACCOUNT.LANGUAGE' | translate }}</label>
@@ -106,7 +108,7 @@ export class MemberNewPage {
   protected readonly role = signal<StaffRole>(this.roles()[0] ?? 'SUPPORT');
   protected readonly minPassword = STAFF_PASSWORD_MIN;
   protected form = { email: '', password: '', firstName: '', lastName: '', phone: '', preferredLanguage: 'fr', specialty: '', coverageArea: '' };
-  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly errors = signal<Record<string, Message>>({});
   protected readonly taken = signal(false);
   protected readonly saving = signal(false);
 
@@ -115,7 +117,7 @@ export class MemberNewPage {
     return !!f.email.trim() && f.password.length >= this.minPassword && !!f.firstName.trim() && !!f.lastName.trim();
   }
 
-  protected err(field: string): string {
+  protected err(field: string): Message {
     return this.errors()['account.' + field] ?? '';
   }
 
