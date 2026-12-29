@@ -46,12 +46,13 @@ src/app/
 │   ├── models/     account, admin (the API's shapes)
 │   └── services/   accounts, staff, operations (bookings, orders, shipments), money
 │                   (payments, earnings, payouts), moderation (reviews), listings, reports,
-│                   content (landmarks, cooperatives), insights (stats, pricing, audit), inbox,
-│                   notifications, account, platform (what is simulated or turned off)
+│                   content (landmarks, cooperatives), community (posts, interest groups),
+│                   insights (stats, pricing, audit), inbox, notifications, account, platform (what is simulated or turned off)
 ├── features/       layout (shell), auth (sign-in, forgotten and new password, change of address),
 │                   overview (+ the money of a period), accounts, team (+ permission matrix),
 │                   inbox, notifications (support agents), bookings, orders, shipments, payments,
-│                   earnings, payouts, reports, listings (products and experiences), reviews
+│                   earnings, payouts, reports, listings (products and experiences), community
+│                   (posts and interest groups), reviews
 │                   (+ platform reviews), landmarks, cooperatives, pricing, audit, profile,
 │                   not-found
 ├── testing/        `open(Page, …)`: a page opened by the router, the test playing the API
@@ -101,7 +102,8 @@ src/app/
   app loads from. A new one is added there in the same release. No inline script. `ng serve` does
   not send it: check on the production build.
 - **What the owner turned off** (`GET /api/public/platform`, `disabled`) is hidden from everyone,
-  its address included (`featureGuard`).
+  its address included (`featureGuard`). The community is the exception (`COMMUNITY`): only the site
+  hides it, staff still see and moderate what is there.
 - **Translations**: every visible string is a key in `public/assets/i18n/{fr,en}.json`.
   Keys built at run time (`'ORDER_STATUS.' + status`) are listed in `scripts/check-i18n.mjs`
   (DYNAMIC), so the check sees them: add a new status there too. CI and the Dockerfile run it.

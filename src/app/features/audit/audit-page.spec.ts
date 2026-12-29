@@ -19,6 +19,7 @@ describe('the audit log', () => {
   it('names an action after its method and route', () => {
     expect(actionName('POST', '/api/admin/payouts/{id}/mark-paid')).toBe('POST_PAYOUTS_ID_MARK_PAID');
     expect(actionName('POST', '/api/admin/payouts')).toBe('POST_PAYOUTS');
+    expect(actionName('PUT', '/api/admin/community/groups/{id}/cover')).toBe('PUT_COMMUNITY_GROUPS_ID_COVER');
   });
 
   it('says what was done, readings included, and shows an unknown action as it is', async () => {
