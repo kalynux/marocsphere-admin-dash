@@ -34,7 +34,7 @@ const PERMISSIONS = [
   'LANDMARKS_VIEW', 'LANDMARKS_EDIT', 'LANDMARKS_IMPORT', 'COOPERATIVES_VIEW', 'COOPERATIVES_EDIT',
   'STATS_VIEW', 'PRICING_VIEW',
 ];
-// The pricing lists' own values (api-doc/pricing): shown translated, sent back as they are.
+// The pricing lists' own values (docs/admin/price-predictions.md): shown translated, sent back as they are.
 const PRICE_CATEGORIES = ['Restauration', 'Hebergement', 'Transport', 'Tourisme & Loisirs', 'Shopping'];
 const PRICE_ITEMS = [
   'Meal, Inexpensive Restaurant', 'Meal for 2, Mid-range Restaurant, Three-course', 'Hotel (3 stars)', 'Hotel (5 stars)',

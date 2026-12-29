@@ -6,8 +6,9 @@ ADMIN, ADMIN_DATA (read-only) and SUPPORT, plus DEVELOPER. What a member sees an
 their permissions (`GET /api/account/permissions`), not their role name; the support inbox is
 the one exception and belongs to the SUPPORT role. It talks only to
 [marocsphere-api](https://github.com/kalynux/marocsphere-api) under `/api/admin`,
-`/api/account` and `/api/support`; the API's `api-doc/` describes every endpoint, and
-`docs/ADMIN-PERMISSIONS.md` there lists the 45 permissions and who holds them by default.
+`/api/account` and `/api/support`; `docs/admin/` describes every endpoint (start with its `README.md` and
+`basics.md`), a copy of the API's folder of the same name: never edit it here, copy it again. Its
+`staff-and-permissions.md` lists the permissions and who holds them by default.
 
 Built at Step 4.3 of the restructure. The plan, decisions (D-n, this app's are D-71) and
 progress log live in the API repo: `docs/restructure/RESTRUCTURE-PLAN.md`. Ambiguity stops the
