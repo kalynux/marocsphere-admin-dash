@@ -350,6 +350,7 @@
     "SAVED": "Enregistré",
     "SAVING": "Enregistrement…",
     "SEARCH": "Rechercher",
+    "STAFF_READ": "Seule l’équipe lit cette raison.",
     "YES": "Oui"
   },
   "COOPERATIVES": {
@@ -879,7 +880,7 @@
     "MARKETPLACE": "La plateforme",
     "NO_BOOKINGS": "Aucune réservation pour le moment.",
     "OPEN_INBOX": "Ouvrir le support",
-    "QUEUE": "demandes attendent une réponse",
+    "QUEUE": "demande(s) en attente d’une réponse",
     "SHORTCUTS": "Accès rapides",
     "SUBTITLE": "L'administration de MarocSphere."
   },
@@ -1219,7 +1220,6 @@
     "REPORTS": "Qui l’a signalé",
     "REVIEW_STAYS": "L’avis reste sur le site quand son auteur est suspendu. Pour le retirer, masquez-le plutôt, puis suspendez le client depuis sa page.",
     "SINCE": "depuis le {{at}}",
-    "STAFF_READ": "Seule l’équipe lit cette raison.",
     "SUSPEND": "Suspendre le compte",
     "SUSPEND_ALREADY": "Ce compte est déjà suspendu ou fermé : cela classe seulement le signalement.",
     "SUSPEND_TEXT": "{{name}} est déconnecté partout tout de suite, et ce qu’il vend quitte le site. Ceux qui ont signalé apprennent qu’une mesure a été prise.",

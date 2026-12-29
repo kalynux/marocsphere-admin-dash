@@ -141,7 +141,7 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
 
       @switch (dialog()) {
         @case ('suspend') {
-          <app-reason-dialog title="ACCOUNT.SUSPEND_TITLE" [text]="m.role === 'SUPPORT' ? 'TEAM.SUSPEND_AGENT_TEXT' : 'TEAM.SUSPEND_TEXT'" action="ACCOUNT.SUSPEND" [askReason]="true" [busy]="busy()" (confirm)="suspend($event)" (cancel)="dialog.set(null)" />
+          <app-reason-dialog title="ACCOUNT.SUSPEND_TITLE" hint="COMMON.STAFF_READ" [text]="m.role === 'SUPPORT' ? 'TEAM.SUSPEND_AGENT_TEXT' : 'TEAM.SUSPEND_TEXT'" action="ACCOUNT.SUSPEND" [askReason]="true" [busy]="busy()" (confirm)="suspend($event)" (cancel)="dialog.set(null)" />
         }
         @case ('close') {
           <app-reason-dialog title="ACCOUNT.CLOSE_TITLE" [text]="m.role === 'SUPPORT' ? 'TEAM.CLOSE_AGENT_TEXT' : 'ACCOUNT.CLOSE_TEXT'" action="ACCOUNT.CLOSE" [danger]="true" [busy]="busy()" (confirm)="close()" (cancel)="dialog.set(null)" />

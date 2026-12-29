@@ -69,7 +69,7 @@ import { ProductDetails } from './product-details';
         <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ (products() ? 'LISTING.ARTISAN_NOT_SHOWN_TEXT' : 'LISTING.GUIDE_NOT_SHOWN_TEXT') | translate }}</p>
       }
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
           @if (l.images.length) {
             <section class="card">

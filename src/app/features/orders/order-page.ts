@@ -47,7 +47,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
         </div>
       </div>
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
           <section class="card overflow-x-auto">
             <h2 class="section-title">{{ 'ORDER.ITEMS' | translate }}</h2>

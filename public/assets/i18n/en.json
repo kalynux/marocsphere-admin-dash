@@ -350,6 +350,7 @@
     "SAVED": "Saved",
     "SAVING": "Saving…",
     "SEARCH": "Search",
+    "STAFF_READ": "Only staff read this reason.",
     "YES": "Yes"
   },
   "COOPERATIVES": {
@@ -879,7 +880,7 @@
     "MARKETPLACE": "The platform",
     "NO_BOOKINGS": "No bookings yet.",
     "OPEN_INBOX": "Open support",
-    "QUEUE": "requests waiting for an answer",
+    "QUEUE": "request(s) waiting for an answer",
     "SHORTCUTS": "Shortcuts",
     "SUBTITLE": "The MarocSphere administration."
   },
@@ -1219,7 +1220,6 @@
     "REPORTS": "Who reported it",
     "REVIEW_STAYS": "The review stays on the site when its author is suspended. To remove it, hide it instead, then suspend the client from their page.",
     "SINCE": "since {{at}}",
-    "STAFF_READ": "Only staff read this reason.",
     "SUSPEND": "Suspend the account",
     "SUSPEND_ALREADY": "This account is suspended or closed already: this only closes the case.",
     "SUSPEND_TEXT": "{{name}} is signed out everywhere at once, and what they sell leaves the site. The people who reported are told that action was taken.",

@@ -58,9 +58,9 @@
       <label class="flex items-center gap-1 text-sm text-muted-foreground">
         <app-icon name="globe" [size]="18" />
         <span class="sr-only">{{ 'SHELL.LANGUAGE' | translate }}</span>
-        <select class="bg-transparent text-sm outline-none" [value]="lang()" (change)="setLanguage($any($event.target).value)">
+        <select class="bg-transparent text-sm outline-none" (change)="setLanguage($any($event.target).value)">
           @for (l of languages; track l[0]) {
-            <option [value]="l[0]">{{ l[1] }}</option>
+            <option [value]="l[0]" [selected]="l[0] === lang()">{{ l[1] }}</option>
           }
         </select>
       </label>

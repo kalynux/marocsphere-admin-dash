@@ -34,7 +34,7 @@ const REFUSALS: Record<string, string> = {
     <h1 class="page-title">{{ 'INBOX.TITLE' | translate }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ 'INBOX.SUBTITLE' | translate }}</p>
 
-    <div class="mt-5 grid gap-4 lg:grid-cols-[22rem_1fr]">
+    <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[22rem_1fr]">
       <section class="flex min-h-0 flex-col" [class.max-lg:hidden]="!!selectedId()">
         <div class="flex gap-1 border-b border-border">
           @for (v of views; track v) {

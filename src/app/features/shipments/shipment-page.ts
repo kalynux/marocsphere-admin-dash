@@ -35,7 +35,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
           <button type="button" class="btn-secondary" [disabled]="busy()" (click)="refresh()"><app-icon name="refresh" [size]="18" /> {{ 'SHIPMENT.REFRESH' | translate }}</button>
         }
       </div>
-      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2">
           <h2 class="section-title">{{ 'SHIPMENT.EVENTS' | translate }}</h2>
           @if (!events().length) {

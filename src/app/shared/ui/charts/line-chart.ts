@@ -19,6 +19,8 @@ const PAD = { top: 16, right: 24, bottom: 28, left: 64 };
  */
 @Component({
   selector: 'app-line-chart',
+  // Not `inline`: its measured width would be 0.
+  host: { class: 'block' },
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

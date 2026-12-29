@@ -59,7 +59,7 @@ import { Stars } from './stars';
                   <button type="button" class="btn-ghost text-red-700" (click)="dialog.set({ kind: 'remove', review: r })">{{ 'COMMON.DELETE' | translate }}</button>
                 </div>
               </div>
-              <p class="mt-3 whitespace-pre-line text-sm">{{ r.comment }}</p>
+              <p class="mt-3 whitespace-pre-line break-words text-sm">{{ r.comment }}</p>
               @if (r.rejectionReason) { <p class="mt-2 text-xs text-muted-foreground">{{ 'PLATFORM_REVIEWS.REJECTED_BECAUSE' | translate }} {{ r.rejectionReason }}</p> }
             </li>
           }
