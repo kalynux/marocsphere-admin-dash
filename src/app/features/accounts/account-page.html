@@ -35,6 +35,9 @@
       }
     </div>
 
+    @if (!closed()) {
+      <app-account-email [account]="p.account" [editable]="!readOnly()" [confirmable]="kind() !== 'dmcs'" (changed)="accountChanged($event)" (stale)="res.reload()" />
+    }
     @if (p.account.status === 'SUSPENDED') {
       <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
         {{ 'ACCOUNT.SUSPENDED_ON' | translate: { at: (p.account.suspendedAt | when) } }}
@@ -123,7 +126,7 @@
           </div>
           <div>
             <label class="label" for="nat">{{ 'ACCOUNT.NATIONALITY' | translate }}</label>
-            <input id="nat" name="nat" class="input uppercase" maxlength="2" placeholder="MA" [(ngModel)]="draft.account.nationality" />
+            <input id="nat" name="nat" class="input" maxlength="80" placeholder="MA" [(ngModel)]="draft.account.nationality" />
             <p class="hint">{{ 'ACCOUNT.NATIONALITY_HINT' | translate }}</p>
             @if (err('account.nationality')) { <p class="field-error">{{ err('account.nationality') }}</p> }
           </div>
@@ -313,6 +316,27 @@
       </div>
     }
   </form>
+
+  @if (!creating() && (kind() === 'artisans' || kind() === 'guides')) {
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      @if (kind() === 'guides') {
+        <section class="card">
+          <h2 class="section-title">{{ 'PRIVATE_TOUR.TITLE' | translate }}</h2>
+          @let tour = asGuide().privateTour;
+          <p class="mt-2 text-sm">{{ (tour.enabled ? 'PRIVATE_TOUR.OFFERED' : 'PRIVATE_TOUR.NOT_OFFERED') | translate }}</p>
+          @if (tour.pricePerHour !== null) {
+            <dl class="mt-3 space-y-2 text-sm">
+              <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PRIVATE_TOUR.PRICE' | translate }}</dt><dd class="tabular-nums">{{ tour.pricePerHour | mad }}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PRIVATE_TOUR.LENGTH' | translate }}</dt><dd class="tabular-nums">{{ 'PRIVATE_TOUR.HOURS' | translate: { min: tour.minHours ?? '–', max: tour.maxHours ?? '–' } }}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'LISTING.NOTICE' | translate }}</dt><dd>{{ 'LISTING.HOURS' | translate: { n: tour.minNoticeHours ?? '–' } }}</dd></div>
+            </dl>
+          }
+          <p class="hint">{{ 'PRIVATE_TOUR.HINT' | translate }}</p>
+        </section>
+      }
+      <app-partner-place [point]="kind() === 'guides' ? asGuide().visitPoint : asArtisan().visitPoint" />
+    </div>
+  }
 
   @switch (dialog()) {
     @case ('suspend') {

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
+import { ManagedAccount } from '../models/account';
 import { AccountKind, AnyProfile } from '../models/admin';
 
 /**
@@ -34,6 +35,16 @@ export class AccountsService {
 
   reactivate<T extends AnyProfile>(kind: AccountKind, id: string): Observable<T> {
     return this.api.post<T>(`/admin/${kind}/${id}/reactivate`);
+  }
+
+  /** Confirms the address without its link, for any account by its `userId`. Nobody gets a mail. */
+  confirmEmail(userId: string): Observable<ManagedAccount> {
+    return this.api.put<ManagedAccount>(`/admin/accounts/${userId}/email-verified`, null);
+  }
+
+  /** Forgets that the address was refused. If it still does not exist, the next mail says so again. */
+  sendMailsAgain(userId: string): Observable<ManagedAccount> {
+    return this.api.delete<ManagedAccount>(`/admin/accounts/${userId}/email-undeliverable`);
   }
 
   /** Closes and anonymises: cannot be undone. */

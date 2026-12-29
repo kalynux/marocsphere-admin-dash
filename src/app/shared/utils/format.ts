@@ -88,6 +88,12 @@ export function numberOrNull(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** A country code in capitals; anything longer (`Marocaine`, typed at sign-up) stays as it is. */
+export function nationalityOf(text: string): string | null {
+  const t = textOrNull(text);
+  return t?.length === 2 ? t.toUpperCase() : t;
+}
+
 /** A text field's value, trimmed, or `null` when blank. */
 export function textOrNull(value: string | null | undefined): string | null {
   const t = (value ?? '').trim();

@@ -42,6 +42,12 @@ export interface EmailChange {
   expiresAt: string | null;
 }
 
+/** The two kinds of email a person may switch off (`/api/account/email-preferences`): always saved together. */
+export interface EmailPreferences {
+  reviews: boolean;
+  messages: boolean;
+}
+
 export interface SessionAnswer {
   user: Account;
   expiresAt: string;
@@ -74,6 +80,11 @@ export interface ManagedAccount {
   status: AccountStatus;
   suspendedAt: string | null;
   suspendedReason: string | null;
+  /** Since when the address is confirmed; a DMC never is, and needs nothing. */
+  emailVerifiedAt: string | null;
+  /** Since when no mail is sent to it: the mail server refused the address. */
+  emailUndeliverableAt: string | null;
+  emailUndeliverableReason: string | null;
   lastLoginAt: string | null;
   createdAt: string;
 }

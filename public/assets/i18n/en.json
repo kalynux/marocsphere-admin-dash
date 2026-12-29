@@ -51,7 +51,7 @@
     "LICENCE": "Licence number",
     "LISTED": "shown on the site",
     "NATIONALITY": "Nationality",
-    "NATIONALITY_HINT": "Two-letter country code (MA, FR…).",
+    "NATIONALITY_HINT": "A country code (MA, FR…), or the nationality as the person typed it.",
     "NEVER_SIGNED_IN": "never signed in",
     "NEW_COOPERATIVE": "New cooperative…",
     "NOT_FOUND": "This account does not exist.",
@@ -99,6 +99,19 @@
     "SEARCH": "Name or email",
     "SUBTITLE": "The platform's clients, artisans, guides and DMCs.",
     "TITLE": "Accounts"
+  },
+  "ACCOUNT_EMAIL": {
+    "ADDRESS_REFUSED": "The mail server answered that this address does not exist. Password and order mails do not leave either.",
+    "CONFIRM": "Confirm by hand",
+    "CONFIRMED": "Address confirmed on {{date}}",
+    "CONFIRMED_OK": "Address confirmed",
+    "CONFIRM_TEXT": "Only when you are sure that {{email}} belongs to this person.",
+    "CONFIRM_TITLE": "Confirm this address?",
+    "NOT_CONFIRMED": "Address not confirmed: this person cannot pay, book, write or publish yet.",
+    "OTHER_REASON": "The mail server refused this address. Password and order mails do not leave either.",
+    "SEND_AGAIN": "Send mails again",
+    "SEND_AGAIN_OK": "The next mails will leave. Those that were held back are not sent.",
+    "UNDELIVERABLE": "No mail is sent to {{email}} any more since {{at}}."
   },
   "ACCOUNT_STATUS": {
     "CLOSED": "Closed",
@@ -357,6 +370,12 @@
     "TO_PROFILE": "Go to my profile",
     "UNCHANGED": "This is already your address.",
     "WAITING": "Waiting for confirmation: a link was sent to {{email}}. It works until {{at}}. Look in the spam folder too."
+  },
+  "EMAIL_PREFERENCES": {
+    "ALWAYS": "Security mails (password, address) are always sent.",
+    "MESSAGES": "New messages",
+    "MESSAGES_HINT": "A mail when someone writes to you and the message stays unread for 10 minutes.",
+    "TITLE": "Emails I receive"
   },
   "ENERGY": {
     "FOSSIL": "Fossil",
@@ -936,6 +955,15 @@
     "TITLE": "Prices",
     "TO": "To"
   },
+  "PRIVATE_TOUR": {
+    "HINT": "Only the guide can change it, in their own space.",
+    "HOURS": "{{min}} to {{max}} h",
+    "LENGTH": "Length",
+    "NOT_OFFERED": "Not offered",
+    "OFFERED": "Offered to clients",
+    "PRICE": "Price per hour, for the group",
+    "TITLE": "Private tour"
+  },
   "PRODUCT": {
     "BOX": "Box (L × W × H)",
     "CUSTOMS": "Customs",
@@ -1024,7 +1052,7 @@
     "SINCE": "since {{at}}",
     "STAFF_READ": "Only staff read this reason.",
     "SUSPEND": "Suspend the account",
-    "SUSPEND_ALREADY": "This account is suspended or closed already: this only closes the case. {{name}}",
+    "SUSPEND_ALREADY": "This account is suspended or closed already: this only closes the case.",
     "SUSPEND_TEXT": "{{name}} is signed out everywhere at once, and what they sell leaves the site. The people who reported are told that action was taken.",
     "SUSPEND_TITLE": "Suspend this account?",
     "TOLD_ACTION": "The people who reported it were told that action was taken, not which one.",
@@ -1262,5 +1290,15 @@
   "UNIT": {
     "HOUR": "hour",
     "PERSON": "person"
+  },
+  "VISIT_POINT": {
+    "DIRECTIONS": "Finding the door",
+    "HINT": "Only this person can change it, in their own space.",
+    "HOURS": "Hours",
+    "NONE": "No point saved.",
+    "NOT_SHOWN": "Seen only by this person and staff",
+    "POINT": "Position",
+    "SHOWN": "Shown to everyone since {{at}}",
+    "TITLE": "Visit point"
   }
 }

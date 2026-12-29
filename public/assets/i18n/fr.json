@@ -51,7 +51,7 @@
     "LICENCE": "Numéro de licence",
     "LISTED": "visible sur le site",
     "NATIONALITY": "Nationalité",
-    "NATIONALITY_HINT": "Code du pays en deux lettres (MA, FR…).",
+    "NATIONALITY_HINT": "Un code de pays (MA, FR…) ou la nationalité telle que la personne l’a écrite.",
     "NEVER_SIGNED_IN": "jamais connecté",
     "NEW_COOPERATIVE": "Nouvelle coopérative…",
     "NOT_FOUND": "Ce compte n'existe pas.",
@@ -99,6 +99,19 @@
     "SEARCH": "Nom ou e-mail",
     "SUBTITLE": "Clients, artisans, guides et DMC de la plateforme.",
     "TITLE": "Comptes"
+  },
+  "ACCOUNT_EMAIL": {
+    "ADDRESS_REFUSED": "Le serveur de messagerie a répondu que cette adresse n’existe pas. Les mails de mot de passe et de commande ne partent pas non plus.",
+    "CONFIRM": "Confirmer à la main",
+    "CONFIRMED": "Adresse confirmée le {{date}}",
+    "CONFIRMED_OK": "Adresse confirmée",
+    "CONFIRM_TEXT": "Seulement si vous êtes sûr que {{email}} appartient bien à cette personne.",
+    "CONFIRM_TITLE": "Confirmer cette adresse ?",
+    "NOT_CONFIRMED": "Adresse non confirmée : cette personne ne peut pas encore payer, réserver, écrire ni publier.",
+    "OTHER_REASON": "Le serveur de messagerie a refusé cette adresse. Les mails de mot de passe et de commande ne partent pas non plus.",
+    "SEND_AGAIN": "Envoyer de nouveau les mails",
+    "SEND_AGAIN_OK": "Les prochains mails partiront. Ceux qui ont été retenus ne sont pas renvoyés.",
+    "UNDELIVERABLE": "Aucun mail n’est plus envoyé à {{email}} depuis le {{at}}."
   },
   "ACCOUNT_STATUS": {
     "CLOSED": "Fermé",
@@ -357,6 +370,12 @@
     "TO_PROFILE": "Aller à mon profil",
     "UNCHANGED": "C'est déjà votre adresse.",
     "WAITING": "En attente de confirmation : un lien a été envoyé à {{email}}. Il fonctionne jusqu'au {{at}}. Regardez aussi dans les courriers indésirables."
+  },
+  "EMAIL_PREFERENCES": {
+    "ALWAYS": "Les mails de sécurité (mot de passe, adresse) sont toujours envoyés.",
+    "MESSAGES": "Nouveaux messages",
+    "MESSAGES_HINT": "Un mail quand quelqu’un vous écrit et que le message reste non lu 10 minutes.",
+    "TITLE": "Mails reçus"
   },
   "ENERGY": {
     "FOSSIL": "Fossile",
@@ -936,6 +955,15 @@
     "TITLE": "Prix",
     "TO": "À"
   },
+  "PRIVATE_TOUR": {
+    "HINT": "Seul le guide peut la changer, dans son espace.",
+    "HOURS": "{{min}} à {{max}} h",
+    "LENGTH": "Durée",
+    "NOT_OFFERED": "Pas proposée",
+    "OFFERED": "Proposée aux clients",
+    "PRICE": "Prix par heure, pour le groupe",
+    "TITLE": "Visite privée"
+  },
   "PRODUCT": {
     "BOX": "Colis (L × l × h)",
     "CUSTOMS": "Douane",
@@ -1024,7 +1052,7 @@
     "SINCE": "depuis le {{at}}",
     "STAFF_READ": "Seule l’équipe lit cette raison.",
     "SUSPEND": "Suspendre le compte",
-    "SUSPEND_ALREADY": "Ce compte est déjà suspendu ou fermé : cela classe seulement le signalement. {{name}}",
+    "SUSPEND_ALREADY": "Ce compte est déjà suspendu ou fermé : cela classe seulement le signalement.",
     "SUSPEND_TEXT": "{{name}} est déconnecté partout tout de suite, et ce qu’il vend quitte le site. Ceux qui ont signalé apprennent qu’une mesure a été prise.",
     "SUSPEND_TITLE": "Suspendre ce compte ?",
     "TOLD_ACTION": "Ceux qui l’ont signalé ont appris qu’une mesure a été prise, sans savoir laquelle.",
@@ -1262,5 +1290,15 @@
   "UNIT": {
     "HOUR": "heure",
     "PERSON": "personne"
+  },
+  "VISIT_POINT": {
+    "DIRECTIONS": "Trouver la porte",
+    "HINT": "Seule cette personne peut le changer, dans son espace.",
+    "HOURS": "Horaires",
+    "NONE": "Aucun point enregistré.",
+    "NOT_SHOWN": "Visible seulement par cette personne et l’équipe",
+    "POINT": "Position",
+    "SHOWN": "Visible par tous depuis le {{at}}",
+    "TITLE": "Point de visite"
   }
 }

@@ -1,6 +1,6 @@
 import { AccountFields, Address, NewAccountFields } from '@core/models/account';
 import { emptyAddress } from '@shared/ui/address-fields';
-import { numberOrNull, splitList, textOrNull } from '@shared/utils/format';
+import { nationalityOf, numberOrNull, splitList, textOrNull } from '@shared/utils/format';
 import { AccountKind, AnyProfile, ArtisanProfile, ArtisanProfileRequest, Certification, DmcProfile, GuideProfile, GuideProfileRequest } from '@core/models/admin';
 
 /** The account form's state: plain fields bound with ngModel, turned into a request by {@link accountBody}. */
@@ -91,7 +91,7 @@ export function accountBody(kind: AccountKind, d: AccountDraft, creating: boolea
     firstName: d.account.firstName.trim(),
     lastName: d.account.lastName.trim(),
     phone: textOrNull(d.account.phone),
-    nationality: textOrNull(d.account.nationality.toUpperCase()),
+    nationality: nationalityOf(d.account.nationality),
     preferredLanguage: textOrNull(d.account.preferredLanguage),
   };
   const email = d.account.email.trim();

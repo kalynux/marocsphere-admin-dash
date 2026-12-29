@@ -8,6 +8,7 @@ import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
 import { Session } from '@core/auth/session';
 import { StaffAction, mayActOn } from '@core/auth/staff-rules';
+import { ManagedAccount } from '@core/models/account';
 import { StaffMember, SupportAgent } from '@core/models/admin';
 import { StaffService } from '@core/services/staff.service';
 import { Icon } from '@shared/ui/icon';
@@ -19,6 +20,7 @@ import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { fullName, textOrNull } from '@shared/utils/format';
 import { valueOf } from '@shared/utils/resource';
+import { AccountEmail } from '../accounts/account-email';
 import { accountStatusClasses } from '@shared/utils/status-styles';
 
 /**
@@ -27,7 +29,7 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
  */
 @Component({
   selector: 'app-member-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, DayPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
+  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, Icon, DayPipe, WhenPipe, ReasonDialog, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/team" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'TEAM.TITLE' | translate }}</a>
@@ -66,6 +68,9 @@ import { accountStatusClasses } from '@shared/utils/status-styles';
 
       @if (self()) {
         <p class="mt-4 rounded-lg bg-muted px-4 py-3 text-sm">{{ 'TEAM.SELF' | translate }} <a routerLink="/profile" class="font-semibold text-primary hover:underline">{{ 'NAV.PROFILE' | translate }}</a></p>
+      }
+      @if (m.account.status !== 'CLOSED') {
+        <app-account-email [account]="m.account" [editable]="editable()" (changed)="accountChanged($event)" (stale)="res.reload()" />
       }
       @if (m.account.status === 'SUSPENDED') {
         <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -250,6 +255,10 @@ export class MemberPage {
     } else {
       this.staff.update(m.id, identity).subscribe({ next: done, error: failed });
     }
+  }
+
+  protected accountChanged(account: ManagedAccount): void {
+    this.member.update((m) => (m ? { ...m, account } : m));
   }
 
   protected suspend(reason: string): void {

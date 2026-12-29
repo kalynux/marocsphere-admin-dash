@@ -4,12 +4,13 @@ import { Access } from '@core/auth/access';
 import { Session } from '@core/auth/session';
 import { AccountForm } from './account-form';
 import { EmailForm } from './email-form';
+import { EmailPreferencesForm } from './email-preferences-form';
 import { PasswordForm } from './password-form';
 
 /** My identity, my password, and what my role and matrix let me do. */
 @Component({
   selector: 'app-profile-page',
-  imports: [TranslatePipe, AccountForm, EmailForm, PasswordForm],
+  imports: [TranslatePipe, AccountForm, EmailForm, EmailPreferencesForm, PasswordForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'PROFILE.TITLE' | translate }}</h1>
@@ -20,6 +21,9 @@ import { PasswordForm } from './password-form';
 
     <h2 class="section-title mt-8">{{ 'PROFILE.EMAIL' | translate }}</h2>
     <div class="mt-3"><app-email-form /></div>
+
+    <h2 class="section-title mt-8">{{ 'EMAIL_PREFERENCES.TITLE' | translate }}</h2>
+    <div class="mt-3"><app-email-preferences-form /></div>
 
     <h2 class="section-title mt-8">{{ 'PROFILE.PASSWORD' | translate }}</h2>
     <div class="mt-3"><app-password-form /></div>

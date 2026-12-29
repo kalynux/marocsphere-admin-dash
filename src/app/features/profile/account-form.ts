@@ -5,7 +5,7 @@ import { Session } from '@core/auth/session';
 import { AccountService } from '@core/services/account.service';
 import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
-import { textOrNull } from '@shared/utils/format';
+import { nationalityOf, textOrNull } from '@shared/utils/format';
 
 /** Name, phone, nationality and the language of the emails and notifications. The email has its own form. */
 @Component({
@@ -32,7 +32,7 @@ import { textOrNull } from '@shared/utils/format';
         </div>
         <div>
           <label class="label" for="nat">{{ 'ACCOUNT.NATIONALITY' | translate }}</label>
-          <input id="nat" name="nat" class="input uppercase" maxlength="2" [(ngModel)]="form.nationality" placeholder="MA" />
+          <input id="nat" name="nat" class="input" maxlength="80" [(ngModel)]="form.nationality" placeholder="MA" />
           <p class="hint">{{ 'ACCOUNT.NATIONALITY_HINT' | translate }}</p>
           @if (err('nationality')) { <p class="field-error">{{ err('nationality') }}</p> }
         </div>
@@ -82,7 +82,7 @@ export class AccountForm {
         firstName: this.form.firstName.trim(),
         lastName: this.form.lastName.trim(),
         phone: textOrNull(this.form.phone),
-        nationality: textOrNull(this.form.nationality)?.toUpperCase() ?? null,
+        nationality: nationalityOf(this.form.nationality),
         preferredLanguage: this.form.preferredLanguage,
       })
       .subscribe({

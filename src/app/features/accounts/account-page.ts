@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
-import { Address } from '@core/models/account';
+import { Address, ManagedAccount } from '@core/models/account';
 import {
   ACCOUNT_KINDS,
   AccountKind,
@@ -22,7 +22,7 @@ import { AccountsService } from '@core/services/accounts.service';
 import { ContentService } from '@core/services/content.service';
 import { AddressFields } from '@shared/ui/address-fields';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, MadPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
@@ -33,6 +33,8 @@ import { valueOf } from '@shared/utils/resource';
 import { accountStatusClasses, certificationClasses } from '@shared/utils/status-styles';
 import { NotFoundPage } from '../not-found/not-found-page';
 import { AccountDraft, accountBody, draftOf } from './account-draft';
+import { AccountEmail } from './account-email';
+import { PartnerPlace } from './partner-place';
 
 type Dialog = 'suspend' | 'close' | null;
 
@@ -43,7 +45,7 @@ type Dialog = 'suspend' | 'close' | null;
  */
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, AddressFields, Icon, DayPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, NotFoundPage],
+  imports: [FormsModule, RouterLink, TranslatePipe, AccountEmail, AddressFields, Icon, DayPipe, MadPipe, PartnerPlace, WhenPipe, ReasonDialog, StateView, StatusBadge, NotFoundPage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-page.html',
 })
@@ -158,8 +160,14 @@ export class AccountPage {
         this.saving.set(false);
         this.errors.set(fieldErrors(e));
         this.toasts.error(errorKey(e, { GUIDE_NOT_CERTIFIED: 'ACCOUNT.ERROR_NOT_CERTIFIED' }));
+        // Changed or closed elsewhere: sending this again would undo what someone else did.
+        if (['CONFLICT', 'ACCOUNT_CLOSED'].includes(ApiError.from(e).code)) this.res.reload();
       },
     });
+  }
+
+  protected accountChanged(account: ManagedAccount): void {
+    this.profile.update((p) => (p ? { ...p, account } : p));
   }
 
   protected suspend(reason: string): void {

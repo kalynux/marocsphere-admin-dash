@@ -19,6 +19,15 @@ export interface CooperativeRef {
   city: string | null;
 }
 
+/** Where travellers may come; `shownAt` is null while only the partner and staff see it. */
+export interface VisitPoint {
+  latitude: number;
+  longitude: number;
+  directions: string | null;
+  hours: string | null;
+  shownAt: string | null;
+}
+
 /** What an artisan does: one code of the API's list, shown translated (`CRAFT.`). */
 export const CRAFTS = [
   'CARPETS',
@@ -50,6 +59,7 @@ export interface ArtisanProfile {
   dmcId: string | null;
   ratingAverage: number;
   ratingCount: number;
+  visitPoint: VisitPoint | null;
   createdAt: string;
 }
 
@@ -66,13 +76,13 @@ export interface ArtisanProfileRequest {
 export const CERTIFICATIONS = ['PENDING', 'CERTIFIED', 'REJECTED'] as const;
 export type Certification = (typeof CERTIFICATIONS)[number];
 
-export interface PrivateTour {
+interface PrivateTour {
   enabled: boolean;
+  /** For the whole group; `null` until it is set, like the hours. */
   pricePerHour: number | null;
-  currency?: string;
-  minHours: number;
-  maxHours: number;
-  minNoticeHours: number;
+  minHours: number | null;
+  maxHours: number | null;
+  minNoticeHours: number | null;
 }
 
 export interface GuideProfile {
@@ -89,9 +99,10 @@ export interface GuideProfile {
   available: boolean;
   listed: boolean;
   dmcId: string | null;
-  privateTour: PrivateTour | null;
+  privateTour: PrivateTour;
   ratingAverage: number;
   ratingCount: number;
+  visitPoint: VisitPoint | null;
   createdAt: string;
 }
 
