@@ -1,6 +1,6 @@
 import { AccountStatus, Role } from './account';
 
-export const REPORT_ITEM_TYPES = ['PRODUCT', 'EXPERIENCE', 'ARTISAN', 'GUIDE', 'REVIEW', 'MESSAGE'] as const;
+export const REPORT_ITEM_TYPES = ['PRODUCT', 'EXPERIENCE', 'ARTISAN', 'GUIDE', 'REVIEW', 'MESSAGE', 'POST'] as const;
 export type ReportItemType = (typeof REPORT_ITEM_TYPES)[number];
 
 export const REPORT_REASONS = ['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'] as const;
@@ -33,7 +33,7 @@ export interface ReportCase {
   id: string;
   itemType: ReportItemType;
   itemId: string;
-  /** `null` for a message. */
+  /** `null` for a message. A post still waiting may be `HIDDEN` already, by its reports. */
   itemState: 'ON_SITE' | 'OFF_SITE' | 'HIDDEN' | 'DELETED' | null;
   owner: { userId: string; role: Role | null; profileId: string | null; name: string | null; email: string | null; status: AccountStatus | null };
   /** The item's words as they were reported, one entry for each version. */

@@ -66,6 +66,12 @@ const PLACES = { CLIENT: 'clients', ARTISAN: 'artisans', GUIDE: 'guides' } as co
           @if (access.canAny(...teamView)) { <a class="mt-1 inline-block font-semibold text-primary hover:underline" [routerLink]="['/team', d.byUserId]">{{ 'REPORT.DECIDED_BY' | translate }}</a> }
         </section>
       }
+      @if (hiddenPost() && c.open) {
+        <div class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p class="font-semibold">{{ 'REPORT.POST_HIDDEN' | translate }}</p>
+          <p class="mt-1">{{ 'REPORT.POST_HIDDEN_TEXT' | translate }}</p>
+        </div>
+      }
       @if (c.erasedAt) { <p class="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">{{ 'REPORT.ERASED' | translate: { at: (c.erasedAt | when) } }}</p> }
 
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -91,6 +97,7 @@ const PLACES = { CLIENT: 'clients', ARTISAN: 'artisans', GUIDE: 'guides' } as co
                 }
               </div>
             }
+            @if (c.itemType === 'POST' && !c.erasedAt) { <p class="hint">{{ 'REPORT.POST_PHOTOS' | translate }}</p> }
           </section>
 
           @if (c.itemType === 'MESSAGE' && c.open && access.can('REPORTED_CONVERSATIONS_VIEW')) {
@@ -128,13 +135,13 @@ const PLACES = { CLIENT: 'clients', ARTISAN: 'artisans', GUIDE: 'guides' } as co
 
       @switch (asking()) {
         @case ('dismiss') {
-          <app-reason-dialog title="REPORT.DISMISS_TITLE" text="REPORT.DISMISS_TEXT" action="REPORT.DISMISS" hint="COMMON.STAFF_READ" [askReason]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('dismiss', $event)" (cancel)="asking.set(null)" />
+          <app-reason-dialog title="REPORT.DISMISS_TITLE" [text]="hiddenPost() ? 'REPORT.DISMISS_POST_TEXT' : 'REPORT.DISMISS_TEXT'" action="REPORT.DISMISS" hint="COMMON.STAFF_READ" [askReason]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('dismiss', $event)" (cancel)="asking.set(null)" />
         }
         @case ('hide') {
-          <app-reason-dialog title="REPORT.HIDE_TITLE" [text]="c.itemState === 'DELETED' ? 'REPORT.HIDE_DELETED' : 'REPORT.HIDE_TEXT'" action="REPORT.HIDE" hint="REPORT.AUTHOR_READS" [needsReason]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('hide', $event)" (cancel)="asking.set(null)" />
+          <app-reason-dialog title="REPORT.HIDE_TITLE" [text]="c.itemState === 'DELETED' ? 'REPORT.HIDE_DELETED' : hiddenPost() ? 'REPORT.HIDE_POST_TEXT' : 'REPORT.HIDE_TEXT'" action="REPORT.HIDE" hint="REPORT.AUTHOR_READS" [needsReason]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('hide', $event)" (cancel)="asking.set(null)" />
         }
         @case ('suspend') {
-          <app-reason-dialog title="REPORT.SUSPEND_TITLE" [text]="c.owner.status === 'ENABLED' ? 'REPORT.SUSPEND_TEXT' : 'REPORT.SUSPEND_ALREADY'" [params]="{ name: c.owner.name || '' }" action="REPORT.SUSPEND" hint="COMMON.STAFF_READ" [askReason]="true" [danger]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('suspend', $event)" (cancel)="asking.set(null)">
+          <app-reason-dialog title="REPORT.SUSPEND_TITLE" [text]="c.owner.status !== 'ENABLED' ? 'REPORT.SUSPEND_ALREADY' : c.itemType === 'POST' ? 'REPORT.SUSPEND_POST_TEXT' : 'REPORT.SUSPEND_TEXT'" [params]="{ name: c.owner.name || '' }" action="REPORT.SUSPEND" hint="COMMON.STAFF_READ" [askReason]="true" [danger]="true" [error]="refused()" [busy]="busy()" (confirm)="decide('suspend', $event)" (cancel)="asking.set(null)">
             @if (c.itemType === 'REVIEW') { <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ 'REPORT.REVIEW_STAYS' | translate }}</p> }
           </app-reason-dialog>
         }
@@ -168,8 +175,11 @@ export class ReportPage {
     const type = this.c()?.itemType;
     if (!this.access.can('REPORTS_HANDLE')) return false;
     if (type === 'REVIEW') return this.access.can('REVIEWS_MODERATE');
+    if (type === 'POST') return this.access.can('COMMUNITY_MODERATE');
     return (type === 'PRODUCT' || type === 'EXPERIENCE') && this.access.can('CATALOG_MODERATE');
   });
+  /** Off the site already: its reports hid it by themselves, or a colleague did on its page. */
+  protected readonly hiddenPost = computed(() => this.c()?.itemType === 'POST' && this.c()?.itemState === 'HIDDEN');
   protected readonly canSuspend = computed(() => this.access.can('REPORTS_HANDLE') && this.access.can('ACCOUNTS_SUSPEND'));
 
   protected readonly ownerLink = computed(() => {
@@ -191,6 +201,8 @@ export class ReportPage {
         return this.access.can('ACCOUNTS_VIEW') ? ['/accounts', 'guides', c.itemId] : null;
       case 'REVIEW':
         return this.access.can('REVIEWS_VIEW') && c.itemState !== 'DELETED' ? ['/reviews', c.itemId] : null;
+      case 'POST':
+        return this.access.can('COMMUNITY_VIEW') && c.itemState !== 'DELETED' ? ['/posts', c.itemId] : null;
       default:
         return null;
     }

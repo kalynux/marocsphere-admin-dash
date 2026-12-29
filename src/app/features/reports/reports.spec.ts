@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { Opened, open } from '../../testing/page';
 import { ReportPage } from './report-page';
 import { ReportsPage } from './reports-page';
@@ -64,6 +65,37 @@ describe('one reported item', () => {
 
   it('never offers to hide an artisan', async () => {
     expect(buttons(await show(ALL, reportCase({ itemType: 'ARTISAN' })))).toEqual([1, 0, 1]);
+  });
+
+  it('opens a reported post and hides it, each with its own permission', async () => {
+    const post = reportCase({ itemType: 'POST', itemId: 'p1', copies: [{ title: null, text: 'Buy from me', rating: null }] });
+    let page = await show([...ALL, 'COMMUNITY_VIEW'], post);
+    expect(buttons(page)).toEqual([1, 0, 1]);
+    expect(page.controls('See the item as it is today')[0].getAttribute('href')).toBe('/posts/p1');
+    expect(page.text).toContain('Buy from me');
+    expect(page.text).toContain('Photos are not copied here');
+    TestBed.resetTestingModule();
+    page = await show([...ALL, 'COMMUNITY_MODERATE'], post);
+    expect(buttons(page)).toEqual([1, 1, 1]);
+    expect(page.controls('See the item as it is today')).toHaveLength(0);
+    expect(page.text).not.toContain('already off the site');
+    await page.click('Suspend the account');
+    expect(page.text).toContain('their posts leave the site');
+  });
+
+  it('says that a post is hidden already, that dismissing shows it again and hiding keeps it hidden', async () => {
+    const page = await show([...ALL, 'COMMUNITY_MODERATE'], reportCase({ itemType: 'POST', itemId: 'p1', itemState: 'HIDDEN' }));
+    expect(page.text).toContain('This post is already off the site');
+    await page.click('Hide the item');
+    expect(page.text).toContain('It stays off the site, with your reason');
+    await page.click('Back');
+    await page.click('No problem');
+    expect(page.text).toContain('If its reports hid it, it comes back on the site at once');
+    expect(page.text).not.toContain('The item stays.');
+    await page.click('No problem', 1);
+    await page.answer('POST', '/admin/report-cases/c1/dismiss', reportCase({ ...decided('DISMISSED'), itemType: 'POST', itemId: 'p1', itemState: 'ON_SITE' }));
+    expect(page.text).toContain('On the site');
+    expect(page.text).not.toContain('already off the site');
   });
 
   it('hides the item with a reason its author reads', async () => {
