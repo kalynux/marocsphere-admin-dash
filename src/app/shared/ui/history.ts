@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StatusChange } from '@core/models/admin';
-import { WhenPipe } from './pipes';
+import { ReasonPipe, WhenPipe } from './pipes';
 
 /** A booking's or an order's status changes, newest first: when, who (by role) and why. */
 @Component({
   selector: 'app-history',
-  imports: [TranslatePipe, WhenPipe],
+  imports: [TranslatePipe, ReasonPipe, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 class="section-title">{{ 'HISTORY.TITLE' | translate }}</h2>
@@ -18,7 +18,7 @@ import { WhenPipe } from './pipes';
           <li class="text-sm">
             <p class="font-medium">{{ prefix() + c.to | translate }}</p>
             <p class="text-xs text-muted-foreground">{{ c.at | when }} · {{ 'BY_ROLE.' + c.byRole | translate }}</p>
-            @if (c.reason) { <p class="mt-1 text-muted-foreground">“{{ c.reason }}”</p> }
+            @if (c.reason) { <p class="mt-1 text-muted-foreground">“{{ c.reason | reason }}”</p> }
           </li>
         }
       </ol>

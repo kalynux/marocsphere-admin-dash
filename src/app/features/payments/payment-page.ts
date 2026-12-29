@@ -6,7 +6,7 @@ import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
 import { MoneyService } from '@core/services/money.service';
 import { Icon } from '@shared/ui/icon';
-import { MadPipe, WhenPipe } from '@shared/ui/pipes';
+import { MadPipe, ReasonPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { valueOf } from '@shared/utils/resource';
@@ -15,7 +15,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
 /** One payment, read only: refunds are made from the booking or the order. */
 @Component({
   selector: 'app-payment-page',
-  imports: [RouterLink, TranslatePipe, Icon, MadPipe, WhenPipe, StateView, StatusBadge],
+  imports: [RouterLink, TranslatePipe, Icon, MadPipe, ReasonPipe, WhenPipe, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/payments" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'PAYMENTS.TITLE' | translate }}</a>
@@ -39,7 +39,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.REFUNDED' | translate }}</dt><dd class="tabular-nums">{{ p.amountRefunded | mad }}</dd></div>
             <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.REFUNDABLE' | translate }}</dt><dd class="tabular-nums">{{ p.refundable | mad }}</dd></div>
             @if (p.fee) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FEE' | translate }}</dt><dd class="text-end tabular-nums">{{ p.fee.amount | mad: p.fee.currency }}@if (p.fee.exchangeRate) { <span class="block text-xs text-muted-foreground">{{ 'PAYMENT.FEE_RATE' | translate: { rate: p.fee.exchangeRate } }}</span> }</dd></div> }
-            @if (p.failureReason) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FAILURE' | translate }}</dt><dd>{{ p.failureReason }}</dd></div> }
+            @if (p.failureReason) { <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ 'PAYMENT.FAILURE' | translate }}</dt><dd>{{ p.failureReason | reason }}</dd></div> }
           </dl>
           @if (p.clientId && access.can('ACCOUNTS_VIEW')) {
             <a class="me-4 mt-4 inline-block text-sm font-semibold text-primary hover:underline" [routerLink]="['/accounts', 'clients', p.clientId]">{{ 'PAYMENT.OPEN_CLIENT' | translate }}</a>
@@ -58,7 +58,7 @@ import { paymentStatusClasses } from '@shared/utils/status-styles';
           } @else {
             <ul class="mt-3 space-y-2 text-sm">
               @for (r of p.refunds; track r.id) {
-                <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason }}”</p> }</li>
+                <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason | reason }}”</p> }</li>
               }
             </ul>
           }

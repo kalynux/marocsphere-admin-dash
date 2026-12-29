@@ -1478,6 +1478,22 @@
     "WATER_RECYCLING": "Recyclage de l’eau",
     "WEIGHT": "Poids du produit"
   },
+  "SYSTEM_REASON": {
+    "BY_CLIENT": "Annulée par le client",
+    "COMPLETED": "Terminée automatiquement",
+    "DECLINED": "Carte refusée",
+    "LABEL_CREATED": "Étiquette créée",
+    "NOT_PAID": "Pas payé à temps",
+    "NOT_SHIPPED": "Pas expédiée à temps",
+    "NOT_WAITING": "La réservation n’attendait plus de paiement",
+    "NO_ANSWER": "L’artisan ou le guide n’a pas répondu à temps",
+    "PAID_AFTER_CANCEL": "Payé après l’annulation de la commande",
+    "PAID_TOO_LATE": "Payé après la fin du délai de paiement",
+    "PAYMENT_CANCELLED": "Le paiement a été annulé",
+    "PAYMENT_FAILED": "Le paiement a échoué",
+    "PAYMENT_NOT_STARTED": "Le paiement n’a pas pu commencer",
+    "REFUNDED_AT_PROVIDER": "Remboursé dans l’espace du service de paiement"
+  },
   "TEAM": {
     "ALL_ROLES": "Tous les rôles",
     "CLOSE_AGENT_TEXT": "Le compte est fermé et ses données personnelles effacées. Ses conversations ouvertes retournent dans la file. Cela ne peut pas être annulé.",

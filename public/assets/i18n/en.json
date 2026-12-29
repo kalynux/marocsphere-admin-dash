@@ -1478,6 +1478,22 @@
     "WATER_RECYCLING": "Water recycling",
     "WEIGHT": "Product weight"
   },
+  "SYSTEM_REASON": {
+    "BY_CLIENT": "Cancelled by the client",
+    "COMPLETED": "Completed automatically",
+    "DECLINED": "The card was declined",
+    "LABEL_CREATED": "Label created",
+    "NOT_PAID": "Not paid in time",
+    "NOT_SHIPPED": "Not shipped in time",
+    "NOT_WAITING": "The booking was no longer waiting for payment",
+    "NO_ANSWER": "The artisan or guide did not answer in time",
+    "PAID_AFTER_CANCEL": "Paid after the checkout was cancelled",
+    "PAID_TOO_LATE": "Paid after the payment time ran out",
+    "PAYMENT_CANCELLED": "The payment was cancelled",
+    "PAYMENT_FAILED": "The payment failed",
+    "PAYMENT_NOT_STARTED": "The payment could not start",
+    "REFUNDED_AT_PROVIDER": "Refunded in the payment provider’s dashboard"
+  },
   "TEAM": {
     "ALL_ROLES": "All roles",
     "CLOSE_AGENT_TEXT": "The account is closed and its personal data erased. Their open conversations go back to the queue. This cannot be undone.",

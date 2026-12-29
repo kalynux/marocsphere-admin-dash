@@ -7,7 +7,7 @@ import { Access } from '@core/auth/access';
 import { Shipment } from '@core/models/admin';
 import { OperationsService } from '@core/services/operations.service';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, ReasonPipe, WhenPipe } from '@shared/ui/pipes';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
 import { Toasts } from '@shared/ui/toast';
@@ -18,7 +18,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
 /** One parcel and its tracking. Staff may ask the carrier again instead of waiting for the next poll. */
 @Component({
   selector: 'app-shipment-page',
-  imports: [RouterLink, TranslatePipe, Icon, DayPipe, WhenPipe, StateView, StatusBadge],
+  imports: [RouterLink, TranslatePipe, Icon, DayPipe, ReasonPipe, WhenPipe, StateView, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/shipments" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'SHIPMENTS.TITLE' | translate }}</a>
@@ -46,7 +46,7 @@ import { shipmentStatusClasses } from '@shared/utils/status-styles';
                 <li class="text-sm">
                   <p class="font-medium">{{ 'SHIPMENT_STATUS.' + e.status | translate }}</p>
                   <p class="text-xs text-muted-foreground">{{ e.at | when }}{{ e.location ? ' · ' + e.location : '' }}</p>
-                  @if (e.description) { <p class="text-muted-foreground">{{ e.description }}</p> }
+                  @if (e.description) { <p class="text-muted-foreground">{{ e.description | reason }}</p> }
                 </li>
               }
             </ol>

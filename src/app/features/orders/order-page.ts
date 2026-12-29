@@ -9,7 +9,7 @@ import { AdminOrder, REFUNDABLE_ORDER } from '@core/models/admin';
 import { OperationsService } from '@core/services/operations.service';
 import { History } from '@shared/ui/history';
 import { Icon } from '@shared/ui/icon';
-import { DayPipe, MadPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DayPipe, MadPipe, ReasonPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
@@ -26,7 +26,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
  */
 @Component({
   selector: 'app-order-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, SayPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DayPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, ReasonPipe, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/orders" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'ORDERS.TITLE' | translate }}</a>
@@ -132,7 +132,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
             @if (o.refunds?.length) {
               <ul class="mt-3 space-y-2 border-t border-border pt-3 text-sm">
                 @for (r of o.refunds; track $index) {
-                  <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.atProvider) { <span class="text-muted-foreground">· {{ 'ORDER.REFUND_AT_PROVIDER' | translate }}</span> } @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason }}”</p> }</li>
+                  <li><span class="font-semibold tabular-nums">{{ r.amount | mad }}</span> · {{ r.at | when }} @if (r.atProvider) { <span class="text-muted-foreground">· {{ 'ORDER.REFUND_AT_PROVIDER' | translate }}</span> } @if (r.reason) { <p class="text-muted-foreground">“{{ r.reason | reason }}”</p> }</li>
                 }
               </ul>
             }
@@ -140,7 +140,7 @@ import { orderStatusClasses, paymentStatusClasses, shipmentStatusClasses } from 
               <a class="mt-3 inline-block text-sm font-semibold text-primary hover:underline" [routerLink]="['/payments', o.paymentId]">{{ 'BOOKING.OPEN_PAYMENT' | translate }}</a>
             }
             @if (o.cancellationReason) {
-              <p class="mt-3 text-sm"><span class="font-medium">{{ 'BOOKING.CANCELLED_BECAUSE' | translate: { by: ('BY_ROLE.' + (o.cancelledBy || 'SYSTEM') | translate) } }}</span> {{ o.cancellationReason }}</p>
+              <p class="mt-3 text-sm"><span class="font-medium">{{ 'BOOKING.CANCELLED_BECAUSE' | translate: { by: ('BY_ROLE.' + (o.cancelledBy || 'SYSTEM') | translate) } }}</span> {{ o.cancellationReason | reason }}</p>
             }
           </section>
           <section class="card">

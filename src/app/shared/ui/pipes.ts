@@ -2,6 +2,7 @@ import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { formatDate, formatDateTime, formatDuration, formatMad, formatWait, localeOf } from '../utils/format';
 import { Message, messageText } from '../utils/message';
+import { systemReasonKey } from '../utils/system-reason';
 
 // Impure: they follow the interface language, which can change while a page is open.
 
@@ -65,6 +66,16 @@ export class SayPipe implements PipeTransform {
   private readonly translate = inject(TranslateService);
   transform(message: Message | null | undefined): string {
     return messageText(message, this.translate);
+  }
+}
+
+/** A reason, translated when the API wrote it and as it is when a person did: `{{ o.cancellationReason | reason }}`. */
+@Pipe({ name: 'reason', pure: false })
+export class ReasonPipe implements PipeTransform {
+  private readonly translate = inject(TranslateService);
+  transform(reason: string): string {
+    const key = systemReasonKey(reason);
+    return key ? (this.translate.instant(key) as string) : reason;
   }
 }
 

@@ -9,7 +9,7 @@ import { ACTIVE_BOOKING, AdminBooking, REFUNDABLE_BOOKING } from '@core/models/a
 import { OperationsService } from '@core/services/operations.service';
 import { History } from '@shared/ui/history';
 import { Icon } from '@shared/ui/icon';
-import { DurationPipe, MadPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
+import { DurationPipe, MadPipe, ReasonPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
 import { StatusBadge } from '@shared/ui/status-badge';
@@ -26,7 +26,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DurationPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, SayPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, History, Icon, DurationPipe, MadPipe, WhenPipe, ReasonDialog, StateView, StatusBadge, ReasonPipe, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/bookings" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'BOOKINGS.TITLE' | translate }}</a>
@@ -85,7 +85,7 @@ import { bookingStatusClasses, paymentStatusClasses } from '@shared/utils/status
               <p class="mt-3 text-sm"><span class="font-medium">{{ 'BOOKING.REJECTED_BECAUSE' | translate }}</span> {{ b.rejectionReason }}</p>
             }
             @if (b.cancellationReason) {
-              <p class="mt-3 text-sm"><span class="font-medium">{{ 'BOOKING.CANCELLED_BECAUSE' | translate: { by: ('BY_ROLE.' + (b.cancelledBy || 'SYSTEM') | translate) } }}</span> {{ b.cancellationReason }}</p>
+              <p class="mt-3 text-sm"><span class="font-medium">{{ 'BOOKING.CANCELLED_BECAUSE' | translate: { by: ('BY_ROLE.' + (b.cancelledBy || 'SYSTEM') | translate) } }}</span> {{ b.cancellationReason | reason }}</p>
             }
           </section>
 
