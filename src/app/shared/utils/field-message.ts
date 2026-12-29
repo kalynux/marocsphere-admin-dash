@@ -23,7 +23,7 @@ const FIELDS: SentencePattern[] = [
   [/must contain letters$/, 'FIELD.LETTERS'],
   [/at most (?<max>\d+) bytes/, 'FIELD.BYTES_MAX'],
   [/(?<min>\d+) to (?<max>\d+) characters/, 'FIELD.LENGTH_RANGE'],
-  [/at most (?<max>\d+) characters/, 'FIELD.LENGTH_MAX'],
+  [/at most (?<max>\d+) characters/i, 'FIELD.LENGTH_MAX'],
   [/at least (?<min>\d+) characters/, 'FIELD.LENGTH_MIN'],
   [/is too long$/, 'FIELD.TOO_LONG'],
   [/cannot be negative$/, 'FIELD.NOT_NEGATIVE'],

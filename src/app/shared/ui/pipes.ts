@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { Texts } from '@core/models/community';
 import { formatDate, formatDateTime, formatDuration, formatMad, formatWait, localeOf } from '../utils/format';
 import { Message, messageText } from '../utils/message';
 import { systemReasonKey } from '../utils/system-reason';
@@ -57,6 +58,15 @@ export class WaitPipe extends LocalePipe implements PipeTransform {
 export class DurationPipe implements PipeTransform {
   transform(minutes: number | null | undefined): string {
     return formatDuration(minutes);
+  }
+}
+
+/** A text staff wrote for the public site, in the interface language: `{{ g.name | local }}`. */
+@Pipe({ name: 'local', pure: false })
+export class LocalPipe implements PipeTransform {
+  private readonly translate = inject(TranslateService);
+  transform(texts: Texts): string {
+    return this.translate.getCurrentLang() === 'en' ? texts.en : texts.fr;
   }
 }
 

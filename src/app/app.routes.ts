@@ -66,6 +66,8 @@ export const routes: Routes = [
         { path: kind, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listings-page').then((m) => m.ListingsPage) },
         { path: `${kind}/:id`, data: { kind }, canActivate: [permissionGuard('CATALOG_VIEW')], loadComponent: () => import('./features/listings/listing-page').then((m) => m.ListingPage) },
       ]),
+      { path: 'posts', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/posts-page').then((m) => m.PostsPage) },
+      { path: 'posts/:id', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/post-page').then((m) => m.PostPage) },
       { path: 'reviews', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage) },
       { path: 'reviews/:id', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/review-page').then((m) => m.ReviewPage) },
       {

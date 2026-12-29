@@ -25,6 +25,11 @@ export function listingStatusClasses(status: string): string {
   }
 }
 
+/** Whether visitors see a post, and what keeps it off the site. */
+export function postStateClasses(state: 'ON_SITE' | 'AUTHOR_OFF' | 'HIDDEN' | 'HIDDEN_BY_REPORTS'): string {
+  return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : AMBER;
+}
+
 /** Where a reported item stands. */
 export function reportStateClasses(state: string): string {
   return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : GREY;

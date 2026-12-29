@@ -7,8 +7,9 @@ import { Access } from '@core/auth/access';
 import { TEAM_VIEW } from '@core/auth/nav';
 import { ListingKind, StaffExperience, StaffListing, StaffProduct, isProduct, listingName, listingOwner } from '@core/models/listing';
 import { ListingsService } from '@core/services/listings.service';
+import { Gallery } from '@shared/ui/gallery';
 import { Icon } from '@shared/ui/icon';
-import { Photo } from '@shared/ui/photo';
+
 import { WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StateView } from '@shared/ui/state';
@@ -28,7 +29,7 @@ import { problemKeys } from './publish-problems';
  */
 @Component({
   selector: 'app-listing-page',
-  imports: [RouterLink, TranslatePipe, ExperienceDetails, Icon, ListingState, Photo, ProductDetails, ReasonDialog, StateView, WhenPipe],
+  imports: [RouterLink, TranslatePipe, ExperienceDetails, Gallery, Icon, ListingState, ProductDetails, ReasonDialog, StateView, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a [routerLink]="'/' + kind()" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -74,19 +75,7 @@ import { problemKeys } from './publish-problems';
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
           @if (l.images.length) {
-            <section class="card">
-              <h2 class="section-title">{{ 'LISTING.PHOTOS' | translate }}</h2>
-              <app-photo class="mt-3 h-72 rounded-lg sm:h-96" [url]="shown()!.url" [photo]="shown()!.sizes" [alt]="nameOf(l)" [first]="true" [whole]="true" sizes="(min-width: 1024px) 50vw, 100vw" />
-              @if (l.images.length > 1) {
-                <div class="mt-3 flex flex-wrap gap-2">
-                  @for (i of l.images; track i.id) {
-                    <button type="button" class="rounded-lg border-2" [class]="i.id === shown()!.id ? 'border-primary' : 'border-transparent'" [attr.aria-pressed]="i.id === shown()!.id" [attr.aria-label]="'LISTING.PHOTO' | translate: { n: $index + 1 }" (click)="photo.set(i.id)">
-                      <app-photo class="h-14 w-14 rounded-md" [url]="i.url" [photo]="i.sizes" sizes="56px" />
-                    </button>
-                  }
-                </div>
-              }
-            </section>
+            <app-gallery [images]="l.images" [name]="nameOf(l)" />
           } @else {
             <p class="card text-sm text-muted-foreground">{{ (l.deletedAt ? 'LISTING.PHOTOS_ERASED' : 'LISTING.NO_PHOTOS') | translate }}</p>
           }
@@ -192,12 +181,6 @@ export class ListingPage {
     return !!l && !l.deletedAt && l.status === 'PUBLISHED' && !(isProduct(l) ? l.artisanEnabled : l.guideListed);
   });
 
-  /** The photo shown large: the one chosen, or the cover. */
-  protected readonly photo = linkedSignal<string, string | null>({ source: this.id, computation: () => null });
-  protected readonly shown = computed(() => {
-    const images = this.item()?.images ?? [];
-    return images.find((i) => i.id === this.photo()) ?? images.find((i) => i.cover) ?? images[0] ?? null;
-  });
 
   protected readonly asking = signal(false);
   protected readonly busy = signal(false);

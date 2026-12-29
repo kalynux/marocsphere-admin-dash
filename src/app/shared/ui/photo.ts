@@ -3,7 +3,7 @@ import { PhotoSizes } from '@core/models/listing';
 import { Icon } from './icon';
 
 /**
- * A photo of a product or an experience. The browser gets the widths the API made and takes the
+ * A photo of a product, an experience, a post or a group. The browser gets the widths the API made and takes the
  * smallest one that is sharp enough for `sizes`, the photo's width on the page. Without a photo,
  * or when it fails, a plain picture stands in.
  */

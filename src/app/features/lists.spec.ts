@@ -5,6 +5,7 @@ import { Opened, open } from '../testing/page';
 import { AccountsPage } from './accounts/accounts-page';
 import { AuditPage } from './audit/audit-page';
 import { BookingsPage } from './bookings/bookings-page';
+import { PostsPage } from './community/posts-page';
 import { CooperativesPage } from './cooperatives/cooperatives-page';
 import { EarningsPage } from './earnings/earnings-page';
 import { LandmarksPage } from './landmarks/landmarks-page';
@@ -73,6 +74,10 @@ const cases: Case[] = [
   {
     name: 'experiences', page: ListingsPage, path: ':kind', at: '/experiences', asks: '/admin/experiences', opens: '/experiences/p1',
     row: { ...listing, title: 'A walk', category: 'CULTURAL', guideListed: true, pricePerPerson: 20000, guide: { ...person, city: 'Fès' } },
+  },
+  {
+    name: 'posts', page: PostsPage, path: 'posts', asks: '/admin/community/posts', opens: '/posts/p1',
+    row: { id: 'p1', text: 'Sunset', images: [], author: { name: 'Lea Martin', enabled: true }, group: null, likeCount: 4, publishedAt: at, hiddenAt: null },
   },
   {
     name: 'reports', page: ReportsPage, path: 'reports', asks: '/admin/report-cases', opens: '/reports/r1',
