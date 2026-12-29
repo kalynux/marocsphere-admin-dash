@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -18,6 +18,7 @@ import { errorKey } from '@shared/utils/errors';
 import { currentLang } from '@shared/utils/lang';
 import { countryName, languageName } from '@shared/utils/names';
 import { valueOf } from '@shared/utils/resource';
+import { MoneyStatsView } from './money-stats';
 
 /**
  * The first page: the platform's figures for those who may see them (`STATS_VIEW`), the support
@@ -25,7 +26,7 @@ import { valueOf } from '@shared/utils/resource';
  */
 @Component({
   selector: 'app-overview-page',
-  imports: [RouterLink, TranslatePipe, BarList, Icon, WhenPipe, StateView],
+  imports: [RouterLink, TranslatePipe, BarList, Icon, MoneyStatsView, WhenPipe, StateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'OVERVIEW.HELLO' | translate: { name: session.user()?.firstName ?? '' } }}</h1>
@@ -62,7 +63,11 @@ import { valueOf } from '@shared/utils/resource';
             }
           </dl>
         </section>
+      }
 
+      <app-money-stats class="mt-8" [from]="from()" [to]="to()" />
+
+      @if (s(); as s) {
         <section class="mt-8 grid gap-6 xl:grid-cols-2">
           <div class="card overflow-x-auto">
             <h2 class="text-sm font-semibold">{{ 'OVERVIEW.ACCOUNTS' | translate }}</h2>
@@ -126,6 +131,9 @@ import { valueOf } from '@shared/utils/resource';
 export class OverviewPage {
   protected readonly session = inject(Session);
   protected readonly inbox = inject(InboxService);
+  /** The period of the money (`?from=…&to=…`). */
+  readonly from = input<string>();
+  readonly to = input<string>();
   private readonly access = inject(Access);
   private readonly platform = inject(Platform);
   private readonly insights = inject(InsightsService);

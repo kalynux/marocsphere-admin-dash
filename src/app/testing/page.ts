@@ -13,6 +13,13 @@ import en from '../../../public/assets/i18n/en.json';
 
 const API = 'http://localhost:8080/api';
 
+// The test browser draws nothing: a chart keeps its first width.
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+};
+
 function staffAccount(role: StaffRole): Account {
   return {
     id: 'u-me',

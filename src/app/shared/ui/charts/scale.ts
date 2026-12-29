@@ -12,15 +12,17 @@ export const CHART = {
 
 /**
  * Round axis ticks from 0 up to at least `max`: steps of 1, 2, 2.5 or 5 times a power of ten,
- * about `count` of them. `max <= 0` gives `[0, 1]`, so an empty chart still has an axis.
+ * about `count` of them. They start under 0 when `min` does (a month can end with a loss).
+ * Nothing but zeros gives `[0, 1]`, so an empty chart still has an axis.
  */
-export function niceTicks(max: number, count = 4): number[] {
-  if (!(max > 0)) return [0, 1];
-  const rough = max / count;
+export function niceTicks(max: number, min = 0, count = 4): number[] {
+  if (!(max > 0) && !(min < 0)) return [0, 1];
+  max = Math.max(0, max);
+  const rough = (max - Math.min(0, min)) / count;
   const power = Math.pow(10, Math.floor(Math.log10(rough)));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= rough) ?? 10 * power;
   const ticks: number[] = [];
-  for (let t = 0; t < max + step / 2 && ticks.length < 50; t += step) ticks.push(round(t));
+  for (let k = min < 0 ? Math.floor(min / step) : 0; k * step < max + step / 2 && ticks.length < 50; k++) ticks.push(round(k * step) || 0);
   if (ticks[ticks.length - 1] < max) ticks.push(round(ticks[ticks.length - 1] + step));
   return ticks;
 }

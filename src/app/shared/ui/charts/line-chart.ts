@@ -10,7 +10,7 @@ export interface LinePoint {
 }
 
 const HEIGHT = 260;
-const PAD = { top: 16, right: 16, bottom: 28, left: 64 };
+const PAD = { top: 16, right: 24, bottom: 28, left: 64 };
 
 /**
  * One series over time: a 2px line with an area wash, a marker per known point, gaps where a
@@ -23,7 +23,7 @@ const PAD = { top: 16, right: 16, bottom: 28, left: 64 };
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex items-center justify-end">
-      @if (points().length) {
+      @if (points().length && ownTable()) {
         <button type="button" class="text-xs font-medium text-muted-foreground hover:text-foreground" [attr.aria-pressed]="asTable()" (click)="asTable.set(!asTable())">
           {{ (asTable() ? 'CHART.SHOW_CHART' : 'CHART.SHOW_TABLE') | translate }}
         </button>
@@ -50,9 +50,9 @@ const PAD = { top: 16, right: 16, bottom: 28, left: 64 };
       <div class="relative mt-2" (mouseleave)="active.set(null)">
         <svg [attr.width]="width()" [attr.height]="height" class="block max-w-full" role="img" [attr.aria-label]="summary()" (mousemove)="track($event)">
           <!-- grid and y labels -->
-          @for (t of ticks(); track t) {
+          @for (t of flat() ? [0] : ticks(); track t) {
             <line [attr.x1]="pad.left" [attr.x2]="width() - pad.right" [attr.y1]="y(t)" [attr.y2]="y(t)" [attr.stroke]="t === 0 ? ink.baseline : ink.grid" stroke-width="1" />
-            <text [attr.x]="pad.left - 8" [attr.y]="y(t)" text-anchor="end" dominant-baseline="middle" font-size="11" [attr.fill]="ink.inkMuted">{{ format()(t) }}</text>
+            <text [attr.x]="pad.left - 8" [attr.y]="y(t)" text-anchor="end" dominant-baseline="middle" font-size="11" [attr.fill]="ink.inkMuted">{{ (axis() ?? format())(t) }}</text>
           }
           <!-- x labels, thinned to fit -->
           @for (p of points(); track p.key; let i = $index) {
@@ -99,6 +99,10 @@ export class LineChart implements OnDestroy {
 
   readonly points = input.required<LinePoint[]>();
   readonly format = input<(value: number) => string>((v) => String(v));
+  /** A shorter text for the axis, when `format` is long. */
+  readonly axis = input<((value: number) => string) | null>(null);
+  /** Off when the page shows its own table of the same numbers. */
+  readonly ownTable = input(true);
   readonly reference = input<number | null>(null);
   readonly referenceLabel = input('CHART.REFERENCE');
   readonly column = input('CHART.LABEL');
@@ -115,8 +119,10 @@ export class LineChart implements OnDestroy {
 
   protected readonly ticks = computed(() => {
     const values = this.points().map((p) => p.value ?? 0);
-    return niceTicks(Math.max(0, ...values, this.reference() ?? 0));
+    return niceTicks(Math.max(0, ...values, this.reference() ?? 0), Math.min(0, ...values));
   });
+  /** Nothing but zeros: only the zero line is worth a label. */
+  protected readonly flat = computed(() => !this.reference() && this.points().every((p) => !p.value));
   protected readonly runs = computed(() => {
     const indexed = this.points().map((p, i) => ({ i, v: p.value }));
     return segments(indexed, (p) => p.v !== null) as { i: number; v: number }[][];
@@ -146,8 +152,9 @@ export class LineChart implements OnDestroy {
 
   protected y(value: number): number {
     const ticks = this.ticks();
-    const top = ticks[ticks.length - 1] || 1;
-    return PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - value / top);
+    const bottom = ticks[0];
+    const top = ticks[ticks.length - 1];
+    return PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - (value - bottom) / (top - bottom || 1));
   }
 
   protected line(run: { i: number; v: number }[]): string {

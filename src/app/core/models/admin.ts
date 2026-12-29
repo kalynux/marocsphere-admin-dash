@@ -215,6 +215,44 @@ export interface Stats {
   };
 }
 
+/** Centimes, but the two counts. `net` is the commission less the fees: it can be negative. */
+export interface MoneyFigures {
+  payments: number;
+  charged: number;
+  shipping: number;
+  refunded: number;
+  commission: number;
+  fees: number;
+  /** Payments whose fee is not known: they are not in `fees`. */
+  paymentsWithoutFee: number;
+  net: number;
+  paidOut: number;
+}
+
+export interface BestSeller {
+  /** The artisan's or guide's profile id. */
+  id: string;
+  /** `null` once the account is closed. */
+  name: string | null;
+  count: number;
+  sales: number;
+  commission: number;
+}
+
+export interface MoneyStats {
+  generatedAt: string;
+  from: string;
+  to: string;
+  totals: MoneyFigures;
+  months: { month: string; figures: MoneyFigures }[];
+  /** The state of now, whatever the period. */
+  owed: { held: number; available: number; inPayout: number };
+  orders: { total: number; byStatus: Record<string, number> };
+  bookings: { total: number; byStatus: Record<string, number> };
+  topArtisans: BestSeller[];
+  topGuides: BestSeller[];
+}
+
 export interface PricingCategory {
   name: string;
   items: string[];

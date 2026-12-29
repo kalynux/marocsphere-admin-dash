@@ -8,6 +8,12 @@ describe('niceTicks', () => {
     expect(niceTicks(3)).toEqual([0, 1, 2, 3]);
   });
 
+  it('goes under zero for a loss', () => {
+    expect(niceTicks(100, -30)).toEqual([-50, 0, 50, 100]);
+    expect(niceTicks(0, -8)).toEqual([-8, -6, -4, -2, 0]);
+    expect(niceTicks(-5, -8)).toEqual([-8, -6, -4, -2, 0]);
+  });
+
   it('still draws an axis for nothing', () => {
     expect(niceTicks(0)).toEqual([0, 1]);
     expect(niceTicks(NaN)).toEqual([0, 1]);
