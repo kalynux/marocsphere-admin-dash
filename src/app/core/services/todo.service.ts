@@ -14,12 +14,12 @@ export class TodoService {
 
   readonly todo = signal<Todo | null>(null);
   readonly error = signal<Message>('');
-  /** By menu entry, `/accounts/guides` under `/accounts`. */
+  /** By address, for the menu. */
   readonly byPath = computed(() => {
     const waiting: Record<string, number> = {};
     for (const { kind, count } of this.todo()?.items ?? []) {
       // A kind this version does not know yet.
-      const path = TODO_PLACES[kind]?.path.replace(/^(\/[^/]+).*/, '$1');
+      const path = TODO_PLACES[kind]?.path;
       if (path) waiting[path] = (waiting[path] ?? 0) + count;
     }
     return waiting;

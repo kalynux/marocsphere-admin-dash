@@ -14,32 +14,52 @@
         <p class="text-xs text-muted-foreground">{{ 'SHELL.ADMIN_SPACE' | translate }}</p>
       </div>
     </div>
-    <nav class="flex-1 overflow-y-auto p-3">
-      @for (section of nav(); track $index) {
-        @if (section.label) {
-          <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{{ section.label | translate }}</p>
+    <nav class="flex-1 space-y-0.5 overflow-y-auto p-3">
+      @for (section of nav(); track section.label) {
+        @if (section.label && section.items.length > 1) {
+          @let open = opened() === section.label;
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm font-semibold hover:bg-muted"
+            [attr.aria-expanded]="open"
+            [attr.aria-controls]="'menu-' + $index"
+            (click)="opened.set(open ? null : section.label)"
+          >
+            <app-icon [name]="section.icon!" [size]="20" />
+            <span class="flex-1">{{ section.label | translate }}</span>
+            @if (!open) { <ng-container [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ $implicit: waitingIn(section) }" /> }
+            <app-icon name="chevron" [size]="16" class="transition-transform" [class.rotate-180]="open" />
+          </button>
+          <div [id]="'menu-' + $index" [hidden]="!open" class="ms-5 space-y-0.5 border-s border-border ps-2 pb-1">
+            @for (item of section.items; track item.path) { <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item, under: true }" /> }
+          </div>
+        } @else {
+          @for (item of section.items; track item.path) { <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item, under: false }" /> }
         }
-        <div class="space-y-0.5">
-          @for (item of section.items; track item.path) {
-            <a
-              [routerLink]="item.path"
-              routerLinkActive="bg-muted text-foreground"
-              [routerLinkActiveOptions]="{ exact: !!item.exact }"
-              (click)="menuOpen.set(false)"
-              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <app-icon [name]="item.icon" [size]="20" />
-              <span class="flex-1">{{ item.label | translate }}</span>
-              @if (waiting()[item.path]; as count) {
-                <span class="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold leading-5 text-white">
-                  {{ count > 99 ? '99+' : count }}<span class="sr-only"> {{ 'SHELL.WAITING' | translate }}</span>
-                </span>
-              }
-            </a>
-          }
-        </div>
       }
     </nav>
+
+    <ng-template #entry let-item let-under="under">
+      <a
+        [routerLink]="item.path"
+        [attr.aria-current]="item.path === current() ? 'page' : null"
+        (click)="menuOpen.set(false)"
+        class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted hover:text-foreground"
+        [class]="(item.path === current() ? 'bg-muted text-foreground ' : under ? 'text-muted-foreground ' : '') + (under ? 'font-medium' : 'font-semibold')"
+      >
+        @if (!under) { <app-icon [name]="item.icon" [size]="20" /> }
+        <span class="flex-1">{{ item.label | translate }}</span>
+        <ng-container [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ $implicit: waiting()[item.path] }" />
+      </a>
+    </ng-template>
+
+    <ng-template #badge let-count>
+      @if (count) {
+        <span class="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold leading-5 text-white">
+          {{ count > 99 ? '99+' : count }}<span class="sr-only"> {{ 'SHELL.WAITING' | translate }}</span>
+        </span>
+      }
+    </ng-template>
     <div class="border-t border-border p-3">
       <a [href]="siteUrl" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
         <app-icon name="external" [size]="20" />

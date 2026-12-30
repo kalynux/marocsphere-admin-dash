@@ -85,7 +85,8 @@ export class PartnerPage {
   private readonly toasts = inject(Toasts);
   private readonly access = inject(Access);
 
-  readonly id = input<string>('new');
+  /** The router gives `undefined` on `/new`, never the default value. */
+  readonly id = input<string, string | undefined>('new', { transform: (id) => id ?? 'new' });
   protected readonly kinds = PARTNER_KINDS;
   protected readonly isNew = computed(() => this.id() === 'new');
   protected readonly res = rxResource({ params: () => this.id(), stream: ({ params }) => (params === 'new' ? of(null) : this.network.partner(params)) });

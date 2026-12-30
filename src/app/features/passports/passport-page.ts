@@ -70,7 +70,8 @@ export class PassportPage {
   private readonly toasts = inject(Toasts);
   private readonly access = inject(Access);
 
-  readonly id = input<string>('new');
+  /** The router gives `undefined` on `/new`, never the default value. */
+  readonly id = input<string, string | undefined>('new', { transform: (id) => id ?? 'new' });
   readonly productId = input<string>();
 
   protected readonly isNew = computed(() => this.id() === 'new');

@@ -25,6 +25,7 @@ const ICONS: Record<string, string[]> = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   check: ['M5 12l5 5 9-10'],
   arrowLeft: ['M15 5l-7 7 7 7'],
+  chevron: ['M6 9l6 6 6-6'],
   arrowUp: ['M12 19V5', 'M5 12l7-7 7 7'],
   arrowDown: ['M12 5v14', 'M5 12l7 7 7-7'],
   image: ['M3 5h18v14H3z', 'M3 16l5-5 4 4 3-3 6 6', 'M15 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3z'],
