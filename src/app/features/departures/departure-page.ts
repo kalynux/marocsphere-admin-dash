@@ -63,9 +63,9 @@ type Asked = 'confirm' | 'cancel' | StaffSeat;
               @for (row of seats(); track row.seat.id) {
                 <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <span class="min-w-0"><span class="font-semibold">{{ row.seat.name || ('COMMON.CLOSED_ACCOUNT' | translate) }}</span>@if (row.email) { <span class="text-muted-foreground wrap-anywhere"> · {{ row.email }}</span> }
-                    <span class="block text-xs text-muted-foreground">{{ 'DEPARTURES.SEAT_' + row.seat.status | translate }} · {{ 'DEPARTURES.PLACES' | translate: { count: row.seat.people } }} · {{ row.seat.since | when }}</span>
+                    <span class="block text-xs text-muted-foreground">{{ 'DEPARTURES.SEAT_' + row.seat.status | translate }} · {{ 'DEPARTURES.PLACES' | translate: { count: row.seat.people } }} · {{ row.seat.since | when }}@if (row.seat.comingAt) { · {{ 'DEPARTURES.STILL_COMES' | translate }} }</span>
                     @if (row.seat.note) { <span class="mt-1 block whitespace-pre-line wrap-anywhere" dir="auto">{{ row.seat.note }}</span> }</span>
-                  @if (running() && row.seat.status === 'JOINED' && access.can('COMMUNITY_MODERATE')) { <button type="button" class="btn-ghost" (click)="ask(row)">{{ 'DEPARTURES.REMOVE' | translate }}</button> }
+                  @if (running() && (row.seat.status === 'JOINED' || row.seat.status === 'WAITING') && access.can('COMMUNITY_MODERATE')) { <button type="button" class="btn-ghost" (click)="ask(row)">{{ 'DEPARTURES.REMOVE' | translate }}</button> }
                 </li>
               }
             </ul>

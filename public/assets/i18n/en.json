@@ -1828,7 +1828,7 @@
     "NEW_HELP": "A cooperative has no account: agree first with it and with the artisan who will receive. The departure is online at once.",
     "NONE": "No departure for now.",
     "PROPOSED": "To read",
-    "CONFIRMED": "Confirmed",
+    "CONFIRMED": "Guaranteed",
     "DECIDING": "Lack people, a week at most",
     "TRAVELLERS": "Travellers in them",
     "ANY_HOST": "Guides and cooperatives",
@@ -1860,7 +1860,7 @@
     "END_DATE": "Last day",
     "END_DATE_HINT": "Empty for a single day, three days at most.",
     "DECIDE_BY": "Deadline to join",
-    "DECIDE_BY_HINT": "At least two days before it leaves. If people are missing, it is cancelled by itself the day after.",
+    "DECIDE_BY_HINT": "At least 3 days before a one-day outing, 8 days before one of two or three days. If people are missing, it is cancelled by itself the day after.",
     "MIN": "Minimum of travellers",
     "MAX": "Maximum of travellers",
     "DAY": "Day",
@@ -1877,7 +1877,7 @@
     "APPROVED": "Departure online",
     "CONFIRM": "Leave anyway",
     "CONFIRM_TEXT": "The minimum is not reached. Confirm with {{count}} traveller(s)? They will be told.",
-    "CONFIRMED_OK": "Departure confirmed",
+    "CONFIRMED_OK": "Departure guaranteed",
     "CANCEL": "Cancel the departure",
     "CANCEL_TEXT": "This is final. The organiser and the travellers will read your reason.",
     "CANCELLED_OK": "Departure cancelled",
@@ -1904,12 +1904,14 @@
     "ERROR_CLOSED": "This departure is cancelled, started, or past its deadline.",
     "ERROR_EMPTY": "Nobody has joined.",
     "ERROR_LIMIT": "This cooperative already has 10 departures to come.",
-    "PRICE_INVALID": "An amount in dirhams, such as 450 or 450.50."
+    "PRICE_INVALID": "An amount in dirhams, such as 450 or 450.50.",
+    "SEAT_WAITING": "Waiting list",
+    "STILL_COMES": "Still coming"
   },
   "DEPARTURE_STATE": {
     "PROPOSED": "To read",
     "OPEN": "Open",
-    "CONFIRMED": "Confirmed",
+    "CONFIRMED": "Guaranteed",
     "CANCELLED": "Cancelled",
     "OVER": "Over"
   }

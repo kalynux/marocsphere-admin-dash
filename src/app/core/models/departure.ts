@@ -42,8 +42,11 @@ interface DepartureSeat {
   name: string | null;
   people: number;
   note: string | null;
-  status: 'JOINED' | 'LEFT' | 'REMOVED';
+  /** `WAITING`: not in it, there was no room. */
+  status: 'JOINED' | 'WAITING' | 'LEFT' | 'REMOVED';
   since: string;
+  /** When they said, in the last three days, that they still come. */
+  comingAt: string | null;
 }
 
 /** `onSite`: visitors can find it. */

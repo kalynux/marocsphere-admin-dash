@@ -1828,7 +1828,7 @@
     "NEW_HELP": "Une coopérative n’a pas de compte : accordez-vous d’abord avec elle et avec l’artisan qui recevra. Le départ est en ligne aussitôt.",
     "NONE": "Aucun départ pour l’instant.",
     "PROPOSED": "À lire",
-    "CONFIRMED": "Confirmés",
+    "CONFIRMED": "Garantis",
     "DECIDING": "Manquent de monde, une semaine au plus",
     "TRAVELLERS": "Voyageurs inscrits",
     "ANY_HOST": "Guides et coopératives",
@@ -1860,7 +1860,7 @@
     "END_DATE": "Dernier jour",
     "END_DATE_HINT": "Vide pour une seule journée, trois jours au plus.",
     "DECIDE_BY": "Date limite d’inscription",
-    "DECIDE_BY_HINT": "Au moins deux jours avant le départ. S’il manque du monde, il est annulé tout seul le lendemain.",
+    "DECIDE_BY_HINT": "Au moins 3 jours avant une sortie d’un jour, 8 jours avant une sortie de deux ou trois jours. S’il manque du monde, le départ est annulé tout seul le lendemain.",
     "MIN": "Minimum de voyageurs",
     "MAX": "Maximum de voyageurs",
     "DAY": "Jour",
@@ -1877,7 +1877,7 @@
     "APPROVED": "Départ en ligne",
     "CONFIRM": "Partir quand même",
     "CONFIRM_TEXT": "Le minimum n’est pas atteint. Confirmer avec {{count}} voyageur(s) ? Ils seront prévenus.",
-    "CONFIRMED_OK": "Départ confirmé",
+    "CONFIRMED_OK": "Départ garanti",
     "CANCEL": "Annuler le départ",
     "CANCEL_TEXT": "C’est définitif. L’organisateur et les voyageurs liront votre raison.",
     "CANCELLED_OK": "Départ annulé",
@@ -1904,12 +1904,14 @@
     "ERROR_CLOSED": "Ce départ est annulé, commencé, ou la date limite est passée.",
     "ERROR_EMPTY": "Personne n’est inscrit.",
     "ERROR_LIMIT": "Cette coopérative a déjà 10 départs à venir.",
-    "PRICE_INVALID": "Un montant en dirhams, par exemple 450 ou 450,50."
+    "PRICE_INVALID": "Un montant en dirhams, par exemple 450 ou 450,50.",
+    "SEAT_WAITING": "Liste d’attente",
+    "STILL_COMES": "Vient toujours"
   },
   "DEPARTURE_STATE": {
     "PROPOSED": "À lire",
     "OPEN": "Ouvert",
-    "CONFIRMED": "Confirmé",
+    "CONFIRMED": "Garanti",
     "CANCELLED": "Annulé",
     "OVER": "Terminé"
   }
