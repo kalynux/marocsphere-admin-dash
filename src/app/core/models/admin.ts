@@ -1,3 +1,4 @@
+import { PhotoSizes } from './listing';
 import { Address, ManagedAccount, Role, StaffRole } from './account';
 
 // ── Marketplace accounts ────────────────────────────────────────────────────
@@ -624,7 +625,60 @@ export interface ImportResult {
   unchanged: number;
 }
 
+export const LICENCE_KINDS = ['REGISTRATION', 'LICENCE', 'LABEL'] as const;
+export type LicenceKind = (typeof LICENCE_KINDS)[number];
+
+export interface CooperativeLicence {
+  id: string;
+  kind: LicenceKind;
+  name: string;
+  number: string | null;
+  issuer: string | null;
+  /** A day, without a time. */
+  expiresOn: string | null;
+  /** `VERIFIED` once staff read the paper itself. */
+  state: 'DECLARED' | 'VERIFIED' | 'EXPIRED';
+  verifiedAt: string | null;
+  verifiedByUserId: string | null;
+}
+
+interface CooperativeStory {
+  fr: string;
+  en: string;
+  ar: string;
+}
+
+/** Replaces the whole page: what is left out is cleared. */
+export interface CooperativePageRequest {
+  story: CooperativeStory | null;
+  crafts: string[];
+  foundedYear: number | null;
+  memberCount: number | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  location: { latitude: number | null; longitude: number | null } | null;
+}
+
+/** One cooperative with its page; `missing` is what it needs before it can be published. */
+export interface CooperativeSheet extends Cooperative {
+  page: {
+    story: CooperativeStory | null;
+    crafts: string[] | null;
+    foundedYear: number | null;
+    memberCount: number | null;
+    contact: { phone: string | null; email: string | null; website: string | null } | null;
+    location: { latitude: number; longitude: number } | null;
+  } | null;
+  cover: PhotoSizes | null;
+  licences: CooperativeLicence[];
+  publishedAt: string | null;
+  missing: string[];
+}
+
 export interface Cooperative {
+  /** Since when its page is on the site; absent from an older API. */
+  publishedAt?: string | null;
   id: string;
   name: string;
   city: string | null;

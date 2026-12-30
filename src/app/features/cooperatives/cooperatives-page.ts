@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/api/api-error';
 import { Access } from '@core/auth/access';
@@ -27,7 +27,7 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
  */
 @Component({
   selector: 'app-cooperatives-page',
-  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, StateView, SayPipe, TableRoles],
+  imports: [FormsModule, TranslatePipe, Icon, Pager, DayPipe, ReasonDialog, RouterLink, StateView, SayPipe, TableRoles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -65,7 +65,7 @@ type Dialog = { kind: 'edit' | 'merge' | 'delete'; coop: Cooperative } | { kind:
             <tbody>
               @for (c of list.items(); track c.id) {
                 <tr>
-                  <td class="cell-title font-semibold">{{ c.name }}</td>
+                  <td class="cell-title font-semibold"><a class="text-primary hover:underline" [routerLink]="['/cooperatives', c.id]">{{ c.name }}</a>@if (c.publishedAt) { <span class="ms-2 text-xs font-normal text-green-700">{{ 'COOPERATIVE.ON_SITE' | translate }}</span> }</td>
                   <td [attr.data-label]="'ACCOUNT.CITY' | translate" class="text-sm">{{ c.city || '–' }}</td>
                   <td [attr.data-label]="'COOPERATIVES.COL_ARTISANS' | translate" class="text-end tabular-nums">{{ c.artisanCount }}</td>
                   <td [attr.data-label]="'COOPERATIVES.COL_CREATED' | translate" class="text-sm">{{ c.createdAt | day }} · {{ (c.createdByUserId ? 'COOPERATIVES.BY_ARTISAN' : 'COOPERATIVES.BY_STAFF') | translate }}</td>

@@ -155,13 +155,13 @@ describe('one interest group', () => {
     await choose(page, jpeg);
     const sent = await page.answer('PUT', '/admin/community/groups/g1/cover', group({ cover }));
     expect((sent.body as FormData).get('file')).toBeInstanceOf(File);
-    expect(page.element.querySelector('app-group-cover img')?.getAttribute('src')).toBe(size.url);
+    expect(page.element.querySelector('app-cover-card img')?.getAttribute('src')).toBe(size.url);
     expect(page.field('name-en').value).toBe('Not saved yet');
 
     await page.click('Remove');
     await page.click('Remove', 1);
     await page.answer('DELETE', '/admin/community/groups/g1/cover', group());
-    expect(page.element.querySelector('app-group-cover img')).toBeNull();
+    expect(page.element.querySelector('app-cover-card img')).toBeNull();
   });
 
   it.each([
@@ -175,7 +175,7 @@ describe('one interest group', () => {
     const page = await show();
     await choose(page, jpeg);
     await page.refuse('PUT', '/admin/community/groups/g1/cover', status, code);
-    expect(page.element.querySelector('app-group-cover .field-error')?.textContent).toContain(text);
+    expect(page.element.querySelector('app-cover-card .field-error')?.textContent).toContain(text);
   });
 
   it('does not send a file that is too large', async () => {

@@ -9,6 +9,7 @@ import { Access } from '@core/auth/access';
 import { GroupChange, InterestGroup, Texts } from '@core/models/community';
 import { CommunityService } from '@core/services/community.service';
 import { environment } from '@env/environment';
+import { CoverCard } from '@shared/ui/cover-card';
 import { Icon } from '@shared/ui/icon';
 import { LocalPipe, NumPipe, SayPipe, WhenPipe } from '@shared/ui/pipes';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
@@ -20,7 +21,6 @@ import { numberOrNull } from '@shared/utils/format';
 import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
 import { groupStateClasses } from '@shared/utils/status-styles';
-import { GroupCover } from './group-cover';
 
 const LANGS = [
   { code: 'fr', dir: 'ltr' },
@@ -48,7 +48,7 @@ const trimmed = (t: Texts): Texts => ({ fr: t.fr.trim(), en: t.en.trim(), ar: t.
  */
 @Component({
   selector: 'app-group-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, GroupCover, Icon, LocalPipe, NumPipe, ReasonDialog, SayPipe, StateView, StatusBadge, WhenPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, CoverCard, Icon, LocalPipe, NumPipe, ReasonDialog, SayPipe, StateView, StatusBadge, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/groups" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'GROUPS.TITLE' | translate }}</a>
@@ -128,7 +128,7 @@ const trimmed = (t: Texts): Texts => ({ fr: t.fr.trim(), en: t.en.trim(), ar: t.
 
         <div class="space-y-6">
           @if (group(); as g) {
-            <app-group-cover [group]="g" [canEdit]="canEdit" (changed)="group.set($event)" />
+            <app-cover-card [cover]="g.cover" [canEdit]="canEdit" [send]="sendCover" [erase]="eraseCover" removeText="GROUP.COVER_REMOVE_TEXT" (changed)="group.set($event)" />
             <section class="card">
               <h2 class="section-title">{{ 'POST.DETAILS' | translate }}</h2>
               <dl class="mt-3 space-y-2 text-sm">
@@ -193,6 +193,9 @@ export class GroupPage {
   protected readonly langs = LANGS;
   protected readonly siteUrl = environment.siteUrl;
   protected readonly classes = groupStateClasses;
+
+  protected readonly sendCover = (file: File) => this.community.setGroupCover(this.id()!, file);
+  protected readonly eraseCover = () => this.community.removeGroupCover(this.id()!);
 
   protected err(field: string): Message {
     return this.errors()[field] ?? '';

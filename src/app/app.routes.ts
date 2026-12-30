@@ -84,6 +84,11 @@ export const routes: Routes = [
         canActivate: [permissionGuard('COOPERATIVES_VIEW')],
         loadComponent: () => import('./features/cooperatives/cooperatives-page').then((m) => m.CooperativesPage),
       },
+      {
+        path: 'cooperatives/:id',
+        canActivate: [permissionGuard('COOPERATIVES_VIEW')],
+        loadComponent: () => import('./features/cooperatives/cooperative-page').then((m) => m.CooperativePage),
+      },
 
       { path: 'groups', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/groups-page').then((m) => m.GroupsPage) },
       { path: 'groups/new', canActivate: [permissionGuard('COMMUNITY_GROUPS_EDIT')], loadComponent: () => import('./features/community/group-page').then((m) => m.GroupPage) },

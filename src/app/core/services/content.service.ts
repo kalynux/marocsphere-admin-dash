@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
-import { Cooperative, ImportResult, Landmark, LandmarkRequest } from '../models/admin';
+import { Cooperative, CooperativeLicence, CooperativePageRequest, CooperativeSheet, ImportResult, Landmark, LandmarkRequest } from '../models/admin';
 
 /** Landmarks (one by one or by CSV) and cooperatives. */
 @Injectable({ providedIn: 'root' })
@@ -50,6 +50,50 @@ export class ContentService {
 
   updateCooperative(id: string, name: string, city: string | null): Observable<Cooperative> {
     return this.api.put<Cooperative>(`/admin/cooperatives/${id}`, { name, city });
+  }
+
+  /** One cooperative with its page, for the site. Every change below answers it as it is then. */
+  cooperative(id: string): Observable<CooperativeSheet> {
+    return this.api.get(`/admin/cooperatives/${id}`);
+  }
+
+  writeCooperativePage(id: string, body: CooperativePageRequest): Observable<CooperativeSheet> {
+    return this.api.put(`/admin/cooperatives/${id}/page`, body);
+  }
+
+  publishCooperative(id: string): Observable<CooperativeSheet> {
+    return this.api.put(`/admin/cooperatives/${id}/publication`, {});
+  }
+
+  unpublishCooperative(id: string): Observable<CooperativeSheet> {
+    return this.api.delete(`/admin/cooperatives/${id}/publication`);
+  }
+
+  setCooperativeCover(id: string, file: File): Observable<CooperativeSheet> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.api.put(`/admin/cooperatives/${id}/cover`, form);
+  }
+
+  removeCooperativeCover(id: string): Observable<CooperativeSheet> {
+    return this.api.delete(`/admin/cooperatives/${id}/cover`);
+  }
+
+  addLicence(id: string, body: Pick<CooperativeLicence, 'kind' | 'name' | 'number' | 'issuer' | 'expiresOn'>): Observable<CooperativeSheet> {
+    return this.api.post(`/admin/cooperatives/${id}/licences`, body);
+  }
+
+  removeLicence(id: string, licenceId: string): Observable<CooperativeSheet> {
+    return this.api.delete(`/admin/cooperatives/${id}/licences/${licenceId}`);
+  }
+
+  /** Only after reading the paper itself. */
+  verifyLicence(id: string, licenceId: string): Observable<CooperativeSheet> {
+    return this.api.put(`/admin/cooperatives/${id}/licences/${licenceId}/verification`, {});
+  }
+
+  unverifyLicence(id: string, licenceId: string): Observable<CooperativeSheet> {
+    return this.api.delete(`/admin/cooperatives/${id}/licences/${licenceId}/verification`);
   }
 
   /** Only one with no artisans (`COOPERATIVE_IN_USE` otherwise). */
