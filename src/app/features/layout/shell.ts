@@ -9,6 +9,7 @@ import { InboxService } from '@core/services/inbox.service';
 import { NotificationsService } from '@core/services/notifications.service';
 import { Platform } from '@core/services/platform.service';
 import { ReportsService } from '@core/services/reports.service';
+import { TodoService } from '@core/services/todo.service';
 import { Icon } from '@shared/ui/icon';
 import { environment } from '@env/environment';
 
@@ -25,6 +26,7 @@ export class Shell implements OnDestroy {
   protected readonly session = inject(Session);
   private readonly inbox = inject(InboxService);
   private readonly reports = inject(ReportsService);
+  private readonly todo = inject(TodoService);
   protected readonly notifications = inject(NotificationsService);
   private readonly access = inject(Access);
   private readonly platform = inject(Platform);
@@ -35,7 +37,7 @@ export class Shell implements OnDestroy {
   protected readonly menuOpen = signal(false);
   protected readonly nav = computed(() => visibleNav(this.access.permissions(), this.session.role(), this.platform.disabled()));
   /** What waits for someone, by menu entry. */
-  protected readonly waiting = computed<Record<string, number>>(() => ({ '/inbox': this.inbox.waiting(), '/reports': this.reports.waiting() }));
+  protected readonly waiting = computed<Record<string, number>>(() => ({ ...this.todo.byPath(), '/inbox': this.inbox.waiting(), '/reports': this.reports.waiting() }));
   protected readonly roleLabel = computed(() => 'ROLES.' + (this.session.role() ?? 'ADMIN'));
   protected readonly languages = Object.entries(LANGUAGES);
   protected readonly lang = signal(this.translate.getCurrentLang() || 'fr');
@@ -47,9 +49,11 @@ export class Shell implements OnDestroy {
       this.notifications.start();
     }
     if (this.access.can('REPORTS_VIEW')) this.reports.start();
+    this.todo.start();
   }
 
   ngOnDestroy(): void {
+    this.todo.stop();
     this.inbox.stop();
     this.reports.stop();
     this.notifications.stop();

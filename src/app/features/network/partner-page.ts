@@ -17,11 +17,12 @@ import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
+import { CooperativeSelect } from './cooperative-select';
 
 /** One partner (`/partners/new` writes one): who they are, their papers, and their private link, shown once. */
 @Component({
   selector: 'app-partner-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, CopyButton, Icon, ReasonDialog, SayPipe, StateView, WhenPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, CooperativeSelect, CopyButton, Icon, ReasonDialog, SayPipe, StateView, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/partners" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'NETWORK.TITLE' | translate }}</a>
@@ -51,10 +52,12 @@ import { valueOf } from '@shared/utils/resource';
               <div><label class="label" for="licence">{{ 'NETWORK.LICENCE' | translate }}</label><input id="licence" name="licence" class="input" maxlength="60" [(ngModel)]="draft.licenceNumber" />@if (err('licenceNumber'); as e) { <p class="field-error">{{ e | say }}</p> }</div>
               <div><label class="label" for="seen">{{ 'NETWORK.LICENCE_SEEN' | translate }}</label><input id="seen" name="seen" type="date" class="input" [(ngModel)]="draft.licenceVerifiedOn" /><p class="hint">{{ 'NETWORK.LICENCE_HINT' | translate }}</p>@if (err('licenceVerifiedOn'); as e) { <p class="field-error">{{ e | say }}</p> }</div>
             }
+            @if (kind() === 'COOPERATIVE' && !p) { <div><app-cooperative-select [(value)]="cooperativeId" />@if (err('cooperativeId'); as e) { <p class="field-error">{{ e | say }}</p> }</div> }
+            @if (p?.cooperativeId; as cooperative) { <a class="text-sm font-semibold text-primary hover:underline" [routerLink]="['/cooperatives', cooperative]">{{ 'NETWORK.SEE_COOPERATIVE' | translate }}</a> }
             @if (kind() === 'ANIMATOR') {
               <div><label class="label" for="trained">{{ 'NETWORK.TRAINED' | translate }}</label><input id="trained" name="trained" type="date" class="input" [(ngModel)]="draft.trainedOn" /><p class="hint">{{ 'NETWORK.TRAINED_HINT' | translate }}</p>@if (err('trainedOn'); as e) { <p class="field-error">{{ e | say }}</p> }</div>
             }
-            @if (canEdit()) { <button type="submit" class="btn-primary" [disabled]="busy() || !draft.name.trim() || !draft.city.trim()">{{ 'COMMON.SAVE' | translate }}</button> }
+            @if (canEdit()) { <button type="submit" class="btn-primary" [disabled]="busy() || !draft.name.trim() || !draft.city.trim() || (!p && kind() === 'COOPERATIVE' && !cooperativeId())">{{ 'COMMON.SAVE' | translate }}</button> }
           </fieldset>
         </form>
         @if (p) {
@@ -92,6 +95,7 @@ export class PartnerPage {
   protected readonly canEdit = computed(() => this.access.can('COOPERATIVES_EDIT'));
   protected readonly asking = signal<'suspend' | 'key' | null>(null);
   protected readonly link = signal('');
+  protected readonly cooperativeId = signal('');
   protected readonly busy = signal(false);
   protected readonly refused = signal<Message>('');
   protected readonly errors = signal<Record<string, Message>>({});
@@ -118,7 +122,7 @@ export class PartnerPage {
     const p = this.shown();
     this.errors.set({});
     this.busy.set(true);
-    (p ? this.network.update(p.id, body) : this.network.create(this.kind(), body)).subscribe({
+    (p ? this.network.update(p.id, body) : this.network.create(this.kind(), body, this.cooperativeId() || null)).subscribe({
       next: (saved) => {
         this.busy.set(false);
         this.toasts.success('COMMON.SAVED');

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api, Page, Query } from '../api/api';
-import { Deal, DealRequest, NetworkResults, Partner, PartnerKind, PartnerReport, PartnerRequest } from '../models/network';
+import { Deal, DealRequest, NetworkResults, Partner, PartnerApplication, PartnerKind, PartnerReport, PartnerRequest } from '../models/network';
 
 const NETWORK = '/admin/network';
 
@@ -18,8 +18,22 @@ export class NetworkService {
     return this.api.get(`${NETWORK}/partners/${id}`);
   }
 
-  create(kind: PartnerKind, partner: PartnerRequest): Observable<Partner> {
-    return this.api.post(`${NETWORK}/partners`, { kind, partner });
+  /** `cooperativeId`: for a cooperative, its page. */
+  create(kind: PartnerKind, partner: PartnerRequest, cooperativeId: string | null = null): Observable<Partner> {
+    return this.api.post(`${NETWORK}/partners`, { kind, partner, cooperativeId });
+  }
+
+  applications(query: Query): Observable<Page<PartnerApplication>> {
+    return this.api.page(`${NETWORK}/applications`, query);
+  }
+
+  /** They become a partner; what they wrote is erased. */
+  accept(id: string, cooperativeId: string | null): Observable<Partner> {
+    return this.api.post(`${NETWORK}/applications/${id}/accept`, { cooperativeId });
+  }
+
+  decline(id: string): Observable<unknown> {
+    return this.api.delete(`${NETWORK}/applications/${id}`);
   }
 
   update(id: string, partner: PartnerRequest): Observable<Partner> {

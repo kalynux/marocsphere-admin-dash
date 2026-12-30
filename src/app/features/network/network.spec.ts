@@ -1,18 +1,19 @@
 import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Access } from '@core/auth/access';
 import { Deal, Partner } from '@core/models/network';
 import { NetworkService } from '@core/services/network.service';
+import { TodoService } from '@core/services/todo.service';
 import { DepartureDeal } from './departure-deal';
 import { PartnerPage } from './partner-page';
 import { PartnersPage } from './partners-page';
 import { ResultsPage } from './results-page';
 
 const partner = (over: Partial<Partner> = {}): Partner => ({
-  id: 'p1', kind: 'HOST', code: 'HOTE-MARRAKECH-001', name: 'Riad Test', city: 'Marrakech', contact: null, licenceNumber: null, licenceVerifiedOn: null, trainedOn: null,
+  id: 'p1', kind: 'HOST', code: 'HOTE-MARRAKECH-001', name: 'Riad Test', city: 'Marrakech', contact: null, licenceNumber: null, licenceVerifiedOn: null, trainedOn: null, cooperativeId: null,
   hasLink: false, linkMadeAt: null, suspendedAt: null, suspendedReason: null, ...over,
 });
 const balance = { people: 4, income: 150_000, paidOut: 160_000, left: -10_000 };
@@ -25,7 +26,7 @@ class Elsewhere {}
 describe('the partners of the staff', () => {
   const network = {
     partners: vi.fn(), partner: vi.fn(), create: vi.fn(), update: vi.fn(), newKey: vi.fn(), suspend: vi.fn(), resume: vi.fn(),
-    deal: vi.fn(), writeDeal: vi.fn(), reports: vi.fn(), closeReport: vi.fn(), results: vi.fn(),
+    deal: vi.fn(), writeDeal: vi.fn(), reports: vi.fn(), closeReport: vi.fn(), results: vi.fn(), applications: vi.fn(), accept: vi.fn(), decline: vi.fn(),
   };
   let held: string[];
   let fixture: ComponentFixture<unknown>;
@@ -55,9 +56,10 @@ describe('the partners of the staff', () => {
     network.partners.mockReturnValue(page(partner()));
     network.partner.mockReturnValue(of(partner()));
     network.reports.mockReturnValue(page());
+    network.applications.mockReturnValue(page());
     network.deal.mockReturnValue(of(deal()));
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: '**', component: Elsewhere }]), provideTranslateService({ lang: 'en' }), { provide: NetworkService, useValue: network }, { provide: Access, useValue: { can: (p: string) => held.includes(p) } }],
+      providers: [provideRouter([{ path: '**', component: Elsewhere }]), provideTranslateService({ lang: 'en' }), { provide: NetworkService, useValue: network }, { provide: TodoService, useValue: { refresh: vi.fn() } }, { provide: Access, useValue: { can: (p: string) => held.includes(p) } }],
     });
   });
 
@@ -70,7 +72,20 @@ describe('the partners of the staff', () => {
     await type('#licence', '12/2020');
     await type('#seen', '2026-12-30');
     button('COMMON.SAVE')!.click();
-    expect(network.create).toHaveBeenCalledWith('AGENCY', { name: 'Agence A', city: 'Marrakech', contact: null, licenceNumber: '12/2020', licenceVerifiedOn: '2026-12-30', trainedOn: null });
+    expect(network.create).toHaveBeenCalledWith('AGENCY', { name: 'Agence A', city: 'Marrakech', contact: null, licenceNumber: '12/2020', licenceVerifiedOn: '2026-12-30', trainedOn: null }, null);
+  });
+
+  it('makes a partner of who asked, and opens their page', async () => {
+    network.applications.mockReturnValue(page({ id: 'a1', kind: 'AGENCY', name: 'Atlas', city: 'Agadir', contact: 'a@atlas.test', licenceNumber: '7/2019', message: null, createdAt: '2026-12-30T04:00:00Z' }));
+    network.accept.mockReturnValue(of(partner({ id: 'p9' })));
+    await open(PartnersPage);
+    expect(root().textContent).toContain('a@atlas.test');
+    button('NETWORK.ACCEPT_THEM')!.click();
+    await settle();
+    button('NETWORK.ACCEPT_THEM')!.click();
+    await settle();
+    expect(network.accept).toHaveBeenCalledWith('a1', null);
+    expect(TestBed.inject(Router).url).toBe('/partners/p9');
   });
 
   it('shows a private link once, with its secret after the #', async () => {

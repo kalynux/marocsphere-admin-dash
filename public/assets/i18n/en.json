@@ -241,7 +241,9 @@
     "POST_DEPARTURES_ID_APPROVE": "Put a departure online",
     "POST_DEPARTURES_ID_CONFIRM": "Confirmed a departure",
     "POST_DEPARTURES_ID_CANCEL": "Cancelled a departure",
-    "DELETE_DEPARTURES_ID_SEATS_SEATID": "Took a traveller out of a departure"
+    "DELETE_DEPARTURES_ID_SEATS_SEATID": "Took a traveller out of a departure",
+    "POST_NETWORK_APPLICATIONS_ID_ACCEPT": "Accepted a partner request",
+    "DELETE_NETWORK_APPLICATIONS_ID": "Declined a partner request"
   },
   "BOOKING": {
     "AMOUNT": "Amount",
@@ -907,11 +909,13 @@
     "SECTION_INSIGHTS": "Insights",
     "SECTION_MODERATION": "Moderation",
     "SECTION_MONEY": "Money",
-    "SECTION_OPERATIONS": "Operations",
+    "SECTION_OPERATIONS": "Sales",
     "SECTION_PEOPLE": "People",
     "SHIPMENTS": "Parcels",
     "TEAM": "Team",
-    "TRIPS": "Travel groups"
+    "TRIPS": "Travel groups",
+    "SECTION_DEPARTURES": "Departures and partners",
+    "SECTION_COMMUNITY": "Community"
   },
   "NETWORK": {
     "ACCEPTED": "agreed to sell this departure",
@@ -983,7 +987,18 @@
     "TO": "To",
     "TRAINED": "MarocSphere training finished on",
     "TRAINED_HINT": "Without this date, they cannot receive a group. An attestation is not a certification.",
-    "TRAVELLERS": "Travellers"
+    "TRAVELLERS": "Travellers",
+    "APPLICATIONS": "“Work with us” requests ({{count}})",
+    "APPLICATIONS_HELP": "Answer the person yourself first, then accept or decline. What they wrote is then erased.",
+    "ACCEPT_THEM": "Accept",
+    "ACCEPT_THEM_TEXT": "A partner is created. There you check their papers, then make their private link.",
+    "DECLINE": "Decline",
+    "DECLINE_TEXT": "The request is erased and the person is not told: answer them first.",
+    "DECLINED": "Request erased",
+    "COOPERATIVE": "Cooperative of the site",
+    "COOPERATIVE_HINT": "Its private page shows the departures it receives.",
+    "CHOOSE": "Choose",
+    "SEE_COOPERATIVE": "See its cooperative page"
   },
   "NOTIFICATIONS": {
     "BELL": "Unread notifications: {{count}}",
@@ -1101,14 +1116,16 @@
     "AMBASSADOR": "Makes the departures known with their code. Does not guide and takes no money.",
     "ANIMATOR": "Welcomes the group at the workshop and notes who came. Does not walk with the group in the street.",
     "HOST": "Offers the departures to their guests. Takes no money.",
-    "SHOWCASE": "A site or a page that shows the departures, such as Happycore."
+    "SHOWCASE": "A site or a page that shows the departures, such as Happycore.",
+    "COOPERATIVE": "Receives its own departures: reads who comes and notes who came."
   },
   "PARTNER_KIND": {
     "AGENCY": "Agency",
     "AMBASSADOR": "Ambassador",
     "ANIMATOR": "Workshop host",
     "HOST": "Host",
-    "SHOWCASE": "Showcase"
+    "SHOWCASE": "Showcase",
+    "COOPERATIVE": "Cooperative"
   },
   "PASSWORD": {
     "AGAIN": "Confirm the new password",
@@ -2060,5 +2077,42 @@
     "MATERIAL": "Material",
     "TECHNIQUE": "Technique",
     "WORK_TIME": "Working time"
+  },
+  "TODO": {
+    "TITLE": "To do",
+    "NOTHING": "Nothing waits. Everything is up to date.",
+    "NEXT": "Next departures",
+    "ALL_DEPARTURES": "All departures",
+    "PEOPLE": "{{count}} of {{max}} joined",
+    "ENOUGH": "Enough people to leave",
+    "MISSING": "{{count}} more needed by {{date}}",
+    "NO_AGENCY": "No agency",
+    "LAST_30": "Departures of the last 30 days",
+    "REPORT": "Reports",
+    "REPORT_HELP": "Travellers reported an item or a person",
+    "PARTNER_REPORT": "Problems with a departure",
+    "PARTNER_REPORT_HELP": "A partner says something is wrong",
+    "ORDER_LATE": "Late orders",
+    "ORDER_LATE_HELP": "The time to ship is over",
+    "DELIVERY_FAILED": "Parcels not delivered",
+    "DELIVERY_FAILED_HELP": "The carrier could not deliver",
+    "DEPARTURE_TO_READ": "Departures to approve",
+    "DEPARTURE_TO_READ_HELP": "A guide’s first departure waits for your yes",
+    "DEPARTURE_SHORT": "Departures short of people",
+    "DEPARTURE_SHORT_HELP": "A week or less to find travellers",
+    "DEPARTURE_WITHOUT_AGENCY": "Departures without an agency",
+    "DEPARTURE_WITHOUT_AGENCY_HELP": "No licensed agency agreed to sell them",
+    "GUIDE_TO_CERTIFY": "Guides to check",
+    "GUIDE_TO_CERTIFY_HELP": "Their professional card has not been read yet",
+    "APPLICATION": "Partner requests",
+    "APPLICATION_HELP": "People want to work with MarocSphere",
+    "LICENCE_TO_CHECK": "Licences to check",
+    "LICENCE_TO_CHECK_HELP": "These agencies cannot sell anything yet",
+    "ANIMATOR_TO_TRAIN": "Animators to train",
+    "ANIMATOR_TO_TRAIN_HELP": "Untrained, they receive no group",
+    "PARTNER_WITHOUT_LINK": "Partners without a private link",
+    "PARTNER_WITHOUT_LINK_HELP": "Make their link, then send it to them",
+    "PAYOUT": "Payouts to make",
+    "PAYOUT_HELP": "To artisans and guides"
   }
 }

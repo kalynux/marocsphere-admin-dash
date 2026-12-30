@@ -16,11 +16,12 @@ import { errorKey } from '@shared/utils/errors';
 import { Message } from '@shared/utils/message';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
+import { PartnerApplications } from './partner-applications';
 
 /** The hosts, ambassadors, animators and agencies, and what they reported that staff still have to look at. */
 @Component({
   selector: 'app-partners-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, DayPipe, Icon, Pager, ReasonDialog, StateView, TableRoles, WhenPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, DayPipe, Icon, Pager, PartnerApplications, ReasonDialog, StateView, TableRoles, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -33,6 +34,7 @@ import { setQuery } from '@shared/utils/query';
         @if (canEdit()) { <a routerLink="/partners/new" class="btn-primary"><app-icon name="plus" [size]="16" /> {{ 'NETWORK.NEW' | translate }}</a> }
       </div>
     </div>
+    <app-partner-applications />
     @if (reports.items().length) {
       <section class="card mt-5">
         <h2 class="section-title">{{ 'NETWORK.REPORTS' | translate: { count: reports.meta()?.total ?? 0 } }}</h2>

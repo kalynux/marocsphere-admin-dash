@@ -1,5 +1,5 @@
 /** The partners around a departure (`docs/admin/network.md`). Amounts in centimes. */
-export const PARTNER_KINDS = ['HOST', 'AMBASSADOR', 'SHOWCASE', 'ANIMATOR', 'AGENCY'] as const;
+export const PARTNER_KINDS = ['HOST', 'AMBASSADOR', 'SHOWCASE', 'ANIMATOR', 'COOPERATIVE', 'AGENCY'] as const;
 export type PartnerKind = (typeof PARTNER_KINDS)[number];
 export const SHARE_ROLES = ['GUIDE', 'WORKSHOP', 'ANIMATOR', 'AGENCY', 'PROPOSER', 'PLATFORM'] as const;
 export type ShareRole = (typeof SHARE_ROLES)[number];
@@ -18,10 +18,24 @@ export interface Partner extends PartnerRequest {
   id: string;
   kind: PartnerKind;
   code: string;
+  /** Its page on the site, for a cooperative. */
+  cooperativeId: string | null;
   hasLink: boolean;
   linkMadeAt: string | null;
   suspendedAt: string | null;
   suspendedReason: string | null;
+}
+
+/** Someone asks to work with MarocSphere: erased once answered. */
+export interface PartnerApplication {
+  id: string;
+  kind: PartnerKind;
+  name: string;
+  city: string;
+  contact: string;
+  licenceNumber: string | null;
+  message: string | null;
+  createdAt: string;
 }
 
 export interface PriceShare {

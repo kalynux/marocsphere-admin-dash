@@ -20,14 +20,15 @@ import { currentLang } from '@shared/utils/lang';
 import { countryName, languageName } from '@shared/utils/names';
 import { valueOf } from '@shared/utils/resource';
 import { MoneyStatsView } from './money-stats';
+import { WorkBoard } from './work-board';
 
 /**
- * The first page: the platform's figures for those who may see them (`STATS_VIEW`), the support
- * queue for agents, and a way in to every page the member may open.
+ * The first page: what waits for the member, the next departures, the support queue for agents, then the platform's
+ * figures for those who may see them (`STATS_VIEW`); the others get a way in to every page they may open.
  */
 @Component({
   selector: 'app-overview-page',
-  imports: [RouterLink, TranslatePipe, BarList, Icon, MoneyStatsView, WhenPipe, StateView, TableRoles],
+  imports: [RouterLink, TranslatePipe, BarList, Icon, MoneyStatsView, WhenPipe, StateView, TableRoles, WorkBoard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="page-title">{{ 'OVERVIEW.HELLO' | translate: { name: session.user()?.firstName ?? '' } }}</h1>
@@ -43,6 +44,8 @@ import { MoneyStatsView } from './money-stats';
         <span class="btn-primary">{{ 'OVERVIEW.OPEN_INBOX' | translate }}</span>
       </a>
     }
+
+    <app-work-board class="mt-6" />
 
     @if (canStats) {
       @if (stats.isLoading() && !s()) {
@@ -114,7 +117,7 @@ import { MoneyStatsView } from './money-stats';
       }
     }
 
-    @if (shortcuts().length) {
+    @if (!canStats && shortcuts().length) {
       <section class="mt-8">
         <h2 class="section-title">{{ 'OVERVIEW.SHORTCUTS' | translate }}</h2>
         <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

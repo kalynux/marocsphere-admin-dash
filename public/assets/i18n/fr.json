@@ -241,7 +241,9 @@
     "POST_DEPARTURES_ID_APPROVE": "A mis un départ en ligne",
     "POST_DEPARTURES_ID_CONFIRM": "A confirmé un départ",
     "POST_DEPARTURES_ID_CANCEL": "A annulé un départ",
-    "DELETE_DEPARTURES_ID_SEATS_SEATID": "A retiré un voyageur d’un départ"
+    "DELETE_DEPARTURES_ID_SEATS_SEATID": "A retiré un voyageur d’un départ",
+    "POST_NETWORK_APPLICATIONS_ID_ACCEPT": "A accepté une demande de partenariat",
+    "DELETE_NETWORK_APPLICATIONS_ID": "A refusé une demande de partenariat"
   },
   "BOOKING": {
     "AMOUNT": "Montant",
@@ -907,11 +909,13 @@
     "SECTION_INSIGHTS": "Analyse",
     "SECTION_MODERATION": "Modération",
     "SECTION_MONEY": "Argent",
-    "SECTION_OPERATIONS": "Opérations",
+    "SECTION_OPERATIONS": "Ventes",
     "SECTION_PEOPLE": "Personnes",
     "SHIPMENTS": "Colis",
     "TEAM": "Équipe",
-    "TRIPS": "Voyages en groupe"
+    "TRIPS": "Voyages en groupe",
+    "SECTION_DEPARTURES": "Départs et partenaires",
+    "SECTION_COMMUNITY": "Communauté"
   },
   "NETWORK": {
     "ACCEPTED": "a accepté de vendre ce départ",
@@ -983,7 +987,18 @@
     "TO": "Au",
     "TRAINED": "Formation MarocSphere finie le",
     "TRAINED_HINT": "Sans cette date, l’Animateur ne peut accueillir aucun groupe. Une attestation n’est pas une certification.",
-    "TRAVELLERS": "Voyageurs"
+    "TRAVELLERS": "Voyageurs",
+    "APPLICATIONS": "Demandes « Travailler avec nous » ({{count}})",
+    "APPLICATIONS_HELP": "Répondez d’abord à la personne vous-même, puis acceptez ou refusez. Ce qu’elle a écrit est ensuite effacé.",
+    "ACCEPT_THEM": "Accepter",
+    "ACCEPT_THEM_TEXT": "Une fiche de partenaire est créée. Vous y vérifiez les papiers, puis vous créez le lien privé.",
+    "DECLINE": "Refuser",
+    "DECLINE_TEXT": "La demande est effacée et la personne n’est pas prévenue : répondez-lui d’abord.",
+    "DECLINED": "Demande effacée",
+    "COOPERATIVE": "Coopérative du site",
+    "COOPERATIVE_HINT": "Sa page privée montre les départs qu’elle reçoit.",
+    "CHOOSE": "Choisir",
+    "SEE_COOPERATIVE": "Voir sa fiche de coopérative"
   },
   "NOTIFICATIONS": {
     "BELL": "Notifications non lues : {{count}}",
@@ -1101,14 +1116,16 @@
     "AMBASSADOR": "Fait connaître les départs avec son code. Ne guide pas et n’encaisse rien.",
     "ANIMATOR": "Accueille le groupe à l’atelier et note les présents. Ne marche pas avec le groupe dans la rue.",
     "HOST": "Propose les départs à ses clients. N’encaisse rien.",
-    "SHOWCASE": "Un site ou une page qui montre les départs, comme Happycore."
+    "SHOWCASE": "Un site ou une page qui montre les départs, comme Happycore.",
+    "COOPERATIVE": "Accueille ses propres départs : lit qui vient et note les présents."
   },
   "PARTNER_KIND": {
     "AGENCY": "Agence",
     "AMBASSADOR": "Ambassadeur",
     "ANIMATOR": "Animateur",
     "HOST": "Hôte",
-    "SHOWCASE": "Vitrine"
+    "SHOWCASE": "Vitrine",
+    "COOPERATIVE": "Coopérative"
   },
   "PASSWORD": {
     "AGAIN": "Confirmer le nouveau mot de passe",
@@ -2060,5 +2077,42 @@
     "MATERIAL": "Matière",
     "TECHNIQUE": "Technique",
     "WORK_TIME": "Temps de travail"
+  },
+  "TODO": {
+    "TITLE": "À traiter",
+    "NOTHING": "Rien n’attend. Tout est à jour.",
+    "NEXT": "Prochains départs",
+    "ALL_DEPARTURES": "Tous les départs",
+    "PEOPLE": "{{count}} inscrit(s) sur {{max}}",
+    "ENOUGH": "Assez de monde pour partir",
+    "MISSING": "Il en manque {{count}} avant le {{date}}",
+    "NO_AGENCY": "Sans agence",
+    "LAST_30": "Les départs des 30 derniers jours",
+    "REPORT": "Signalements",
+    "REPORT_HELP": "Des voyageurs ont signalé un contenu ou une personne",
+    "PARTNER_REPORT": "Problèmes sur un départ",
+    "PARTNER_REPORT_HELP": "Un partenaire dit que quelque chose ne va pas",
+    "ORDER_LATE": "Commandes en retard",
+    "ORDER_LATE_HELP": "Le délai d’envoi est dépassé",
+    "DELIVERY_FAILED": "Colis non remis",
+    "DELIVERY_FAILED_HELP": "Le transporteur n’a pas pu livrer",
+    "DEPARTURE_TO_READ": "Départs à valider",
+    "DEPARTURE_TO_READ_HELP": "Le premier départ d’un guide attend votre accord",
+    "DEPARTURE_SHORT": "Départs qui manquent de monde",
+    "DEPARTURE_SHORT_HELP": "Il reste une semaine au plus pour trouver des voyageurs",
+    "DEPARTURE_WITHOUT_AGENCY": "Départs sans agence",
+    "DEPARTURE_WITHOUT_AGENCY_HELP": "Aucune agence licenciée n’a accepté de les vendre",
+    "GUIDE_TO_CERTIFY": "Guides à vérifier",
+    "GUIDE_TO_CERTIFY_HELP": "Leur carte professionnelle n’a pas encore été lue",
+    "APPLICATION": "Demandes de partenariat",
+    "APPLICATION_HELP": "Des personnes veulent travailler avec MarocSphere",
+    "LICENCE_TO_CHECK": "Licences à vérifier",
+    "LICENCE_TO_CHECK_HELP": "Ces agences ne peuvent encore rien vendre",
+    "ANIMATOR_TO_TRAIN": "Animateurs à former",
+    "ANIMATOR_TO_TRAIN_HELP": "Sans formation, ils n’accueillent aucun groupe",
+    "PARTNER_WITHOUT_LINK": "Partenaires sans lien privé",
+    "PARTNER_WITHOUT_LINK_HELP": "Créez leur lien, puis envoyez-le-leur",
+    "PAYOUT": "Virements à faire",
+    "PAYOUT_HELP": "Aux artisans et aux guides"
   }
 }

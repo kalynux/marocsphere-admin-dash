@@ -38,9 +38,27 @@ export const NAV: NavSection[] = [
     ],
   },
   {
+    label: 'NAV.SECTION_DEPARTURES',
+    items: [
+      { path: '/departures', label: 'DEPARTURES.TITLE', icon: 'calendar', any: ['COMMUNITY_VIEW'] },
+      { path: '/partners', label: 'NETWORK.TITLE', icon: 'users', any: ['COOPERATIVES_VIEW'], exact: true },
+      { path: '/partners/results', label: 'NETWORK.RESULTS', icon: 'chart', any: ['COOPERATIVES_VIEW'] },
+      { path: '/cooperatives', label: 'NAV.COOPERATIVES', icon: 'building', any: ['COOPERATIVES_VIEW'] },
+      { path: '/passports', label: 'PASSPORTS.TITLE', icon: 'key', any: ['COOPERATIVES_VIEW'] },
+    ],
+  },
+  {
+    label: 'NAV.SECTION_COMMUNITY',
+    items: [
+      { path: '/trips', label: 'NAV.TRIPS', icon: 'map', any: ['COMMUNITY_VIEW'] },
+      { path: '/groups', label: 'NAV.GROUPS', icon: 'heart', any: ['COMMUNITY_VIEW'] },
+      { path: '/posts', label: 'NAV.POSTS', icon: 'image', any: ['COMMUNITY_VIEW'] },
+    ],
+  },
+  {
     label: 'NAV.SECTION_PEOPLE',
     items: [
-      { path: '/accounts', label: 'NAV.ACCOUNTS', icon: 'users', any: ['ACCOUNTS_VIEW'] },
+      { path: '/accounts', label: 'NAV.ACCOUNTS', icon: 'user', any: ['ACCOUNTS_VIEW'] },
       { path: '/team', label: 'NAV.TEAM', icon: 'shield', any: TEAM_VIEW },
     ],
   },
@@ -50,6 +68,8 @@ export const NAV: NavSection[] = [
       { path: '/bookings', label: 'NAV.BOOKINGS', icon: 'calendar', any: ['BOOKINGS_VIEW'] },
       { path: '/orders', label: 'NAV.ORDERS', icon: 'bag', any: ['ORDERS_VIEW'] },
       { path: '/shipments', label: 'NAV.SHIPMENTS', icon: 'truck', any: ['ORDERS_VIEW'] },
+      { path: '/products', label: 'NAV.PRODUCTS', icon: 'box', any: ['CATALOG_VIEW'] },
+      { path: '/experiences', label: 'NAV.EXPERIENCES', icon: 'map', any: ['CATALOG_VIEW'] },
     ],
   },
   {
@@ -64,24 +84,13 @@ export const NAV: NavSection[] = [
     label: 'NAV.SECTION_MODERATION',
     items: [
       { path: '/reports', label: 'NAV.REPORTS', icon: 'flag', any: ['REPORTS_VIEW'] },
-      { path: '/products', label: 'NAV.PRODUCTS', icon: 'box', any: ['CATALOG_VIEW'] },
-      { path: '/experiences', label: 'NAV.EXPERIENCES', icon: 'map', any: ['CATALOG_VIEW'] },
-      { path: '/posts', label: 'NAV.POSTS', icon: 'image', any: ['COMMUNITY_VIEW'] },
-      { path: '/trips', label: 'NAV.TRIPS', icon: 'users', any: ['COMMUNITY_VIEW'] },
-      { path: '/departures', label: 'DEPARTURES.TITLE', icon: 'calendar', any: ['COMMUNITY_VIEW'] },
       { path: '/reviews', label: 'NAV.REVIEWS', icon: 'star', any: ['REVIEWS_VIEW'] },
       { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'chat', any: ['PLATFORM_REVIEWS_MODERATE'] },
     ],
   },
   {
     label: 'NAV.SECTION_CONTENT',
-    items: [
-      { path: '/groups', label: 'NAV.GROUPS', icon: 'heart', any: ['COMMUNITY_VIEW'] },
-      { path: '/landmarks', label: 'NAV.LANDMARKS', icon: 'landmark', any: ['LANDMARKS_VIEW'] },
-      { path: '/cooperatives', label: 'NAV.COOPERATIVES', icon: 'building', any: ['COOPERATIVES_VIEW'] },
-      { path: '/partners', label: 'NETWORK.TITLE', icon: 'users', any: ['COOPERATIVES_VIEW'] },
-      { path: '/passports', label: 'PASSPORTS.TITLE', icon: 'key', any: ['COOPERATIVES_VIEW'] },
-    ],
+    items: [{ path: '/landmarks', label: 'NAV.LANDMARKS', icon: 'landmark', any: ['LANDMARKS_VIEW'] }],
   },
   {
     label: 'NAV.SECTION_INSIGHTS',
