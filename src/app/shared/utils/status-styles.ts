@@ -30,6 +30,10 @@ export function postStateClasses(state: 'ON_SITE' | 'AUTHOR_OFF' | 'HIDDEN' | 'H
   return state === 'ON_SITE' ? GREEN : state === 'HIDDEN' ? RED : AMBER;
 }
 
+export function departureStateClasses(state: string): string {
+  return state === 'CONFIRMED' ? GREEN : state === 'CANCELLED' ? RED : state === 'PROPOSED' ? AMBER : GREY;
+}
+
 export function groupStateClasses(archived: boolean): string {
   return archived ? GREY : GREEN;
 }

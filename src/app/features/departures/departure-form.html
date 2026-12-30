@@ -1,0 +1,129 @@
+<form class="space-y-6" (ngSubmit)="submit()">
+  @if (locked()) { <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ 'DEPARTURES.LOCKED' | translate }}</p> }
+  @if (!departure()) {
+  <section class="card space-y-4">
+    <h2 class="section-title">{{ 'DEPARTURES.WHO' | translate }}</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="cooperative">{{ 'DEPARTURES.COOPERATIVE' | translate }}</label>
+        <select id="cooperative" name="cooperative" class="input" [ngModel]="cooperativeId()" (ngModelChange)="choose($event)"><option value=""></option>@for (c of cooperatives(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }</select>
+        <p class="hint">{{ 'DEPARTURES.COOPERATIVE_HINT' | translate }}</p>
+      </div>
+      <div>
+        <label class="label" for="artisan">{{ 'DEPARTURES.ARTISAN' | translate }}</label>
+        <select id="artisan" name="artisan" class="input" [disabled]="!artisans().length" [ngModel]="artisanId()" (ngModelChange)="artisanId.set($event)"><option value=""></option>@for (a of artisans(); track a.id) { <option [value]="a.id">{{ a.name }}</option> }</select>
+        <p class="hint">{{ 'DEPARTURES.ARTISAN_HINT' | translate }}</p>
+        @if (err('artisanId')) { <p class="field-error">{{ err('artisanId') | say }}</p> }
+      </div>
+    </div>
+  </section>
+  }
+  <section class="card space-y-4">
+    <h2 class="section-title">{{ 'DEPARTURES.ABOUT' | translate }}</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label class="label" for="title">{{ 'DEPARTURES.TITLE_FIELD' | translate }}</label>
+        <input id="title" name="title" class="input" maxlength="80" required [(ngModel)]="draft.title" />
+        @if (err('title')) { <p class="field-error">{{ err('title') | say }}</p> }
+      </div>
+      <div class="sm:col-span-2">
+        <label class="label" for="description">{{ 'DEPARTURES.DESCRIPTION' | translate }}</label>
+        <textarea id="description" name="description" class="input min-h-28" maxlength="2000" required [(ngModel)]="draft.description"></textarea>
+        @if (err('description')) { <p class="field-error">{{ err('description') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="city">{{ 'DEPARTURES.CITY' | translate }}</label>
+        <input id="city" name="city" class="input" maxlength="80" required [disabled]="locked()" [(ngModel)]="draft.city" />
+        @if (err('city')) { <p class="field-error">{{ err('city') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="meeting">{{ 'DEPARTURES.MEETING_POINT' | translate }}</label>
+        <input id="meeting" name="meeting" class="input" maxlength="200" required [(ngModel)]="draft.meetingPoint" />
+        @if (err('meetingPoint')) { <p class="field-error">{{ err('meetingPoint') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="included">{{ 'DEPARTURES.INCLUDED' | translate }}</label>
+        <textarea id="included" name="included" class="input min-h-24" required [(ngModel)]="draft.included"></textarea>
+        <p class="hint">{{ 'DEPARTURES.ONE_PER_LINE' | translate }}</p>
+        @if (err('included')) { <p class="field-error">{{ err('included') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="languages">{{ 'DEPARTURES.LANGUAGES' | translate }}</label>
+        <input id="languages" name="languages" class="input" placeholder="fr, en, ar" required [(ngModel)]="draft.languages" />
+        <p class="hint">{{ 'DEPARTURES.LANGUAGES_HINT' | translate }}</p>
+        @if (err('languages')) { <p class="field-error">{{ err('languages') | say }}</p> }
+      </div>
+    </div>
+    <p class="hint">{{ 'DEPARTURES.NOT_INCLUDED' | translate }}</p>
+  </section>
+
+  <section class="card space-y-4">
+    <h2 class="section-title">{{ 'DEPARTURES.WHEN' | translate }}</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <label class="label" for="start">{{ 'DEPARTURES.START_DATE' | translate }}</label>
+        <input id="start" name="start" class="input" type="date" required [disabled]="locked()" [(ngModel)]="draft.startDate" />
+        @if (err('startDate')) { <p class="field-error">{{ err('startDate') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="time">{{ 'DEPARTURES.START_TIME' | translate }}</label>
+        <input id="time" name="time" class="input" type="time" required [disabled]="locked()" [(ngModel)]="draft.startTime" />
+        @if (err('startTime')) { <p class="field-error">{{ err('startTime') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="end">{{ 'DEPARTURES.END_DATE' | translate }}</label>
+        <input id="end" name="end" class="input" type="date" [min]="draft.startDate" [disabled]="locked()" [(ngModel)]="draft.endDate" />
+        <p class="hint">{{ 'DEPARTURES.END_DATE_HINT' | translate }}</p>
+        @if (err('endDate')) { <p class="field-error">{{ err('endDate') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="decide">{{ 'DEPARTURES.DECIDE_BY' | translate }}</label>
+        <input id="decide" name="decide" class="input" type="date" required [disabled]="locked()" [(ngModel)]="draft.decideBy" />
+        <p class="hint">{{ 'DEPARTURES.DECIDE_BY_HINT' | translate }}</p>
+        @if (err('decideBy')) { <p class="field-error">{{ err('decideBy') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="min">{{ 'DEPARTURES.MIN' | translate }}</label>
+        <input id="min" name="min" class="input" type="number" min="1" max="30" required [disabled]="locked()" [(ngModel)]="draft.minPeople" />
+        @if (err('minPeople')) { <p class="field-error">{{ err('minPeople') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="max">{{ 'DEPARTURES.MAX' | translate }}</label>
+        <input id="max" name="max" class="input" type="number" min="1" max="30" required [(ngModel)]="draft.maxPeople" />
+        @if (err('maxPeople')) { <p class="field-error">{{ err('maxPeople') | say }}</p> }
+      </div>
+      <div>
+        <label class="label" for="price">{{ 'DEPARTURES.PRICE' | translate }}</label>
+        <input id="price" name="price" class="input" inputmode="decimal" required [disabled]="locked()" [(ngModel)]="draft.pricePerPerson" />
+        <p class="hint">{{ 'DEPARTURES.PAID_THERE' | translate }}</p>
+        @if (err('pricePerPerson')) { <p class="field-error">{{ err('pricePerPerson') | say }}</p> }
+      </div>
+    </div>
+  </section>
+
+  <section class="card space-y-4">
+    <h2 class="section-title">{{ 'DEPARTURES.PROGRAMME' | translate }}</h2>
+    <ul class="space-y-4">
+      @for (s of steps(); track $index; let i = $index) {
+        <li class="grid gap-3 sm:grid-cols-[7rem_1fr_auto] items-start">
+          <div>
+            <label class="label" [for]="'day' + i">{{ 'DEPARTURES.DAY' | translate }}</label>
+            <select [id]="'day' + i" [name]="'day' + i" class="input" [(ngModel)]="s.day">@for (n of days; track n) { <option [ngValue]="n">{{ n }}</option> }</select>
+          </div>
+          <div class="space-y-2">
+            <label class="label" [for]="'step' + i">{{ 'DEPARTURES.STEP' | translate }}</label>
+            <input [id]="'step' + i" [name]="'step' + i" class="input" maxlength="120" [(ngModel)]="s.title" />
+            <textarea [name]="'details' + i" class="input min-h-16" maxlength="500" [attr.aria-label]="'DEPARTURES.DETAILS' | translate" [placeholder]="'DEPARTURES.DETAILS' | translate" [(ngModel)]="s.details"></textarea>
+          </div>
+          @if (steps().length > 1) { <button type="button" class="btn-ghost sm:mt-6" (click)="removeStep(i)" [attr.aria-label]="'COMMON.DELETE' | translate"><app-icon name="trash" [size]="16" /></button> }
+        </li>
+      }
+    </ul>
+    @if (programmeError()) { <p class="field-error">{{ programmeError() | say }}</p> }
+    <button type="button" class="btn-ghost" (click)="addStep()"><app-icon name="plus" [size]="16" /> {{ 'DEPARTURES.ADD_STEP' | translate }}</button>
+  </section>
+
+  <div class="flex justify-end">
+    <button type="submit" class="btn-primary" [disabled]="saving() || !draft.title.trim() || (!departure() && !artisanId())">{{ (saving() ? 'COMMON.SAVING' : departure() ? 'COMMON.SAVE' : 'DEPARTURES.OPEN_IT') | translate }}</button>
+  </div>
+</form>

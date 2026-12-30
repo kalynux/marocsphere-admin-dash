@@ -70,6 +70,9 @@ export const routes: Routes = [
       { path: 'posts/:id', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/post-page').then((m) => m.PostPage) },
       { path: 'trips', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/trips-page').then((m) => m.TripsPage) },
       { path: 'trips/:id', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/community/trip-page').then((m) => m.TripPage) },
+      { path: 'departures', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/departures/departures-page').then((m) => m.DeparturesPage) },
+      { path: 'departures/new', canActivate: [permissionGuard('COOPERATIVES_EDIT')], loadComponent: () => import('./features/departures/new-departure-page').then((m) => m.NewDeparturePage) },
+      { path: 'departures/:id', canActivate: [permissionGuard('COMMUNITY_VIEW')], loadComponent: () => import('./features/departures/departure-page').then((m) => m.DeparturePage) },
       { path: 'reviews', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage) },
       { path: 'reviews/:id', canActivate: [permissionGuard('REVIEWS_VIEW')], loadComponent: () => import('./features/reviews/review-page').then((m) => m.ReviewPage) },
       {

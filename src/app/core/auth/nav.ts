@@ -68,6 +68,7 @@ export const NAV: NavSection[] = [
       { path: '/experiences', label: 'NAV.EXPERIENCES', icon: 'map', any: ['CATALOG_VIEW'] },
       { path: '/posts', label: 'NAV.POSTS', icon: 'image', any: ['COMMUNITY_VIEW'] },
       { path: '/trips', label: 'NAV.TRIPS', icon: 'users', any: ['COMMUNITY_VIEW'] },
+      { path: '/departures', label: 'DEPARTURES.TITLE', icon: 'calendar', any: ['COMMUNITY_VIEW'] },
       { path: '/reviews', label: 'NAV.REVIEWS', icon: 'star', any: ['REVIEWS_VIEW'] },
       { path: '/platform-reviews', label: 'NAV.PLATFORM_REVIEWS', icon: 'chat', any: ['PLATFORM_REVIEWS_MODERATE'] },
     ],
