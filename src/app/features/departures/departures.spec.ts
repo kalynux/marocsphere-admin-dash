@@ -112,4 +112,13 @@ describe('the departures of the staff', () => {
     await settle();
     expect(departures.create).toHaveBeenCalledWith('c1', 'a1', expect.objectContaining({ title: 'Poterie', pricePerPerson: 20_000 }));
   });
+
+  it('says what is missing when no cooperative is on the site', async () => {
+    cooperatives.mockReturnValue(of({ items: [{ id: 'c2', name: 'Not yet', publishedAt: null }], meta: null }));
+    departures.artisans.mockReturnValue(of([]));
+    fixture = TestBed.createComponent(NewDeparturePage);
+    await settle();
+    expect(page().textContent).toContain('DEPARTURES.NO_COOPERATIVE');
+    expect(page().textContent).not.toContain('DEPARTURES.NO_ARTISAN');
+  });
 });

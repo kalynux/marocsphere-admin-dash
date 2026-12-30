@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
@@ -28,7 +29,7 @@ const DAYS = [1, 2, 3];
 /** A cooperative's departure, written by staff. Once someone joined, what they agreed to no longer changes. */
 @Component({
   selector: 'app-departure-form',
-  imports: [FormsModule, TranslatePipe, Icon, SayPipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, SayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './departure-form.html',
 })
@@ -46,6 +47,9 @@ export class DepartureForm implements OnInit {
   protected readonly cooperatives = computed(() => (valueOf(this.published)?.items ?? []).filter((c) => c.publishedAt));
   private readonly members = rxResource({ params: () => this.cooperativeId(), stream: ({ params }) => (params ? this.departures.artisans(params) : of([])) });
   protected readonly artisans = computed(() => valueOf(this.members) ?? []);
+  /** Why the form cannot be sent yet, told once the lists are read. */
+  protected readonly nonePublished = computed(() => this.published.hasValue() && !this.cooperatives().length);
+  protected readonly noArtisan = computed(() => !!this.cooperativeId() && this.members.hasValue() && !this.members.isLoading() && !this.artisans().length);
 
   protected readonly days = DAYS;
   protected draft = draftOf(null);
