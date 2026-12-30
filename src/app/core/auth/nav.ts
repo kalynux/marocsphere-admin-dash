@@ -79,6 +79,7 @@ export const NAV: NavSection[] = [
       { path: '/groups', label: 'NAV.GROUPS', icon: 'heart', any: ['COMMUNITY_VIEW'] },
       { path: '/landmarks', label: 'NAV.LANDMARKS', icon: 'landmark', any: ['LANDMARKS_VIEW'] },
       { path: '/cooperatives', label: 'NAV.COOPERATIVES', icon: 'building', any: ['COOPERATIVES_VIEW'] },
+      { path: '/passports', label: 'PASSPORTS.TITLE', icon: 'key', any: ['COOPERATIVES_VIEW'] },
     ],
   },
   {

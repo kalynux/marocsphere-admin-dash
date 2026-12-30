@@ -1914,5 +1914,43 @@
     "CONFIRMED": "Garanti",
     "CANCELLED": "Annulé",
     "OVER": "Terminé"
+  },
+  "PASSPORTS": {
+    "TITLE": "Passeports des objets",
+    "SUBTITLE": "Un code QR collé sur l’objet ouvre son histoire : qui, où, avec quoi, en combien d’heures. Pour en écrire un, ouvrez la page de son produit.",
+    "SEARCH": "Numéro ou nom",
+    "NONE": "Aucun passeport pour l’instant.",
+    "COL_OBJECT": "Objet",
+    "NEW": "Écrire un passeport",
+    "NEW_HELP": "Une fiche par objet, remplie avec l’artisan. Son numéro est donné à l’enregistrement et ne change plus.",
+    "NUMBER": "Passeport nº {{number}}",
+    "ON_SITE": "Sur le site",
+    "OFF_SITE": "Pas sur le site",
+    "PUBLISH": "Mettre sur le site",
+    "WITHDRAW": "Retirer du site",
+    "NAME": "Nom de l’objet",
+    "UNIQUE": "Pièce unique",
+    "FACTS": "Ce que l’on sait",
+    "FACTS_HINT": "Déclaré : l’artisan le dit. Vérifié : une personne de l’équipe l’a vu ce jour-là. S’il ne sait pas, laissez vide.",
+    "DECLARED_ON": "Déclaré le",
+    "VERIFIED_ON": "Vérifié le",
+    "DECLARED_MISSING": "Donnez le jour où l’artisan l’a déclaré.",
+    "NEVER": "À ne jamais écrire sans preuve : « authentique », « certifié », « équitable », « écologique », ni une médaille.",
+    "WORDS": "Une ou deux phrases de l’artisan, dans ses mots",
+    "AGREED_ON": "L’artisan accepte que son nom soit publié, le",
+    "AGREED_HINT": "Sans cet accord, le passeport ne va pas sur le site. L’artisan peut demander le retrait à tout moment.",
+    "LABEL": "Étiquette à coller",
+    "LABEL_HINT": "Imprimez-la à 2 cm de large au moins, puis vérifiez avec un téléphone qu’elle ouvre bien cette page.",
+    "DOWNLOAD": "Télécharger l’étiquette",
+    "NOT_FOUND": "Ce passeport n’existe pas.",
+    "ERROR_INCOMPLETE": "Il faut le nom de l’artisan et la date de son accord pour mettre ce passeport sur le site.",
+    "ERROR_PRODUCT": "Ce produit n’existe pas. Commencez depuis la page du produit."
+  },
+  "PASSPORT_FACT": {
+    "MAKER": "Fabriqué par",
+    "PLACE": "Où",
+    "MATERIAL": "Matière",
+    "TECHNIQUE": "Technique",
+    "WORK_TIME": "Temps de travail"
   }
 }

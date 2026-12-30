@@ -44,6 +44,7 @@ const PRICE_ITEMS = [
   'Taxi Start', 'Taxi 1km', 'Entrance Fee', 'Local Crafts',
 ];
 const DYNAMIC = [
+  ...family('PASSPORT_FACT.', ['MAKER', 'PLACE', 'MATERIAL', 'TECHNIQUE', 'WORK_TIME']),
   ...family('KIND.', KINDS),
   ...family('ACCOUNTS.NEW_', KINDS.map((k) => k.toUpperCase())),
   ...family('ACCOUNTS.COL_', KINDS.map((k) => k.toUpperCase())),

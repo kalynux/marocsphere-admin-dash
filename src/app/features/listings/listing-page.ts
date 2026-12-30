@@ -96,6 +96,7 @@ import { problemKeys } from './publish-problems';
                 <a class="mt-2 block text-sm font-semibold text-primary hover:underline" [routerLink]="['/accounts', products() ? 'artisans' : 'guides', o.id]">{{ 'COMMON.OPEN_ACCOUNT' | translate }}</a>
               }
               <a class="mt-1 block text-sm font-semibold text-primary hover:underline" [routerLink]="'/' + kind()" [queryParams]="products() ? { artisanId: o.id } : { guideId: o.id }">{{ (products() ? 'LISTING.ALL_PRODUCTS' : 'LISTING.ALL_EXPERIENCES') | translate }}</a>
+              @if (products() && !l.deletedAt && access.can('COOPERATIVES_EDIT')) { <a class="mt-1 block text-sm font-semibold text-primary hover:underline" routerLink="/passports/new" [queryParams]="{ productId: l.id }">{{ 'PASSPORTS.NEW' | translate }}</a> }
             } @else {
               <p class="mt-2 text-sm text-muted-foreground">{{ 'COMMON.CLOSED_ACCOUNT' | translate }}</p>
             }

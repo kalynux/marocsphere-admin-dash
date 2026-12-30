@@ -1914,5 +1914,43 @@
     "CONFIRMED": "Guaranteed",
     "CANCELLED": "Cancelled",
     "OVER": "Over"
+  },
+  "PASSPORTS": {
+    "TITLE": "Object passports",
+    "SUBTITLE": "A QR code stuck on the object opens its story: who, where, with what, in how many hours. To write one, open the page of its product.",
+    "SEARCH": "Number or name",
+    "NONE": "No passport yet.",
+    "COL_OBJECT": "Object",
+    "NEW": "Write a passport",
+    "NEW_HELP": "One sheet per object, filled in with the artisan. Its number is given when you save and never changes.",
+    "NUMBER": "Passport no. {{number}}",
+    "ON_SITE": "On the site",
+    "OFF_SITE": "Not on the site",
+    "PUBLISH": "Put it on the site",
+    "WITHDRAW": "Take it off the site",
+    "NAME": "Name of the object",
+    "UNIQUE": "One of a kind",
+    "FACTS": "What is known",
+    "FACTS_HINT": "Declared: the artisan says it. Verified: someone of the team saw it that day. If they do not know, leave it empty.",
+    "DECLARED_ON": "Declared on",
+    "VERIFIED_ON": "Verified on",
+    "DECLARED_MISSING": "Give the day the artisan declared it.",
+    "NEVER": "Never write without proof: “authentic”, “certified”, “fair”, “ecological”, or a medal.",
+    "WORDS": "One or two sentences of the artisan, in their words",
+    "AGREED_ON": "The artisan agrees that their name is published, on",
+    "AGREED_HINT": "Without this, the passport does not go on the site. The artisan may ask to take it off at any time.",
+    "LABEL": "Label to stick",
+    "LABEL_HINT": "Print it at least 2 cm wide, then check with a phone that it opens this page.",
+    "DOWNLOAD": "Download the label",
+    "NOT_FOUND": "This passport does not exist.",
+    "ERROR_INCOMPLETE": "The artisan’s name and the day they agreed are needed to put this passport on the site.",
+    "ERROR_PRODUCT": "This product does not exist. Start from the page of the product."
+  },
+  "PASSPORT_FACT": {
+    "MAKER": "Made by",
+    "PLACE": "Where",
+    "MATERIAL": "Material",
+    "TECHNIQUE": "Technique",
+    "WORK_TIME": "Working time"
   }
 }
