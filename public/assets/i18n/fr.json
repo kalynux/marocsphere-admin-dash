@@ -891,7 +891,7 @@
     "EXPERIENCES": "Expériences",
     "GROUPS": "Groupes d’intérêt",
     "INBOX": "Support",
-    "LANDMARKS": "Sites",
+    "LANDMARKS": "Lieux à visiter",
     "ORDERS": "Commandes",
     "OVERVIEW": "Accueil",
     "PAYMENTS": "Paiements",
@@ -940,6 +940,7 @@
     "LINK_MADE": "Lien créé",
     "LINK_ONCE": "Copiez ce lien maintenant : il ne sera plus jamais affiché.",
     "MAKE_LINK": "Créer un nouveau lien",
+    "FIRST_LINK": "Créer son lien",
     "NAME": "Nom",
     "NAME_HINT": "Ce que lisent les voyageurs : le riad, l’agence, ou le prénom d’une personne.",
     "NEW": "Nouveau partenaire",
@@ -2041,8 +2042,9 @@
     "OVER": "Terminé"
   },
   "PASSPORTS": {
+    "WHICH_PRODUCT": "De quel produit parle ce passeport ?",
     "TITLE": "Passeports des objets",
-    "SUBTITLE": "Un code QR collé sur l’objet ouvre son histoire : qui, où, avec quoi, en combien d’heures. Pour en écrire un, ouvrez la page de son produit.",
+    "SUBTITLE": "Un code QR collé sur l’objet ouvre son histoire : qui, où, avec quoi, en combien d’heures. Pour en écrire un, choisissez d’abord son produit.",
     "SEARCH": "Numéro ou nom",
     "NONE": "Aucun passeport pour l’instant.",
     "COL_OBJECT": "Objet",

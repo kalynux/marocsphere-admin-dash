@@ -72,7 +72,8 @@ import { PartnerApplications } from './partner-applications';
                   <td class="cell-title"><a [routerLink]="['/partners', p.id]" dir="auto" class="font-semibold wrap-anywhere text-primary hover:underline">{{ p.name }}</a> · {{ p.city }}</td>
                   <td [attr.data-label]="'NETWORK.KIND' | translate">{{ 'PARTNER_KIND.' + p.kind | translate }}</td>
                   <td [attr.data-label]="'NETWORK.CODE' | translate"><span class="font-mono text-xs">{{ p.code }}</span></td>
-                  <td [attr.data-label]="'LISTINGS.COL_STATE' | translate">{{ (p.suspendedAt ? 'NETWORK.SUSPENDED' : p.hasLink ? 'NETWORK.ACTIVE' : 'NETWORK.NO_LINK') | translate }}</td>
+                  <td [attr.data-label]="'LISTINGS.COL_STATE' | translate">{{ (p.suspendedAt ? 'NETWORK.SUSPENDED' : p.hasLink ? 'NETWORK.ACTIVE' : 'NETWORK.NO_LINK') | translate }}
+                    @if (canEdit() && !p.hasLink && !p.suspendedAt) { <a [routerLink]="['/partners', p.id]" class="ms-2 whitespace-nowrap font-semibold text-primary hover:underline">{{ 'NETWORK.FIRST_LINK' | translate }}</a> }</td>
                 </tr>
               }
             </tbody>

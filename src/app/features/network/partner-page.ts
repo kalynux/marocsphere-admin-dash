@@ -69,7 +69,7 @@ import { CooperativeSelect } from './cooperative-select';
             } @else if (p.linkMadeAt) { <p>{{ 'NETWORK.LINK_MADE' | translate }} {{ p.linkMadeAt | when }}</p> }
             @else { <p>{{ 'NETWORK.NO_LINK' | translate }}</p> }
             <p class="text-muted-foreground">{{ 'NETWORK.LINK_HELP' | translate }}</p>
-            @if (canEdit()) { <button type="button" class="btn-secondary" [disabled]="busy()" (click)="p.hasLink ? asking.set('key') : makeLink()">{{ 'NETWORK.MAKE_LINK' | translate }}</button> }
+            @if (canEdit()) { <button type="button" class="btn-secondary" [disabled]="busy()" (click)="p.hasLink ? asking.set('key') : makeLink()">{{ (p.hasLink ? 'NETWORK.MAKE_LINK' : 'NETWORK.FIRST_LINK') | translate }}</button> }
           </section>
         }
       </div>

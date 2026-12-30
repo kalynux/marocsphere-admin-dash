@@ -14,19 +14,21 @@ import { Toasts } from '@shared/ui/toast';
 import { errorKey } from '@shared/utils/errors';
 import { valueOf } from '@shared/utils/resource';
 import { PASSPORT_ERRORS, PassportForm } from './passport-form';
+import { ProductChoice } from './product-choice';
 import { qrLabel } from './qr-label';
 
-/** One passport (`/passports/new?productId=` writes one): its sheet, its page on the site, the label to print. */
+/** One passport (`/passports/new?productId=` writes one; without a product, it is chosen first): its sheet, its page on the site, the label to print. */
 @Component({
   selector: 'app-passport-page',
-  imports: [RouterLink, TranslatePipe, Icon, PassportForm, StateView],
+  imports: [RouterLink, TranslatePipe, Icon, PassportForm, ProductChoice, StateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/passports" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'PASSPORTS.TITLE' | translate }}</a>
     @if (isNew()) {
       <h1 class="page-title mt-2">{{ 'PASSPORTS.NEW' | translate }}</h1>
       <p class="mb-5 mt-1 max-w-2xl text-sm text-muted-foreground">{{ 'PASSPORTS.NEW_HELP' | translate }}</p>
-      <app-passport-form [productId]="productId() ?? ''" (saved)="opened($event)" />
+      @if (productId(); as product) { <app-passport-form [productId]="product" (saved)="opened($event)" /> }
+      @else { <app-product-choice (chosen)="about($event)" /> }
     } @else if (shown(); as p) {
       <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
@@ -83,6 +85,10 @@ export class PassportPage {
   protected readonly address = computed(() => `${environment.siteUrl}/passport/${this.shown()?.number}`);
   protected readonly label = computed(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrLabel(this.address(), `MarocSphere ${this.shown()?.number}`))}`);
   protected readonly busy = signal(false);
+
+  protected about(productId: string): void {
+    void this.router.navigate(['/passports/new'], { queryParams: { productId } });
+  }
 
   protected opened(p: Passport): void {
     void this.router.navigate(['/passports', p.id], { replaceUrl: true });

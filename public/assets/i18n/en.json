@@ -940,6 +940,7 @@
     "LINK_MADE": "Link made",
     "LINK_ONCE": "Copy this link now: it will never be shown again.",
     "MAKE_LINK": "Make a new link",
+    "FIRST_LINK": "Make their link",
     "NAME": "Name",
     "NAME_HINT": "What travellers read: the riad, the agency, or the first name of a person.",
     "NEW": "New partner",
@@ -2041,8 +2042,9 @@
     "OVER": "Over"
   },
   "PASSPORTS": {
+    "WHICH_PRODUCT": "Which product is this passport about?",
     "TITLE": "Object passports",
-    "SUBTITLE": "A QR code stuck on the object opens its story: who, where, with what, in how many hours. To write one, open the page of its product.",
+    "SUBTITLE": "A QR code stuck on the object opens its story: who, where, with what, in how many hours. To write one, first choose its product.",
     "SEARCH": "Number or name",
     "NONE": "No passport yet.",
     "COL_OBJECT": "Object",

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, un
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Access } from '@core/auth/access';
 import { Passport } from '@core/models/passport';
 import { PassportsService } from '@core/services/passports.service';
 import { Icon } from '@shared/ui/icon';
@@ -11,7 +12,7 @@ import { TableRoles } from '@shared/ui/table-roles';
 import { PagedList } from '@shared/utils/paged-list';
 import { setQuery } from '@shared/utils/query';
 
-/** The passports of the objects, the last number first. A new one starts from the page of its product. */
+/** The passports of the objects, the last number first. */
 @Component({
   selector: 'app-passports-page',
   imports: [FormsModule, RouterLink, TranslatePipe, Icon, Pager, StateView, TableRoles],
@@ -22,6 +23,9 @@ import { setQuery } from '@shared/utils/query';
         <h1 class="page-title">{{ 'PASSPORTS.TITLE' | translate }}</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ 'PASSPORTS.SUBTITLE' | translate }}</p>
       </div>
+      @if (canEdit()) { <a routerLink="/passports/new" class="btn-primary"><app-icon name="plus" [size]="16" /> {{ 'PASSPORTS.NEW' | translate }}</a> }
+    </div>
+    <div class="mt-5">
       <form class="flex gap-2" (ngSubmit)="search()" role="search">
         <input id="q" name="q" class="input w-56" [placeholder]="'PASSPORTS.SEARCH' | translate" [(ngModel)]="text" [attr.aria-label]="'PASSPORTS.SEARCH' | translate" />
         <button type="submit" class="btn-secondary" [attr.aria-label]="'COMMON.SEARCH' | translate"><app-icon name="search" [size]="18" /></button>
@@ -63,7 +67,9 @@ import { setQuery } from '@shared/utils/query';
 export class PassportsPage {
   private readonly passports = inject(PassportsService);
   private readonly router = inject(Router);
+  private readonly access = inject(Access);
 
+  protected readonly canEdit = computed(() => this.access.can('COOPERATIVES_EDIT'));
   readonly q = input<string>();
   protected readonly filters = computed(() => ({ q: this.q() }));
   protected text = '';

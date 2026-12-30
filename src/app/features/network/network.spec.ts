@@ -92,7 +92,7 @@ describe('the partners of the staff', () => {
     network.newKey.mockReturnValue(of({ key: 'secret' }));
     await open(PartnerPage, { id: 'p1' });
     expect(root().querySelector<HTMLInputElement>('#name')!.value).toBe('Riad Test');
-    button('NETWORK.MAKE_LINK')!.click();
+    button('NETWORK.FIRST_LINK')!.click();
     await settle();
     expect(root().textContent).toContain('/partner-space#key=secret');
     button('NETWORK.MAKE_LINK')!.click();
