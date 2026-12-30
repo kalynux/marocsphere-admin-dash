@@ -222,7 +222,11 @@
     "DELETE_COOPERATIVES_ID_COVER": "Removed a cooperative’s cover photo",
     "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID": "Removed a cooperative’s paper",
     "PUT_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "Verified a cooperative’s paper",
-    "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "Took back the verification of a cooperative’s paper"
+    "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "Took back the verification of a cooperative’s paper",
+    "POST_COMMUNITY_TRIPS_ID_HIDE": "Hid a travel group",
+    "POST_COMMUNITY_TRIPS_ID_UNHIDE": "Showed a travel group again",
+    "POST_COMMUNITY_TRIPS_ID_INVITATIONS": "Invited a traveller to a group",
+    "DELETE_COMMUNITY_TRIPS_ID_MEMBERS_MEMBERID": "Took a traveller out of a group"
   },
   "BOOKING": {
     "AMOUNT": "Amount",
@@ -891,7 +895,8 @@
     "SECTION_OPERATIONS": "Operations",
     "SECTION_PEOPLE": "People",
     "SHIPMENTS": "Parcels",
-    "TEAM": "Team"
+    "TEAM": "Team",
+    "TRIPS": "Travel groups"
   },
   "NOTIFICATIONS": {
     "BELL": "Unread notifications: {{count}}",
@@ -1131,8 +1136,8 @@
     "CATALOG_MODERATE": "Hide a product or an experience, show it again",
     "CATALOG_VIEW": "See products and experiences",
     "COMMUNITY_GROUPS_EDIT": "Create, change and archive the interest groups",
-    "COMMUNITY_MODERATE": "Hide a post, show it again",
-    "COMMUNITY_VIEW": "See the travellers’ posts and the interest groups",
+    "COMMUNITY_MODERATE": "Hide a post or a travel group, invite a traveller or take one out",
+    "COMMUNITY_VIEW": "See the posts, the travel groups and the interest groups",
     "COOPERATIVES_EDIT": "Manage cooperatives",
     "COOPERATIVES_VIEW": "See cooperatives",
     "DATA_STAFF_CLOSE": "Close analyst accounts",
@@ -1458,7 +1463,9 @@
     "MESSAGE": "Private message",
     "POST": "Traveller’s post",
     "PRODUCT": "Product",
-    "REVIEW": "Review"
+    "REVIEW": "Review",
+    "TRIP": "Travel group",
+    "TRIP_MESSAGE": "Message in a travel group"
   },
   "REPORT_REASON": {
     "COUNTERFEIT": "Fake, or copied from someone else’s work",
@@ -1742,5 +1749,70 @@
     "LICENCE_UNVERIFIED": "Verification taken back.",
     "LICENCE_REMOVED": "Paper removed.",
     "NOT_FOUND": "This cooperative does not exist."
+  },
+  "TRIP_STATE": {
+    "ON_SITE": "On the site",
+    "OFF_SITE": "Full, past or off the site",
+    "CLOSED": "Closed",
+    "HIDDEN": "Hidden"
+  },
+  "TRIP_MEMBER": {
+    "REQUESTED": "Asks to join",
+    "INVITED": "Invited, no answer yet",
+    "MEMBER": "Member",
+    "DECLINED": "Declined",
+    "LEFT": "Left",
+    "REMOVED": "Taken out"
+  },
+  "TRIPS": {
+    "TITLE": "Travel groups",
+    "SUBTITLE": "Travellers going together. Spot the groups left without an answer and help them along.",
+    "OPEN": "Open groups",
+    "TRAVELLERS": "Travellers in them",
+    "WAITING": "Unanswered requests",
+    "SEE_THEM": "See them",
+    "ALONE": "Organisers still alone",
+    "HIDDEN": "Hidden",
+    "ANY_STATUS": "Open or closed",
+    "ONLY_OPEN": "Open",
+    "ONLY_CLOSED": "Closed",
+    "HIDDEN_OR_NOT": "Hidden or not",
+    "ONLY_HIDDEN": "Hidden only",
+    "NOT_HIDDEN": "Not hidden",
+    "ONLY_WAITING": "Request older than two days",
+    "SEARCH": "Title, text or city",
+    "NONE": "No travel group yet.",
+    "COL_GROUP": "Group",
+    "COL_DATES": "Dates",
+    "COL_ORGANISER": "Organiser",
+    "COL_MEMBERS": "Travellers",
+    "COL_REQUESTS": "Requests"
+  },
+  "TRIP": {
+    "HIDDEN_SINCE": "Hidden by the team since {{at}}",
+    "PEOPLE": "Travellers ({{count}} of {{places}})",
+    "ORGANISER": "Organiser",
+    "REMOVE": "Take out",
+    "DESCRIPTION": "Description",
+    "INVITE": "Invite a traveller",
+    "INVITE_HINT": "They receive an invitation and decide for themselves: nobody is added without a yes.",
+    "EMAIL": "Email of their client account",
+    "SEND_INVITATION": "Send the invitation",
+    "PRIVATE": "Private discussion",
+    "PRIVATE_TEXT": "The team does not read the discussion. A message reported by a member opens in the reports.",
+    "HIDE_TITLE": "Hide this group?",
+    "HIDE_TEXT": "It leaves the site and its discussion closes. Only the team can show it again.",
+    "MEMBERS_READ": "Its members read this text as it is. Never say who reported it.",
+    "REMOVE_TITLE": "Take this traveller out?",
+    "REMOVE_TEXT": "{{name}} leaves the group, is told so, and cannot ask to join it again.",
+    "NOT_FOUND": "This group no longer exists.",
+    "HIDDEN_OK": "Group hidden, the organiser is told",
+    "SHOWN_OK": "Group shown again",
+    "REMOVED_OK": "Traveller taken out of the group",
+    "INVITED_OK": "Invitation sent",
+    "NO_CLIENT": "No active client account with this email.",
+    "CLOSED": "This group is closed, past or hidden.",
+    "FULL": "This group is full.",
+    "REFUSED": "This person was declined or taken out before, or the organiser and they blocked one another."
   }
 }

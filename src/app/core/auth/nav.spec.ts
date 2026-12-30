@@ -19,7 +19,7 @@ describe('visibleNav', () => {
   });
 
   it('opens the posts and the groups with one permission, the reports with another', () => {
-    expect(paths(['COMMUNITY_VIEW'], 'ADMIN_DATA')).toEqual(['/', '/posts', '/groups']);
+    expect(paths(['COMMUNITY_VIEW'], 'ADMIN_DATA')).toEqual(['/', '/posts', '/trips', '/groups']);
     expect(paths(['REPORTS_VIEW', 'COMMUNITY_MODERATE', 'COMMUNITY_GROUPS_EDIT'], 'ADMIN')).toEqual(['/', '/reports']);
   });
 

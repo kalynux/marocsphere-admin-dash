@@ -222,7 +222,11 @@
     "DELETE_COOPERATIVES_ID_COVER": "A retiré la photo d'une coopérative",
     "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID": "A retiré un document d'une coopérative",
     "PUT_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "A vérifié un document d'une coopérative",
-    "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "A annulé la vérification d'un document d'une coopérative"
+    "DELETE_COOPERATIVES_ID_LICENCES_LICENCEID_VERIFICATION": "A annulé la vérification d'un document d'une coopérative",
+    "POST_COMMUNITY_TRIPS_ID_HIDE": "A masqué un groupe de voyage",
+    "POST_COMMUNITY_TRIPS_ID_UNHIDE": "A affiché de nouveau un groupe de voyage",
+    "POST_COMMUNITY_TRIPS_ID_INVITATIONS": "A invité un voyageur dans un groupe",
+    "DELETE_COMMUNITY_TRIPS_ID_MEMBERS_MEMBERID": "A retiré un voyageur d’un groupe"
   },
   "BOOKING": {
     "AMOUNT": "Montant",
@@ -891,7 +895,8 @@
     "SECTION_OPERATIONS": "Opérations",
     "SECTION_PEOPLE": "Personnes",
     "SHIPMENTS": "Colis",
-    "TEAM": "Équipe"
+    "TEAM": "Équipe",
+    "TRIPS": "Voyages en groupe"
   },
   "NOTIFICATIONS": {
     "BELL": "Notifications non lues : {{count}}",
@@ -1131,8 +1136,8 @@
     "CATALOG_MODERATE": "Masquer un produit ou une expérience, l’afficher de nouveau",
     "CATALOG_VIEW": "Voir les produits et les expériences",
     "COMMUNITY_GROUPS_EDIT": "Créer, modifier et archiver les groupes d’intérêt",
-    "COMMUNITY_MODERATE": "Masquer une publication, l’afficher de nouveau",
-    "COMMUNITY_VIEW": "Voir les publications des voyageurs et les groupes d’intérêt",
+    "COMMUNITY_MODERATE": "Masquer une publication ou un groupe de voyage, inviter ou retirer un voyageur",
+    "COMMUNITY_VIEW": "Voir les publications, les groupes de voyage et les groupes d’intérêt",
     "COOPERATIVES_EDIT": "Gérer les coopératives",
     "COOPERATIVES_VIEW": "Voir les coopératives",
     "DATA_STAFF_CLOSE": "Fermer des comptes d'analyste",
@@ -1458,7 +1463,9 @@
     "MESSAGE": "Message privé",
     "POST": "Publication d’un voyageur",
     "PRODUCT": "Produit",
-    "REVIEW": "Avis"
+    "REVIEW": "Avis",
+    "TRIP": "Groupe de voyage",
+    "TRIP_MESSAGE": "Message d’un groupe de voyage"
   },
   "REPORT_REASON": {
     "COUNTERFEIT": "Faux ou copie du travail d’un autre",
@@ -1742,5 +1749,70 @@
     "LICENCE_UNVERIFIED": "Vérification annulée.",
     "LICENCE_REMOVED": "Document retiré.",
     "NOT_FOUND": "Cette coopérative n'existe pas."
+  },
+  "TRIP_STATE": {
+    "ON_SITE": "Sur le site",
+    "OFF_SITE": "Complet, passé ou hors du site",
+    "CLOSED": "Clos",
+    "HIDDEN": "Masqué"
+  },
+  "TRIP_MEMBER": {
+    "REQUESTED": "Demande à rejoindre",
+    "INVITED": "Invité, sans réponse",
+    "MEMBER": "Membre",
+    "DECLINED": "Refusé",
+    "LEFT": "Parti",
+    "REMOVED": "Retiré"
+  },
+  "TRIPS": {
+    "TITLE": "Voyages en groupe",
+    "SUBTITLE": "Les voyageurs qui partent ensemble. Repérez les groupes sans réponse et aidez-les à avancer.",
+    "OPEN": "Groupes ouverts",
+    "TRAVELLERS": "Voyageurs dedans",
+    "WAITING": "Demandes sans réponse",
+    "SEE_THEM": "Les voir",
+    "ALONE": "Organisateurs encore seuls",
+    "HIDDEN": "Masqués",
+    "ANY_STATUS": "Ouverts ou clos",
+    "ONLY_OPEN": "Ouverts",
+    "ONLY_CLOSED": "Clos",
+    "HIDDEN_OR_NOT": "Masqués ou non",
+    "ONLY_HIDDEN": "Masqués seulement",
+    "NOT_HIDDEN": "Non masqués",
+    "ONLY_WAITING": "Demande de plus de deux jours",
+    "SEARCH": "Titre, texte ou ville",
+    "NONE": "Aucun groupe de voyage pour l’instant.",
+    "COL_GROUP": "Groupe",
+    "COL_DATES": "Dates",
+    "COL_ORGANISER": "Organisateur",
+    "COL_MEMBERS": "Voyageurs",
+    "COL_REQUESTS": "Demandes"
+  },
+  "TRIP": {
+    "HIDDEN_SINCE": "Masqué par l’équipe depuis le {{at}}",
+    "PEOPLE": "Voyageurs ({{count}} sur {{places}})",
+    "ORGANISER": "Organisateur",
+    "REMOVE": "Retirer",
+    "DESCRIPTION": "Description",
+    "INVITE": "Inviter un voyageur",
+    "INVITE_HINT": "Il reçoit une invitation et décide lui-même : personne n’est ajouté d’office.",
+    "EMAIL": "E-mail de son compte client",
+    "SEND_INVITATION": "Envoyer l’invitation",
+    "PRIVATE": "Discussion privée",
+    "PRIVATE_TEXT": "L’équipe ne lit pas la discussion. Un message signalé par un membre s’ouvre dans les signalements.",
+    "HIDE_TITLE": "Masquer ce groupe ?",
+    "HIDE_TEXT": "Il quitte le site et sa discussion se ferme. Seule l’équipe peut l’afficher de nouveau.",
+    "MEMBERS_READ": "Ses membres lisent ce texte tel quel. Ne dites jamais qui l’a signalé.",
+    "REMOVE_TITLE": "Retirer ce voyageur ?",
+    "REMOVE_TEXT": "{{name}} quitte le groupe, en est prévenu, et ne pourra plus demander à le rejoindre.",
+    "NOT_FOUND": "Ce groupe n’existe plus.",
+    "HIDDEN_OK": "Groupe masqué, l’organisateur est prévenu",
+    "SHOWN_OK": "Groupe affiché de nouveau",
+    "REMOVED_OK": "Voyageur retiré du groupe",
+    "INVITED_OK": "Invitation envoyée",
+    "NO_CLIENT": "Aucun compte client actif avec cet e-mail.",
+    "CLOSED": "Ce groupe est clos, passé ou masqué.",
+    "FULL": "Ce groupe est complet.",
+    "REFUSED": "Cette personne a déjà été refusée ou retirée, ou l’organisateur et elle se sont bloqués."
   }
 }

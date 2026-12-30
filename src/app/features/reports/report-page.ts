@@ -175,7 +175,7 @@ export class ReportPage {
     const type = this.c()?.itemType;
     if (!this.access.can('REPORTS_HANDLE')) return false;
     if (type === 'REVIEW') return this.access.can('REVIEWS_MODERATE');
-    if (type === 'POST') return this.access.can('COMMUNITY_MODERATE');
+    if (type === 'POST' || type === 'TRIP' || type === 'TRIP_MESSAGE') return this.access.can('COMMUNITY_MODERATE');
     return (type === 'PRODUCT' || type === 'EXPERIENCE') && this.access.can('CATALOG_MODERATE');
   });
   /** Off the site already: its reports hid it by themselves, or a colleague did on its page. */
@@ -203,6 +203,8 @@ export class ReportPage {
         return this.access.can('REVIEWS_VIEW') && c.itemState !== 'DELETED' ? ['/reviews', c.itemId] : null;
       case 'POST':
         return this.access.can('COMMUNITY_VIEW') && c.itemState !== 'DELETED' ? ['/posts', c.itemId] : null;
+      case 'TRIP':
+        return this.access.can('COMMUNITY_VIEW') && c.itemState !== 'DELETED' ? ['/trips', c.itemId] : null;
       default:
         return null;
     }

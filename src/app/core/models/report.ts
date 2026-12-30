@@ -1,6 +1,6 @@
 import { AccountStatus, Role } from './account';
 
-export const REPORT_ITEM_TYPES = ['PRODUCT', 'EXPERIENCE', 'ARTISAN', 'GUIDE', 'REVIEW', 'MESSAGE', 'POST'] as const;
+export const REPORT_ITEM_TYPES = ['PRODUCT', 'EXPERIENCE', 'ARTISAN', 'GUIDE', 'REVIEW', 'MESSAGE', 'POST', 'TRIP', 'TRIP_MESSAGE'] as const;
 export type ReportItemType = (typeof REPORT_ITEM_TYPES)[number];
 
 export const REPORT_REASONS = ['SCAM', 'FALSE_INFORMATION', 'COUNTERFEIT', 'OFFENSIVE', 'SEXUAL_OR_VIOLENT', 'PAYMENT_OUTSIDE', 'SPAM', 'OTHER'] as const;
