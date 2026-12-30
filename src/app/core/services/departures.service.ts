@@ -41,6 +41,14 @@ export class DeparturesService {
   }
 
   /** A cooperative's leaves with fewer people than its minimum. */
+  pause(id: string): Observable<StaffDeparture> {
+    return this.api.post(`${DEPARTURES}/${id}/pause`);
+  }
+
+  resume(id: string): Observable<StaffDeparture> {
+    return this.api.post(`${DEPARTURES}/${id}/resume`);
+  }
+
   confirm(id: string): Observable<StaffDeparture> {
     return this.api.post(`${DEPARTURES}/${id}/confirm`);
   }

@@ -22,6 +22,8 @@ export interface Departure {
   programme: DepartureStep[];
   languages: string[];
   past: boolean;
+  /** Off the site while staff check something. */
+  paused: boolean;
   cancelCause: 'MINIMUM_NOT_REACHED' | 'NOT_APPROVED' | 'HOST' | 'STAFF' | 'HOST_LEFT' | null;
   cancelReason: string | null;
 }

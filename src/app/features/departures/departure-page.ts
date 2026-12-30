@@ -16,6 +16,7 @@ import { Toasts } from '@shared/ui/toast';
 import { errorKey, fieldErrors } from '@shared/utils/errors';
 import { Message } from '@shared/utils/message';
 import { valueOf } from '@shared/utils/resource';
+import { DepartureDeal } from '../network/departure-deal';
 import { DEPARTURE_ERRORS, DepartureForm } from './departure-form';
 import { DepartureState } from './departure-state';
 
@@ -24,7 +25,7 @@ type Asked = 'confirm' | 'cancel' | StaffSeat;
 /** One departure: what it says, who comes, and what staff can do with it. */
 @Component({
   selector: 'app-departure-page',
-  imports: [RouterLink, TranslatePipe, DayPipe, DepartureForm, DepartureState, Icon, MadPipe, ReasonDialog, StateView, WhenPipe],
+  imports: [RouterLink, TranslatePipe, DayPipe, DepartureDeal, DepartureForm, DepartureState, Icon, MadPipe, ReasonDialog, StateView, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/departures" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><app-icon name="arrowLeft" [size]="16" /> {{ 'DEPARTURES.TITLE' | translate }}</a>
@@ -41,11 +42,12 @@ type Asked = 'confirm' | 'cancel' | StaffSeat;
           <div class="flex flex-wrap gap-2">
             @if (d.status === 'PROPOSED' && access.can('COMMUNITY_MODERATE')) { <button type="button" class="btn-primary" [disabled]="busy()" (click)="approve()">{{ 'DEPARTURES.APPROVE' | translate }}</button> }
             @if (d.status === 'OPEN' && d.peopleCount > 0 && ours()) { <button type="button" class="btn-secondary" (click)="ask('confirm')">{{ 'DEPARTURES.CONFIRM' | translate }}</button> }
-            @if (access.can('COMMUNITY_MODERATE')) { <button type="button" class="btn-danger" (click)="ask('cancel')">{{ 'DEPARTURES.CANCEL' | translate }}</button> }
+            @if (access.can('COMMUNITY_MODERATE')) { <button type="button" class="btn-secondary" [disabled]="busy()" (click)="pause(!d.paused)">{{ (d.paused ? 'DEPARTURES.RESUME' : 'DEPARTURES.PAUSE') | translate }}</button> <button type="button" class="btn-danger" (click)="ask('cancel')">{{ 'DEPARTURES.CANCEL' | translate }}</button> }
           </div>
         }
       </div>
       @if (d.status === 'PROPOSED') { <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ 'DEPARTURES.FIRST' | translate: { date: (d.decideBy | day) } }}</p> }
+      @if (d.paused) { <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ 'DEPARTURES.PAUSED_TEXT' | translate }}</p> }
       @if (d.cancelCause) { <div class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-900"><p class="font-semibold">{{ 'DEPARTURES.CAUSE_' + d.cancelCause | translate }}</p>@if (d.cancelReason) { <p class="mt-1 whitespace-pre-line break-words" dir="auto">{{ d.cancelReason }}</p> }</div> }
 
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -70,6 +72,7 @@ type Asked = 'confirm' | 'cancel' | StaffSeat;
               }
             </ul>
           </section>
+          @if (access.can('COOPERATIVES_VIEW')) { <app-departure-deal [id]="id()" [names]="names()" /> }
         </div>
         <section class="card space-y-3 self-start text-sm">
           <p class="text-lg font-semibold">{{ d.pricePerPerson | mad }}</p>
@@ -113,6 +116,7 @@ export class DeparturePage {
   private readonly people = rxResource({ params: () => this.id(), stream: ({ params }) => this.departures.seats(params) });
   protected readonly shown = linkedSignal<StaffDeparture | null>(() => valueOf(this.res) ?? null);
   protected readonly seats = linkedSignal<StaffSeat[]>(() => valueOf(this.people) ?? []);
+  protected readonly names = computed(() => Object.fromEntries(this.seats().map((s) => [s.seat.id, s.seat.name])));
   protected readonly missing = computed(() => !!this.res.error() && ApiError.from(this.res.error()).status === 404);
   protected readonly error = computed(() => (this.res.error() ? errorKey(this.res.error()) : ''));
   protected readonly running = computed(() => {
@@ -139,6 +143,10 @@ export class DeparturePage {
 
   protected approve(): void {
     this.act(this.departures.approve(this.id()), (s) => this.shown.set(s), 'DEPARTURES.APPROVED');
+  }
+
+  protected pause(off: boolean): void {
+    this.act(off ? this.departures.pause(this.id()) : this.departures.resume(this.id()), (s) => this.shown.set(s), off ? 'DEPARTURES.PAUSED_OK' : 'DEPARTURES.RESUMED_OK');
   }
 
   protected confirm(): void {
