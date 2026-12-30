@@ -68,6 +68,7 @@ import { valueOf } from '@shared/utils/resource';
                     <span class="mt-1.5 flex flex-wrap gap-1.5">
                       <app-badge [tone]="d.status === 'CONFIRMED' ? 'bg-green-50 text-green-800' : 'bg-muted text-muted-foreground'">{{ 'DEPARTURE_STATE.' + d.status | translate }}</app-badge>
                       @if (!d.sold) { <app-badge tone="bg-amber-50 text-amber-900">{{ 'TODO.NO_AGENCY' | translate }}</app-badge> }
+                      @if (!d.hostOnSite) { <app-badge tone="bg-red-50 text-red-800">{{ 'TODO.NOT_SEEN' | translate }}</app-badge> }
                       @if (d.paused) { <app-badge tone="bg-red-50 text-red-800">{{ 'NETWORK.PAUSED' | translate }}</app-badge> }
                     </span>
                   </span>

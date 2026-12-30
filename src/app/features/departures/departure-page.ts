@@ -81,6 +81,7 @@ type Asked = 'confirm' | 'cancel' | StaffSeat;
           <p><span class="font-semibold">{{ 'DEPARTURES.DECIDE_BY' | translate }}</span><br />{{ d.decideBy | day }}</p>
           <p dir="auto"><span class="font-semibold">{{ 'DEPARTURES.MEETING_POINT' | translate }}</span><br />{{ d.meetingPoint }}</p>
           @if (s.onSite) { <a class="inline-block font-semibold text-primary hover:underline" [href]="siteUrl + '/departures/' + d.id" target="_blank" rel="noopener">{{ 'POST.SEE_ON_SITE' | translate }} <app-icon name="external" [size]="14" /></a> }
+          @else if (running() && !d.host.onSite) { <p role="status" class="rounded-lg bg-red-50 p-3 text-red-800">{{ 'DEPARTURES.HOST_NOT_ON_SITE' | translate }}</p> }
         </section>
       </div>
       @if (running() && ours()) {

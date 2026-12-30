@@ -17,6 +17,8 @@ export interface NextDeparture {
   /** Its agency agreed to sell it at today's price. */
   sold: boolean;
   paused: boolean;
+  /** False: its guide or cooperative has no public page, so no traveller finds it. */
+  hostOnSite: boolean;
 }
 
 export interface Todo {

@@ -17,7 +17,7 @@ class Elsewhere {}
 const staff = (over: Partial<Departure> = {}): StaffDeparture => ({
   onSite: over.status !== 'PROPOSED',
   departure: {
-    id: 'd1', host: { type: 'GUIDE', id: 'g1', name: 'Youssef', city: null }, artisan: null, status: 'OPEN', title: 'Vallée', description: 'Marche', city: 'Marrakech', meetingPoint: 'Place', startDate: '2999-03-14',
+    id: 'd1', host: { type: 'GUIDE', id: 'g1', name: 'Youssef', city: null, onSite: true }, artisan: null, status: 'OPEN', title: 'Vallée', description: 'Marche', city: 'Marrakech', meetingPoint: 'Place', startDate: '2999-03-14',
     startTime: '09:00', endDate: '2999-03-14', decideBy: '2999-03-10', minPeople: 4, maxPeople: 6, peopleCount: 2, pricePerPerson: 45_000, included: ['Guide'], programme: [{ day: 1, title: 'Marche', details: null }],
     languages: ['fr'], past: false, paused: false, cancelCause: null, cancelReason: null, ...over,
   },

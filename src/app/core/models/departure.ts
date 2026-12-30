@@ -1,7 +1,7 @@
 /** A departure on a fixed date (`docs/admin/departures.md`). */
 export interface Departure {
   id: string;
-  host: { type: 'GUIDE' | 'COOPERATIVE'; id: string; name: string | null; city: string | null };
+  host: { type: 'GUIDE' | 'COOPERATIVE'; id: string; name: string | null; city: string | null; onSite: boolean };
   /** Who receives the travellers of a cooperative. */
   artisan: { id: string; name: string } | null;
   status: 'PROPOSED' | 'OPEN' | 'CONFIRMED' | 'CANCELLED';
